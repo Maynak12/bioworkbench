@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Molecular Biology — BioWorkbench</title>
+<style data-src="assets/bw.css">
+@import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* BioWorkbench — shared design system (Primer-inspired: grey panels, black text)
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+:root{
+  --bg:#ffffff; --panel:#f6f8fa; --panel-2:#eaeef2; --line:#d0d7de; --line-2:#afb8c1;
+  --ink:#000000; --ink-2:#1f2328; --muted:#3d444d;
+  --accent:#0969da; --accent-soft:#ddf4ff; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  --r:8px; --sh:0 1px 0 rgba(31,35,40,.04),0 1px 3px rgba(31,35,40,.08);
+  --font:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;color:var(--ink);font-weight:600}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:14px} h4{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+[hidden]{display:none!important}
+
+/* buttons & inputs */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;font:500 13px var(--font);
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(31,35,40,.04)}
+.btn:hover{background:var(--panel-2);border-color:var(--line-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#1f883d;border-color:rgba(31,35,40,.15);color:#fff}
+.btn.pri:hover{background:#1a7f37}
+.btn.blue{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:24px;padding:0 8px;font-size:12px}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:#0550ae}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--panel-2)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:13px var(--font);color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-height:30px}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:120px;resize:vertical;padding:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+input[type=range]{accent-color:var(--accent)}
+input[type=number]{width:90px}
+label{color:var(--ink)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* layout */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.topbar .title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.topbar .sp{flex:1}
+.work{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;min-height:0}
+.work.two{grid-template-columns:300px minmax(0,1fr)}
+.work.one{grid-template-columns:minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side.right{border-right:none;border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.box>h3{font-size:13px;display:flex;align-items:center;gap:6px}
+.box>h3 .r{margin-left:auto;display:flex;gap:4px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>.grow{flex:1}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scroll{overflow:auto;min-height:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* tabs (underline, GitHub style) */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;background:var(--panel);flex:none;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font:500 13px var(--font);color:var(--ink);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{background:var(--panel-2);border-radius:6px 6px 0 0}
+.tab.on{border-bottom-color:#fd8c73;font-weight:600}
+.pane{display:none;flex:1;min-height:0}
+.pane.on{display:flex}
+
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap;color:var(--ink)}
+table.t th{background:var(--panel);font-weight:600;position:sticky;top:0;z-index:1}
+table.t td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f6f8fa}
+
+/* label / counter pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;height:20px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pill.g{background:#dafbe1;border-color:#4ac26b66} .pill.r{background:#ffebe9;border-color:#ff818266}
+.pill.b{background:var(--accent-soft);border-color:#54aeff66} .pill.y{background:#fff8c5;border-color:#d4a72c66}
+.chip{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+/* canvas viewer */
+.viewer{flex:1;position:relative;background:#0d1117;overflow:hidden;min-height:0}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.viewer .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e6edf3;padding:24px}
+.viewer .empty b{font-size:16px;display:block;margin-bottom:6px}
+.statusbar{display:flex;gap:8px;align-items:center;padding:5px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;flex:none;flex-wrap:wrap}
+
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(31,35,40,.5);display:grid;place-items:center;z-index:100;padding:20px}
+.modal{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(140,149,159,.3);max-width:min(860px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+.modal header h2{font-size:15px;flex:1}
+.modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--panel)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:200;box-shadow:var(--sh)}
+.drop{position:fixed;inset:0;border:3px dashed var(--accent);background:rgba(221,244,255,.85);display:grid;place-items:center;font-size:20px;font-weight:600;color:#0550ae;z-index:150}
+
+.flash{padding:10px 14px;border:1px solid #54aeff66;background:var(--accent-soft);border-radius:6px;color:var(--ink)}
+.flash.warn{border-color:#d4a72c66;background:#fff8c5}
+.flash.err{border-color:#ff818266;background:#ffebe9}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px}
+.kv b{font-weight:600}
+.result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
+.big{font-size:22px;font-weight:600;font-family:var(--mono)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.calc h3{font-size:14px}
+.calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
+.copyright{font-size:11px;color:var(--muted)}
+@media (max-width:1000px){.work{grid-template-columns:1fr}.side{max-height:40vh}}
+@media print{.topbar,.side,.tabs,.statusbar{display:none!important}}
+
+/* motion: respond to user actions only */
+.mask{animation:bwFade .14s ease-out}
+.modal{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes bwFade{from{opacity:0}}
+@keyframes bwRise{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.btn{transition:background-color .12s,border-color .12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── likes, feedback and privacy (bw-engage.js) ── */
+.bwe-bar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 20px rgba(31,35,40,.18);font:600 13px var(--font);color:var(--ink)}
+.bwe-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;color:var(--ink);transition:background .12s}
+.bwe-bar button:hover{background:var(--panel-2)}
+.bwe-bar button:focus-visible,.bwe-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bwe-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.bwe-like.on{color:#cf222e}.bwe-like.on svg{fill:#cf222e;stroke:#cf222e}
+.bwe-like.pop svg{animation:bwePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bwePop{0%{transform:scale(.7)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+.bwe-rating{display:inline-flex;align-items:center;gap:4px;padding:0 8px;color:var(--ink)}
+.bwe-rating[hidden]{display:none}.bwe-rating svg{fill:#d4a72c;stroke:#d4a72c;width:15px;height:15px}.bwe-rating small{color:var(--muted);font-weight:500}
+.bwe-bar .bwe-fb{background:#1f2328;color:#fff}.bwe-bar .bwe-fb:hover{background:#000}
+@media (max-width:640px){.bwe-fb span{display:none}.bwe-bar{right:10px;bottom:10px}}
+@media print{.bwe-bar{display:none}}
+.bwe-back{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(31,35,40,.5);animation:bwFade .14s ease-out}
+.bwe-modal{position:relative;width:min(520px,100%);max-height:94vh;overflow:auto;padding:24px 24px 18px;border-radius:12px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 36px rgba(31,35,40,.3)}
+.bwe-modal h2{margin:0 0 4px;font-size:18px}.bwe-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.bwe-x{all:unset;position:absolute;top:12px;right:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:22px}.bwe-x:hover{background:var(--panel-2)}
+.bwe-stars{display:flex;gap:2px;margin-bottom:10px}
+.bwe-star{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:#d0d7de;transition:transform .12s,color .12s}.bwe-star svg{width:28px;height:28px;fill:currentColor}.bwe-star:hover{transform:scale(1.12)}.bwe-star.on{color:#d4a72c}
+.bwe-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bwe-cat{all:unset;cursor:pointer;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:#fff;color:var(--ink)}.bwe-cat.on{background:var(--panel-2);border-color:#000}
+.bwe-text,.bwe-contact{width:100%;margin-bottom:8px;padding:9px 11px;border-radius:6px;font:13px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);resize:vertical}
+.bwe-text:focus,.bwe-contact:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+.bwe-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.bwe-note{font-size:12px;color:var(--muted)}
+.bwe-err{margin:0 0 8px;padding:8px 10px;border-radius:6px;background:#ffebe9;border:1px solid #ff818266;font-size:12.5px}
+.bwe-send{all:unset;cursor:pointer;flex:none;padding:8px 18px;border-radius:6px;font-weight:600;font-size:13px;background:#1f883d;color:#fff}.bwe-send:hover{background:#1a7f37}.bwe-send[disabled]{opacity:.6;cursor:progress}
+.bwe-done{text-align:center;padding:14px 0 4px}.bwe-tick{width:54px;height:54px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;font-size:26px;color:#fff;background:#1a7f37}
+.bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
+
+</style>
+<style>
+ html,body{height:100%} body{display:flex;flex-direction:column}
+ .pane{overflow:auto;padding:16px 20px;flex-direction:column;gap:14px}
+ textarea.seq{width:100%;min-height:120px;font-family:var(--mono);font-size:12.5px;padding:8px;border:1px solid var(--line);border-radius:6px;resize:vertical}
+ .seqview{font-family:var(--mono);font-size:12.5px;line-height:1.7;white-space:pre;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px}
+ .seqview .hl{background:#fff1b8} .seqview .pam{background:#ffd6d6} .seqview .orf{background:#d8f5dd}
+ .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px} @media(max-width:900px){.cols{grid-template-columns:1fr}}
+ .enz{display:flex;flex-wrap:wrap;gap:4px;max-height:150px;overflow:auto} .enz label{font-size:12px;border:1px solid var(--line);border-radius:5px;padding:2px 6px;display:flex;gap:4px;align-items:center;background:#fff}
+ #pmap{width:100%;max-width:620px;aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:8px}
+ .bar{height:8px;border-radius:4px;background:var(--panel-2);overflow:hidden} .bar i{display:block;height:100%;background:var(--accent)}
+</style></head>
+<body>
+<div class="topbar"><div class="title">🧬 Molecular Biology</div><span class="hint">Sequence tools that run entirely in your browser. Nothing is uploaded.</span><span class="sp"></span><button class="btn" id="bLoadFa">Open FASTA / GenBank</button></div>
+<div class="tabs">
+ <button class="tab" data-pane="seq">Sequence</button><button class="tab" data-pane="primer">Primers</button><button class="tab" data-pane="restrict">Restriction map</button>
+ <button class="tab" data-pane="crispr">CRISPR guides</button><button class="tab" data-pane="translate">Translate & ORFs</button><button class="tab" data-pane="plasmid">Plasmid map</button><button class="tab" data-pane="align">Align</button>
+</div>
+
+<section class="pane" id="seq">
+ <div class="box"><h3>Sequence <span class="r"><select id="sType"><option value="dna">DNA</option><option value="rna">RNA</option><option value="prot">Protein</option></select></span></h3>
+  <textarea class="seq" id="sIn" spellcheck="false" placeholder="Paste a sequence, FASTA or plain letters. Numbers and spaces are ignored."></textarea>
+  <div class="row"><button class="btn" data-op="rc">Reverse complement</button><button class="btn" data-op="c">Complement</button><button class="btn" data-op="r">Reverse</button><button class="btn" data-op="rna">DNA → RNA</button><button class="btn" data-op="dna">RNA → DNA</button><button class="btn" data-op="up">UPPERCASE</button><button class="btn" data-op="clean">Clean</button>
+   <span class="sp"></span><input id="sFind" placeholder="Find motif (IUPAC ok)" style="width:180px"><button class="btn" id="bFind">Find</button></div></div>
+ <div class="cols"><div class="box"><h3>Composition</h3><div class="kv" id="sStats"></div></div><div class="box"><h3>Formatted view</h3><div class="seqview" id="sView"></div></div></div>
+</section>
+
+<section class="pane" id="primer">
+ <div class="cols">
+  <div class="box"><h3>Analyse primers</h3>
+   <div class="hint">One primer per line. Optional name before the sequence, e.g. <code>GAPDH_F ACCACAGTCCATGCCATCAC</code>.</div>
+   <textarea class="seq" id="pIn" spellcheck="false">GAPDH_F ACCACAGTCCATGCCATCAC
+GAPDH_R TCCACCACCCTGTTGCTGTA</textarea>
+   <div class="grid2"><span class="lbl">Primer (nM)</span><input type="number" id="pConc" value="250"><span class="lbl">Na⁺ (mM)</span><input type="number" id="pNa" value="50"><span class="lbl">Mg²⁺ (mM)</span><input type="number" id="pMg" value="1.5"><span class="lbl">dNTP (mM)</span><input type="number" id="pdN" value="0.2"></div>
+   <button class="btn pri" id="bPrimer">Analyse</button></div>
+  <div class="box"><h3>Design primers from a template</h3>
+   <textarea class="seq" id="dIn" spellcheck="false" placeholder="Paste the template (target region inside)."></textarea>
+   <div class="grid2"><span class="lbl">Product size</span><span class="row"><input type="number" id="dMin" value="100" style="width:80px">–<input type="number" id="dMax" value="250" style="width:80px"></span>
+    <span class="lbl">Primer length</span><span class="row"><input type="number" id="dLmin" value="18" style="width:80px">–<input type="number" id="dLmax" value="24" style="width:80px"></span>
+    <span class="lbl">Tm target (°C)</span><input type="number" id="dTm" value="60"></div>
+   <button class="btn pri" id="bDesign">Find primer pairs</button></div>
+ </div>
+ <div class="box"><h3>Results</h3><div class="scroll"><table class="t" id="pRes"></table></div><div class="result" id="pNote" hidden></div></div>
+</section>
+
+<section class="pane" id="restrict">
+ <div class="box"><h3>Enzymes <span class="r"><button class="btn sm" id="eCommon">Common</button><button class="btn sm" id="eAll">All</button><button class="btn sm" id="eNone">None</button></span></h3><div class="enz" id="eList"></div>
+  <div class="row"><label class="row" style="gap:4px"><input type="checkbox" id="eCirc"> Circular</label><button class="btn pri" id="bCut">Map sites (uses the sequence from the Sequence tab)</button><span class="hint">Filter: </span><select id="eFilt"><option value="all">All cutters</option><option value="1">Single cutters</option><option value="2">Double cutters</option><option value="0">Non-cutters</option></select></div></div>
+ <div class="cols"><div class="box"><h3>Sites</h3><div class="scroll" style="max-height:420px"><table class="t" id="eRes"></table></div></div>
+  <div class="box"><h3>Virtual digest (1 % agarose)</h3><canvas id="gel" width="480" height="520" style="width:100%;max-width:420px;background:#111;border-radius:6px"></canvas><div class="hint" id="gelNote"></div></div></div>
+</section>
+
+<section class="pane" id="crispr">
+ <div class="box"><h3>Find SpCas9 / Cas12a guides in the sequence from the Sequence tab</h3>
+  <div class="row"><select id="cNuc"><option value="spcas9">SpCas9 (NGG, 20 nt)</option><option value="sacas9">SaCas9 (NNGRRT, 21 nt)</option><option value="cas12a">Cas12a (TTTV 5′, 23 nt)</option></select>
+   <label class="row" style="gap:4px"><input type="checkbox" id="cBoth" checked> Both strands</label><button class="btn pri" id="bCrispr">Find guides</button><span class="hint">Score combines GC (40–70 %), poly-T, homopolymers, seed self-complementarity and position 20 G (heuristic, not a substitute for genome-wide off-target search).</span></div></div>
+ <div class="box"><h3>Guides</h3><div class="scroll" style="max-height:520px"><table class="t" id="cRes"></table></div></div>
+</section>
+
+<section class="pane" id="translate">
+ <div class="box"><h3>Translate</h3><div class="row"><select id="tFrame"><option value="all">All 6 frames</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option></select><label class="lbl">Min ORF (aa)</label><input type="number" id="tMin" value="75" style="width:80px"><button class="btn pri" id="bTrans">Translate & find ORFs</button><button class="btn" id="bCodon">Codon usage</button></div></div>
+ <div class="cols"><div class="box"><h3>Frames</h3><div class="seqview" id="tOut" style="max-height:440px"></div></div><div class="box"><h3>Open reading frames</h3><div class="scroll" style="max-height:440px"><table class="t" id="tOrf"></table></div><div class="kv" id="tProt"></div></div></div>
+</section>
+
+<section class="pane" id="plasmid">
+ <div class="cols"><div class="box"><h3>Plasmid map</h3><svg id="pmap" viewBox="0 0 600 600"></svg>
+  <div class="row"><button class="btn" id="bMapSvg">Export SVG</button><button class="btn" id="bMapPng">Export PNG</button><button class="btn" id="bMapEx">Load example (pUC-like)</button></div></div>
+  <div class="box"><h3>Setup</h3><div class="grid2"><span class="lbl">Name</span><input id="mName" value="pMyVector"><span class="lbl">Length (bp)</span><input type="number" id="mLen" value="2686"></div>
+   <div class="hint">Features: name, start, end, strand (+/−), colour. One per line. Set the sequence on the Sequence tab and press “Annotate” to add ORFs and unique sites automatically.</div>
+   <textarea class="seq" id="mFeat" spellcheck="false"></textarea>
+   <div class="row"><button class="btn pri" id="bMap">Draw</button><button class="btn" id="bAnnot">Annotate from sequence</button></div></div></div>
+</section>
+
+<section class="pane" id="align">
+ <div class="box"><h3>Pairwise alignment (Needleman–Wunsch global / Smith–Waterman local)</h3>
+  <div class="cols"><textarea class="seq" id="aA" placeholder="Sequence A"></textarea><textarea class="seq" id="aB" placeholder="Sequence B"></textarea></div>
+  <div class="row"><select id="aMode"><option value="g">Global</option><option value="l">Local</option></select><label class="lbl">Match</label><input type="number" id="aM" value="2" style="width:60px"><label class="lbl">Mismatch</label><input type="number" id="aX" value="-1" style="width:60px"><label class="lbl">Gap</label><input type="number" id="aG" value="-2" style="width:60px"><button class="btn pri" id="bAlign">Align</button></div></div>
+ <div class="box"><h3>Alignment</h3><div class="seqview" id="aOut"></div></div>
+</section>
+<div class="copyright" style="padding:6px 16px">© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved</div>
+<script data-src="assets/core.js">
+/* BioWorkbench core helpers — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function (G) {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function el(t, a = {}, kids = []) {
+    const n = document.createElement(t);
+    for (const k in a) {
+      const v = a[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of [].concat(kids)) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : String(c));
+    return n;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function fmt(v, d = 3) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    if (a !== 0 && (a >= 1e6 || a < 1e-3)) return v.toExponential(Math.max(1, d - 1));
+    return (+v.toFixed(d)).toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+  const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "<0.0001" : p.toFixed(4);
+  const stars = p => p < 1e-4 ? "****" : p < 1e-3 ? "***" : p < .01 ? "**" : p < .05 ? "*" : "ns";
+
+  function toast(msg, ms = 2200) {
+    const t = el("div", { class: "toast", text: msg }); document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function modal(title, body, actions = [], opts = {}) {
+    const m = el("div", { class: "mask" });
+    const close = () => { m.remove(); opts.onclose && opts.onclose(); };
+    m.addEventListener("mousedown", e => { if (e.target === m) close(); });
+    const box = el("div", { class: "modal", style: { width: opts.width || "auto" } }, [
+      el("header", {}, [el("h2", { text: title }), el("button", { class: "btn ghost sm", text: "✕", onclick: close, "aria-label": "Close" })]),
+      el("div", { class: "body" }, body),
+      el("footer", {}, actions.concat(el("button", { class: "btn", text: "Close", onclick: close })))
+    ]);
+    m.append(box); document.body.append(m);
+    m.close = close; return m;
+  }
+  /* sandboxed viewers block downloads: try a real download, and always offer copy / preview */
+  function saveText(text, filename, mime = "text/plain") {
+    const ta = el("textarea", { style: { minHeight: "260px" } }); ta.value = text;
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => tryDownload(new Blob([text], { type: mime }), filename) });
+    const cp = el("button", { class: "btn", text: "Copy", onclick: () => copyText(text, cp) });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "Download the file, or copy the text if downloads are blocked where this page is open." }), ta], [cp, dl], { width: "760px" });
+  }
+  function saveImage(dataUrl, filename) {
+    const img = el("img", { src: dataUrl, style: { maxWidth: "100%", maxHeight: "60vh", border: "1px solid var(--line)", background: "#fff" } });
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => fetch(dataUrl).then(r => r.blob()).then(b => tryDownload(b, filename)) });
+    const cp = el("button", { class: "btn", text: "Copy image", onclick: async () => {
+      try { const b = await (await fetch(dataUrl)).blob(); await navigator.clipboard.write([new ClipboardItem({ [b.type]: b })]); cp.textContent = "Copied"; }
+      catch (e) { toast("Copy blocked — right-click the image and choose Save image as…"); } } });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "If the download is blocked here, right-click the image → Save image as…" }), img], [cp, dl]);
+  }
+  function tryDownload(blob, filename) {
+    try {
+      const a = el("a", { href: URL.createObjectURL(blob), download: filename });
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { toast("Download blocked here — use Copy instead."); }
+  }
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "Copied"; else toast("Copied"); }
+    catch (e) { toast("Clipboard blocked — select the text and press Ctrl+C."); }
+  }
+
+  /* CSV / TSV */
+  function parseDelimited(text) {
+    text = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const first = text.split("\n")[0] || "";
+    const d = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && first.includes("\t") ? "\t"
+      : (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === d) { row.push(cur); cur = ""; }
+      else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+  const toCSV = rows => rows.map(r => r.map(c => { const s = String(c ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+
+  /* colour maps (shared by imaging modules) */
+  const CMAPS = {
+    Grays: ["#000000", "#ffffff"], Red: ["#000000", "#ff0000"], Green: ["#000000", "#00ff00"], Blue: ["#000000", "#0000ff"],
+    Cyan: ["#000000", "#00ffff"], Magenta: ["#000000", "#ff00ff"], Yellow: ["#000000", "#ffff00"],
+    Fire: ["#000000", "#2a0068", "#7b00a6", "#c3005c", "#f02c00", "#ff8a00", "#ffd400", "#ffffff"],
+    Ice: ["#000000", "#0b1b4a", "#1d4f9c", "#2aa0d8", "#8fe3f2", "#ffffff"],
+    "Yellow Hot": ["#000000", "#7a0000", "#e03c00", "#ffb000", "#ffff60", "#ffffff"],
+    Rainbow: ["#000080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff8000", "#ff0000"],
+    Turbo: ["#30123b", "#4145ab", "#4675ed", "#39a2fc", "#1bcfd4", "#24eca6", "#61fc6c", "#a4fc3b", "#d1e834", "#f3c53a", "#fe9b2d", "#f36315", "#d93806", "#b11901", "#7a0403"],
+    Viridis: ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"],
+    Magma: ["#000004", "#180f3d", "#440f76", "#721f81", "#9e2f7f", "#cd4071", "#f1605d", "#fd9668", "#feca8d", "#fcfdbf"],
+    Inferno: ["#000004", "#1b0c41", "#4a0c6b", "#781c6d", "#a52c60", "#cf4446", "#ed6925", "#fb9b06", "#f7d13d", "#fcffa4"],
+    Plasma: ["#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90", "#cc4778", "#e16462", "#f2844b", "#fca636", "#fcce25"],
+    Jet: ["#00007f", "#0000ff", "#007fff", "#00ffff", "#7fff7f", "#ffff00", "#ff7f00", "#ff0000", "#7f0000"],
+    Thermal: ["#000000", "#3b0f70", "#8c2981", "#de4968", "#fe9f6d", "#fcfdbf"],
+    "Green Fire Blue": ["#000000", "#002a6b", "#0068a8", "#00a3a0", "#3fd27a", "#d6f33b", "#ffffff"],
+    HiLo: "HILO", "Planet Earth": ["#000000", "#002060", "#0060c0", "#00a0a0", "#40c040", "#c0c040", "#c08040", "#ffffff"]
+  };
+  const lutCache = {};
+  function lut(name) {
+    if (lutCache[name]) return lutCache[name];
+    const out = new Uint8Array(256 * 3);
+    let stops = CMAPS[name] || CMAPS.Grays;
+    if (stops === "HILO") stops = CMAPS.Grays;
+    const rgb = stops.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (rgb.length - 1), k = Math.min(rgb.length - 2, Math.floor(t)), f = t - k;
+      for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[k][c] + (rgb[k + 1][c] - rgb[k][c]) * f);
+    }
+    if (CMAPS[name] === "HILO") { out[0] = 0; out[1] = 0; out[2] = 255; out[765] = 255; out[766] = 0; out[767] = 0; }
+    return lutCache[name] = out;
+  }
+  function lutFromHex(hex) {
+    const k = "hex:" + hex; if (lutCache[k]) return lutCache[k];
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const o = new Uint8Array(768); for (let i = 0; i < 256; i++) { o[i * 3] = r * i / 255; o[i * 3 + 1] = g * i / 255; o[i * 3 + 2] = b * i / 255; }
+    return lutCache[k] = o;
+  }
+  function lutGradientCSS(name) {
+    const L = lut(name), s = [];
+    for (let i = 0; i <= 8; i++) { const j = Math.round(i * 255 / 8) * 3; s.push(`rgb(${L[j]},${L[j + 1]},${L[j + 2]})`); }
+    return "linear-gradient(90deg," + s.join(",") + ")";
+  }
+
+  /* file drop helper */
+  function onFileDrop(handler, accept) {
+    let ui = null;
+    addEventListener("dragover", e => { e.preventDefault(); if (!ui) { ui = el("div", { class: "drop", text: "Drop files to open" }); document.body.append(ui); } });
+    addEventListener("dragleave", e => { if (e.relatedTarget === null && ui) { ui.remove(); ui = null; } });
+    addEventListener("drop", e => { e.preventDefault(); if (ui) { ui.remove(); ui = null; }
+      const fs = [...e.dataTransfer.files].filter(f => !accept || accept.test(f.name)); if (fs.length) handler(fs); });
+  }
+  function pickFiles(accept, multiple = true) {
+    return new Promise(res => {
+      const i = el("input", { type: "file", accept, multiple: multiple || null, style: { display: "none" } });
+      i.onchange = () => { res([...i.files]); i.remove(); };
+      document.body.append(i); i.click();
+    });
+  }
+
+  /* tabs: .tab[data-pane] + .pane#id ; location hash support for deep links */
+  function bindTabs(root = document, onChange) {
+    const tabs = $$(".tab[data-pane]", root);
+    const show = id => {
+      tabs.forEach(t => t.classList.toggle("on", t.dataset.pane === id));
+      $$(".pane", root).forEach(p => p.classList.toggle("on", p.id === id));
+      onChange && onChange(id);
+    };
+    tabs.forEach(t => t.addEventListener("click", () => { show(t.dataset.pane); try { history.replaceState(null, "", "#" + t.dataset.pane); } catch (e) {} }));
+    const h = (location.hash || "").slice(1);
+    show(tabs.some(t => t.dataset.pane === h) ? h : tabs[0] && tabs[0].dataset.pane);
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (tabs.some(t => t.dataset.pane === k)) show(k); });
+    return show;
+  }
+
+
+  /* light deterrent against casual copying of the interface; © 2026 Dr. Maynak Pal */
+  document.addEventListener("contextmenu", e => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bw:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  G.BW = { $, $$, el, esc, fmt, fmtP, stars, toast, modal, saveText, saveImage, tryDownload, copyText,
+    parseDelimited, toCSV, CMAPS, lut, lutFromHex, lutGradientCSS, onFileDrop, pickFiles, bindTabs, store,
+    COPY: "© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved" };
+})(window);
+
+</script>
+<script data-src="assets/molbio.js">
+/* Molecular Biology toolkit — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function () {
+const { el, $, $$, fmt } = BW;
+const COMP = { A: "T", T: "A", G: "C", C: "G", U: "A", N: "N", R: "Y", Y: "R", S: "S", W: "W", K: "M", M: "K", B: "V", V: "B", D: "H", H: "D" };
+const clean = s => s.replace(/^>.*$/gm, "").replace(/[^A-Za-z*]/g, "").toUpperCase();
+const rc = s => [...s].reverse().map(c => COMP[c] || c).join("");
+const IUPAC = { A: "A", C: "C", G: "G", T: "[TU]", U: "[TU]", R: "[AG]", Y: "[CTU]", S: "[GC]", W: "[ATU]", K: "[GTU]", M: "[AC]", B: "[CGTU]", D: "[AGTU]", H: "[ACTU]", V: "[ACG]", N: "." };
+const iupacRe = m => new RegExp(m.toUpperCase().split("").map(c => IUPAC[c] || c).join(""), "g");
+const seq = () => clean($("#sIn").value);
+const gc = s => s.length ? (s.match(/[GCS]/g) || []).length / s.length : 0;
+
+/* ---------- Tm: SantaLucia 1998 nearest-neighbour + Owczarzy 2008 Mg²⁺ correction ---------- */
+const NN = { AA: [-7.9, -22.2], TT: [-7.9, -22.2], AT: [-7.2, -20.4], TA: [-7.2, -21.3], CA: [-8.5, -22.7], TG: [-8.5, -22.7], GT: [-8.4, -22.4], AC: [-8.4, -22.4], CT: [-7.8, -21.0], AG: [-7.8, -21.0], GA: [-8.2, -22.2], TC: [-8.2, -22.2], CG: [-10.6, -27.2], GC: [-9.8, -24.4], GG: [-8.0, -19.9], CC: [-8.0, -19.9] };
+function tm(s, o = {}) {
+  s = s.replace(/U/g, "T"); if (s.length < 2) return NaN; const ct = (o.conc ?? 250) * 1e-9, na = (o.na ?? 50) * 1e-3, mg = (o.mg ?? 1.5) * 1e-3, dntp = (o.dntp ?? .2) * 1e-3;
+  let H = 0, S = 0; for (let i = 0; i < s.length - 1; i++) { const v = NN[s.substr(i, 2)]; if (v) { H += v[0]; S += v[1]; } }
+  for (const e of [s[0], s[s.length - 1]]) { if (e === "G" || e === "C") { H += .1; S += -2.8; } else { H += 2.3; S += 4.1; } }
+  const R = 1.987, Tm1 = H * 1000 / (S + R * Math.log(ct / 4)); // 1 M Na+
+  const f = gc(s), N = s.length, mgFree = Math.max(0, mg - dntp);
+  if (mgFree > 0 && Math.sqrt(mgFree) / na > .22) { // Owczarzy Mg correction
+    const lm = Math.log(mgFree), a = 3.92e-5, b = -9.11e-6, c = 6.26e-5, d = 1.42e-5, e = -4.82e-4, ff = 5.25e-4, g = 8.31e-5;
+    const inv = 1 / Tm1 + a + b * lm + f * (c + d * lm) + (e + ff * lm + g * lm * lm) / (2 * (N - 1)); return 1 / inv - 273.15; }
+  const ln = Math.log(na + 120 * Math.sqrt(mgFree)); const inv = 1 / Tm1 + (4.29 * f - 3.95) * 1e-5 * ln + 9.4e-6 * ln * ln; return 1 / inv - 273.15;
+}
+function selfComp(a, b) { // longest run of complementarity between a (5'→3') and b (5'→3'), any offset; plus 3′-end score
+  const br = [...b].reverse().join(""); let best = 0, end3 = 0;
+  for (let off = -br.length + 1; off < a.length; off++) { let run = 0; for (let i = 0; i < a.length; i++) { const j = i - off; if (j < 0 || j >= br.length) { run = 0; continue; } if (COMP[a[i]] === br[j]) { run++; best = Math.max(best, run); if (i === a.length - 1) end3 = Math.max(end3, run); } else run = 0; } }
+  return { best, end3 };
+}
+function hairpin(s) { let best = 0; for (let i = 0; i < s.length; i++) for (let j = s.length - 1; j > i + 3; j--) { let k = 0; while (i + k < j - k - 3 && COMP[s[i + k]] === s[j - k]) k++; best = Math.max(best, k); } return best; }
+const mw = s => { const w = { A: 313.21, C: 289.18, G: 329.21, T: 304.2 }; return [...s].reduce((a, c) => a + (w[c] || 308.9), 0) - 61.96; };
+const ext260 = s => { const e = { A: 15400, C: 7400, G: 11500, T: 8700 }; return [...s].reduce((a, c) => a + (e[c] || 10000), 0) * .9; };
+
+/* ---------- Sequence tab ---------- */
+function renderSeq(hl = []) {
+  const s = seq(), t = $("#sType").value, st = $("#sStats"); st.innerHTML = "";
+  const kv = (k, v) => st.append(el("b", { text: k }), el("span", { text: v }));
+  kv("Length", s.length.toLocaleString() + (t === "prot" ? " aa" : " nt"));
+  if (t !== "prot") { const cnt = c => (s.match(new RegExp(c, "g")) || []).length; ["A", "C", "G", t === "rna" ? "U" : "T", "N"].forEach(c => kv(c, cnt(c) + " (" + fmt(100 * cnt(c) / (s.length || 1), 1) + " %)")); kv("GC content", fmt(100 * gc(s), 2) + " %");
+    if (s.length) { kv("MW (ssDNA)", fmt(mw(s) / 1000, 2) + " kDa"); kv("MW (dsDNA)", fmt((mw(s) + mw(rc(s))) / 1000, 2) + " kDa"); if (s.length <= 60) kv("Tm (NN)", fmt(tm(s), 1) + " °C"); kv("ε260 (ss, approx.)", Math.round(ext260(s)).toLocaleString() + " M⁻¹cm⁻¹"); kv("1 OD260 dsDNA", "50 µg/mL"); } }
+  else protStats(s, kv);
+  const marks = new Uint8Array(s.length); hl.forEach(([a, b]) => { for (let i = a; i < b; i++) marks[i] = 1; });
+  let html = ""; for (let i = 0; i < s.length; i += 60) { html += String(i + 1).padStart(7) + "  "; for (let j = i; j < Math.min(s.length, i + 60); j += 10) { const chunk = [...s.slice(j, Math.min(j + 10, i + 60))].map((c, k) => marks[j + k] ? `<span class="hl">${c}</span>` : c).join(""); html += chunk + " "; } html += "\n"; }
+  $("#sView").innerHTML = html || '<span class="hint">Paste a sequence above.</span>';
+}
+const AAW = { A: 71.0788, R: 156.1875, N: 114.1038, D: 115.0886, C: 103.1388, E: 129.1155, Q: 128.1307, G: 57.0519, H: 137.1411, I: 113.1594, L: 113.1594, K: 128.1741, M: 131.1926, F: 147.1766, P: 97.1167, S: 87.0782, T: 101.1051, W: 186.2132, Y: 163.1760, V: 99.1326 };
+const PK = { Cterm: 3.55, Nterm: 7.5, D: 4.05, E: 4.45, C: 9, Y: 10, H: 5.98, K: 10, R: 12 };
+const KD = { A: 1.8, R: -4.5, N: -3.5, D: -3.5, C: 2.5, Q: -3.5, E: -3.5, G: -.4, H: -3.2, I: 4.5, L: 3.8, K: -3.9, M: 1.9, F: 2.8, P: -1.6, S: -.8, T: -.7, W: -.9, Y: -1.3, V: 4.2 };
+function protStats(p, kv) { p = p.replace(/\*/g, ""); if (!p.length) return; const c = x => (p.match(new RegExp(x, "g")) || []).length;
+  kv("MW", fmt(([...p].reduce((a, x) => a + (AAW[x] || 110), 0) + 18.015) / 1000, 2) + " kDa"); kv("pI (approx.)", fmt(pI(p), 2));
+  const e = c("W") * 5500 + c("Y") * 1490 + Math.floor(c("C") / 2) * 125; kv("ε280 (cystines)", e.toLocaleString() + " M⁻¹cm⁻¹"); kv("GRAVY", fmt([...p].reduce((a, x) => a + (KD[x] || 0), 0) / p.length, 3));
+  kv("Charged (DEKR)", c("[DEKR]")); kv("Cys / Met", c("C") + " / " + c("M")); }
+function pI(p) { const c = x => (p.match(new RegExp(x, "g")) || []).length; const ch = pH => 1 / (1 + 10 ** (pH - PK.Nterm)) + c("K") / (1 + 10 ** (pH - PK.K)) + c("R") / (1 + 10 ** (pH - PK.R)) + c("H") / (1 + 10 ** (pH - PK.H)) - 1 / (1 + 10 ** (PK.Cterm - pH)) - c("D") / (1 + 10 ** (PK.D - pH)) - c("E") / (1 + 10 ** (PK.E - pH)) - c("C") / (1 + 10 ** (PK.C - pH)) - c("Y") / (1 + 10 ** (PK.Y - pH));
+  let lo = 0, hi = 14; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; ch(m) > 0 ? lo = m : hi = m; } return (lo + hi) / 2; }
+$$("[data-op]").forEach(b => b.onclick = () => { let s = seq(); const op = b.dataset.op;
+  s = op === "rc" ? rc(s) : op === "c" ? [...s].map(c => COMP[c] || c).join("") : op === "r" ? [...s].reverse().join("") : op === "rna" ? s.replace(/T/g, "U") : op === "dna" ? s.replace(/U/g, "T") : s;
+  $("#sIn").value = s.replace(/(.{80})/g, "$1\n"); if (op === "rna") $("#sType").value = "rna"; if (op === "dna") $("#sType").value = "dna"; renderSeq(); });
+$("#sIn").addEventListener("input", () => { const s = seq(); if (s && !/[^ACGTUNRYSWKMBDHV]/.test(s)) $("#sType").value = /U/.test(s) && !/T/.test(s) ? "rna" : "dna"; else if (s) $("#sType").value = "prot"; renderSeq(); BW.store.set("molbio-seq", $("#sIn").value); });
+$("#sType").onchange = () => renderSeq();
+$("#bFind").onclick = () => { const s = seq(), m = $("#sFind").value.trim(); if (!m) return; const re = iupacRe(m), hits = []; let r; re.lastIndex = 0; while ((r = re.exec(s))) { hits.push([r.index, r.index + m.length]); re.lastIndex = r.index + 1; }
+  const rcm = rc(m.toUpperCase()), re2 = iupacRe(rcm); let n2 = 0; if (rcm !== m.toUpperCase()) while ((r = re2.exec(s))) { hits.push([r.index, r.index + m.length]); n2++; re2.lastIndex = r.index + 1; }
+  renderSeq(hits); BW.toast((hits.length - n2) + " hit(s) on + strand, " + n2 + " on − strand"); };
+$("#bLoadFa").onclick = async () => { const [f] = await BW.pickFiles(".fa,.fasta,.fna,.txt,.gb,.gbk,.genbank,.seq,.dna", false); if (!f) return; const t = await f.text();
+  if (/^LOCUS/m.test(t)) { const o = t.split(/^ORIGIN/m)[1] || ""; $("#sIn").value = ">" + f.name + "\n" + o.replace(/[^a-zA-Z]/g, "").toUpperCase();
+    const feats = []; const L = +(/LOCUS\s+\S+\s+(\d+)/.exec(t) || [])[1]; t.replace(/^ {5}(\S+)\s+(complement\()?<?(\d+)\.\.>?(\d+)\)?\s*\n((?: {21}.*\n)*)/gm, (_, k, cpl, a, b, q) => { if (k === "source") return; const lab = (/\/(?:label|gene|product|note)="?([^"\n]+)/.exec(q) || [])[1] || k; feats.push([lab.slice(0, 24), a, b, cpl ? "-" : "+", ""].join(", ")); });
+    if (feats.length) { $("#mFeat").value = feats.join("\n"); $("#mLen").value = L || seq().length; $("#mName").value = f.name.replace(/\.\w+$/, ""); drawMap(); } }
+  else $("#sIn").value = t; $("#sIn").dispatchEvent(new Event("input")); };
+
+/* ---------- Primers ---------- */
+const popts = () => ({ conc: +$("#pConc").value, na: +$("#pNa").value, mg: +$("#pMg").value, dntp: +$("#pdN").value });
+function primerRow(name, p) { const t = tm(p, popts()), hp = hairpin(p), sd = selfComp(p, p), g = gc(p), last5 = p.slice(-5), gcl = (last5.match(/[GC]/g) || []).length, runs = Math.max(0, ...(p.match(/(.)\1*/g) || []).map(r => r.length));
+  const warn = []; if (g < .4 || g > .6) warn.push("GC " + Math.round(g * 100) + "%"); if (t < 52 || t > 65) warn.push("Tm"); if (hp >= 4) warn.push("hairpin " + hp + " bp"); if (sd.end3 >= 3) warn.push("3′ self-dimer"); else if (sd.best >= 6) warn.push("self-dimer " + sd.best + " bp"); if (gcl > 3) warn.push("3′ GC-rich"); if (!/[GC]$/.test(p)) warn.push("no 3′ clamp"); if (runs >= 4) warn.push("run of " + runs); if (p.length < 18 || p.length > 30) warn.push("length");
+  return { name, p, len: p.length, tm: t, gc: g, hp, sd: sd.best, end3: sd.end3, warn, mw: mw(p) }; }
+$("#bPrimer").onclick = () => { const rows = $("#pIn").value.split(/\n/).map(l => l.trim()).filter(Boolean).map((l, i) => { const m = /^(\S+)\s+([ACGTUacgtu\s]+)$/.exec(l); return m ? [m[1], clean(m[2])] : ["P" + (i + 1), clean(l)]; }).map(([n, p]) => primerRow(n, p));
+  const t = $("#pRes"); t.innerHTML = ""; t.append(el("thead", {}, el("tr", {}, ["Name", "Sequence 5′→3′", "nt", "Tm °C", "GC %", "Hairpin", "Self-dimer", "MW (Da)", "Checks"].map(h => el("th", { text: h })))));
+  const tb = el("tbody"); rows.forEach(r => tb.append(el("tr", {}, [el("td", { text: r.name }), el("td", { style: { fontFamily: "var(--mono)" }, text: r.p }), el("td", { class: "n", text: r.len }), el("td", { class: "n", text: fmt(r.tm, 1) }), el("td", { class: "n", text: fmt(r.gc * 100, 1) }), el("td", { class: "n", text: r.hp }), el("td", { class: "n", text: r.sd + (r.end3 ? " (3′:" + r.end3 + ")" : "") }), el("td", { class: "n", text: Math.round(r.mw) }), el("td", {}, r.warn.length ? r.warn.map(w => el("span", { class: "pill y", text: w })) : el("span", { class: "pill g", text: "OK" }))]))); t.append(tb);
+  const note = $("#pNote"); note.hidden = rows.length < 2; if (rows.length >= 2) { const a = rows[0], b = rows[1], x = selfComp(a.p, b.p); note.textContent = `Pair ${a.name} / ${b.name}: ΔTm = ${fmt(Math.abs(a.tm - b.tm), 1)} °C${Math.abs(a.tm - b.tm) > 5 ? " (aim for < 5 °C)" : ""}; cross-dimer ${x.best} bp${x.end3 >= 3 ? ", 3′ cross-dimer risk" : ""}. Suggested annealing ≈ ${fmt(Math.min(a.tm, b.tm) - 3, 0)} °C.\nTm: SantaLucia 1998 nearest-neighbour with Owczarzy 2008 Mg²⁺/Na⁺ correction.`; } };
+$("#bDesign").onclick = () => { const T = clean($("#dIn").value) || seq(); if (T.length < 60) return BW.toast("Paste a template of at least 60 nt."); const o = popts(), tgt = +$("#dTm").value, Lmin = +$("#dLmin").value, Lmax = +$("#dLmax").value, Pmin = +$("#dMin").value, Pmax = +$("#dMax").value;
+  const cand = (strandSeq) => { const out = []; for (let i = 0; i + Lmin <= strandSeq.length; i++) for (let L = Lmin; L <= Lmax && i + L <= strandSeq.length; L++) { const p = strandSeq.substr(i, L), t = tm(p, o), g = gc(p); if (Math.abs(t - tgt) > 3 || g < .38 || g > .62 || !/[GC]$/.test(p) || /(.)\1{3}/.test(p)) continue; const hp = hairpin(p), sd = selfComp(p, p); if (hp >= 4 || sd.end3 >= 3) continue; out.push({ i, L, p, t, g, pen: Math.abs(t - tgt) + Math.abs(g - .5) * 10 + hp + sd.best * .5 }); } return out; };
+  const F = cand(T), rT = rc(T), R = cand(rT).map(r => ({ ...r, i: T.length - r.i - r.L })); const pairs = [];
+  for (const f of F) for (const r of R) { const size = r.i + r.L - f.i; if (size < Pmin || size > Pmax) continue; const dT = Math.abs(f.t - r.t); if (dT > 3) continue; const x = selfComp(f.p, r.p); if (x.end3 >= 3) continue; pairs.push({ f, r, size, pen: f.pen + r.pen + dT * 2 + x.best * .5 }); }
+  pairs.sort((a, b) => a.pen - b.pen); const top = []; for (const p of pairs) { if (top.some(q => Math.abs(q.f.i - p.f.i) < 5 && Math.abs(q.r.i - p.r.i) < 5)) continue; top.push(p); if (top.length === 10) break; }
+  const t = $("#pRes"); t.innerHTML = ""; t.append(el("thead", {}, el("tr", {}, ["#", "Forward 5′→3′", "Tm", "Reverse 5′→3′", "Tm", "Product", "Position", "Penalty"].map(h => el("th", { text: h })))));
+  const tb = el("tbody"); top.forEach((p, k) => tb.append(el("tr", {}, [k + 1, p.f.p, fmt(p.f.t, 1), p.r.p, fmt(p.r.t, 1), p.size + " bp", (p.f.i + 1) + "–" + (p.r.i + p.r.L), fmt(p.pen, 2)].map((v, j) => el("td", { class: j % 2 && j < 5 ? "" : "n", style: j === 1 || j === 3 ? { fontFamily: "var(--mono)" } : {}, text: v }))))); t.append(tb);
+  $("#pNote").hidden = false; $("#pNote").textContent = top.length ? "Best " + top.length + " of " + pairs.length + " acceptable pairs. Check specificity with Primer-BLAST before ordering." : "No pair met the constraints. Widen the product size or Tm range."; };
+
+/* ---------- Restriction enzymes (recognition site, cut offset on top strand) ---------- */
+const ENZ = [["AatII", "GACGTC", 5], ["Acc65I", "GGTACC", 1], ["AflII", "CTTAAG", 1], ["AgeI", "ACCGGT", 1], ["AluI", "AGCT", 2], ["ApaI", "GGGCCC", 5], ["ApaLI", "GTGCAC", 1], ["AscI", "GGCGCGCC", 2], ["AvrII", "CCTAGG", 1], ["BamHI", "GGATCC", 1], ["BclI", "TGATCA", 1], ["BglII", "AGATCT", 1], ["BsaI", "GGTCTC", 7], ["BsiWI", "CGTACG", 1], ["BsmBI", "CGTCTC", 7], ["BspEI", "TCCGGA", 1], ["BsrGI", "TGTACA", 1], ["BssHII", "GCGCGC", 1], ["BstBI", "TTCGAA", 2], ["ClaI", "ATCGAT", 2], ["DpnI", "GATC", 2], ["DraI", "TTTAAA", 3], ["EagI", "CGGCCG", 1], ["EcoRI", "GAATTC", 1], ["EcoRV", "GATATC", 3], ["FseI", "GGCCGGCC", 6], ["HaeIII", "GGCC", 2], ["HindIII", "AAGCTT", 1], ["HpaI", "GTTAAC", 3], ["KasI", "GGCGCC", 1], ["KpnI", "GGTACC", 5], ["MfeI", "CAATTG", 1], ["MluI", "ACGCGT", 1], ["MscI", "TGGCCA", 3], ["MspI", "CCGG", 1], ["NaeI", "GCCGGC", 3], ["NarI", "GGCGCC", 2], ["NcoI", "CCATGG", 1], ["NdeI", "CATATG", 2], ["NheI", "GCTAGC", 1], ["NotI", "GCGGCCGC", 2], ["NruI", "TCGCGA", 3], ["NsiI", "ATGCAT", 5], ["PacI", "TTAATTAA", 5], ["PciI", "ACATGT", 1], ["PmeI", "GTTTAAAC", 4], ["PmlI", "CACGTG", 3], ["PstI", "CTGCAG", 5], ["PvuI", "CGATCG", 4], ["PvuII", "CAGCTG", 3], ["SacI", "GAGCTC", 5], ["SacII", "CCGCGG", 4], ["SalI", "GTCGAC", 1], ["SapI", "GCTCTTC", 8], ["SbfI", "CCTGCAGG", 6], ["ScaI", "AGTACT", 3], ["SfiI", "GGCCNNNNNGGCC", 8], ["SmaI", "CCCGGG", 3], ["SnaBI", "TACGTA", 3], ["SpeI", "ACTAGT", 1], ["SphI", "GCATGC", 5], ["SrfI", "GCCCGGGC", 4], ["SspI", "AATATT", 3], ["StuI", "AGGCCT", 3], ["SwaI", "ATTTAAAT", 4], ["TaqI", "TCGA", 1], ["XbaI", "TCTAGA", 1], ["XhoI", "CTCGAG", 1], ["XmaI", "CCCGGG", 1], ["ZraI", "GACGTC", 3]];
+const COMMON = ["BamHI", "EcoRI", "HindIII", "XhoI", "XbaI", "NotI", "NcoI", "NdeI", "KpnI", "SacI", "SalI", "PstI", "SpeI", "NheI", "BglII", "AgeI", "MluI", "EcoRV", "SmaI", "ApaI", "BsaI", "BsmBI"];
+ENZ.forEach(([n]) => $("#eList").append(el("label", {}, [el("input", { type: "checkbox", value: n, checked: COMMON.includes(n) || null }), n])));
+const setE = f => $$("#eList input").forEach(i => i.checked = f(i.value));
+$("#eCommon").onclick = () => setE(n => COMMON.includes(n)); $("#eAll").onclick = () => setE(() => true); $("#eNone").onclick = () => setE(() => false);
+function sites(s, circ) {
+  const chosen = new Set($$("#eList input:checked").map(i => i.value)), ext = circ ? s + s.slice(0, 20) : s, out = [];
+  for (const [n, site, cut] of ENZ) { if (!chosen.has(n)) continue; const pos = new Set();
+    for (const pat of new Set([site, rc(site)])) { const re = iupacRe(pat); let m; while ((m = re.exec(ext))) { if (m.index < s.length) { const c = pat === site ? m.index + cut : m.index + site.length - cut; pos.add(((c % s.length) + s.length) % s.length); } re.lastIndex = m.index + 1; } }
+    out.push({ n, site, cuts: [...pos].sort((a, b) => a - b) }); }
+  return out;
+}
+function fragments(cuts, L, circ) { if (!cuts.length) return [L]; const c = [...new Set(cuts)].sort((a, b) => a - b), f = []; if (circ) { for (let i = 0; i < c.length; i++) f.push(((c[(i + 1) % c.length] - c[i]) + L) % L || L); } else { let p = 0; for (const x of c) { f.push(x - p); p = x; } f.push(L - p); } return f.filter(x => x > 0); }
+let lastSites = [];
+$("#bCut").onclick = () => { const s = seq().replace(/U/g, "T"); if (!s) return BW.toast("Paste a DNA sequence on the Sequence tab first."); const circ = $("#eCirc").checked; lastSites = sites(s, circ); const flt = $("#eFilt").value;
+  const t = $("#eRes"); t.innerHTML = ""; t.append(el("thead", {}, el("tr", {}, ["Enzyme", "Site", "Cuts", "Positions", "Fragments (bp)", ""].map(h => el("th", { text: h })))));
+  const tb = el("tbody"); lastSites.filter(r => flt === "all" ? r.cuts.length : flt === "0" ? !r.cuts.length : r.cuts.length === +flt).forEach(r => { const fr = fragments(r.cuts, s.length, circ).sort((a, b) => b - a);
+    tb.append(el("tr", {}, [el("td", { text: r.n }), el("td", { style: { fontFamily: "var(--mono)" }, text: r.site }), el("td", { class: "n", text: r.cuts.length }), el("td", { text: r.cuts.map(x => x + 1).join(", ") }), el("td", { text: r.cuts.length ? fr.join(", ") : "—" }), el("td", {}, r.cuts.length ? el("button", { class: "btn sm", text: "Gel", onclick: () => gel([[r.n, fr]], s.length) }) : "")])); });
+  t.append(tb); const multi = lastSites.filter(r => r.cuts.length); if (multi.length) { const all = [].concat(...multi.slice(0, 1).map(r => r.cuts)); gel(multi.slice(0, 6).map(r => [r.n, fragments(r.cuts, s.length, circ)]), s.length); } };
+const LADDER = [10000, 8000, 6000, 5000, 4000, 3000, 2500, 2000, 1500, 1000, 750, 500, 250];
+function gel(lanes, L) { const c = $("#gel"), g = c.getContext("2d"), W = c.width, H = c.height; g.fillStyle = "#151515"; g.fillRect(0, 0, W, H); const top = 50, bot = H - 20, y = bp => top + (Math.log10(12000) - Math.log10(Math.max(bp, 80))) / (Math.log10(12000) - Math.log10(80)) * (bot - top);
+  const all = [["1 kb ladder", LADDER]].concat(lanes), lw = (W - 30) / all.length; g.font = "11px Schibsted Grotesk"; g.textAlign = "center";
+  all.forEach(([n, fr], i) => { const x = 15 + i * lw + lw / 2; g.fillStyle = "#333"; g.fillRect(x - lw * .35, top - 18, lw * .7, 8); g.fillStyle = "#ddd"; g.fillText(n, x, top - 26);
+    fr.forEach(bp => { const b = Math.min(1, .35 + bp / L * (i ? 1.6 : .9)); g.fillStyle = `rgba(255,${180 + 60 * b},${120 + 120 * b},${.5 + .5 * b})`; g.fillRect(x - lw * .33, y(bp) - 2, lw * .66, 4); if (!i) { g.textAlign = "left"; g.fillStyle = "#aaa"; g.fillText(bp >= 1000 ? bp / 1000 + " kb" : bp + "", 2, y(bp) + 3); g.textAlign = "center"; } }); });
+  $("#gelNote").textContent = "Band positions are log-linear approximations for a 1 % agarose gel; brightness scales with fragment mass."; }
+
+/* ---------- CRISPR ---------- */
+$("#bCrispr").onclick = () => { const s = seq().replace(/U/g, "T"); if (s.length < 30) return BW.toast("Paste at least 30 nt on the Sequence tab."); const nuc = $("#cNuc").value, out = [];
+  const scan = (str, strand) => { const L = str.length;
+    if (nuc === "cas12a") { const re = /TTT[ACG]/g; let m; while ((m = re.exec(str))) { const g0 = m.index + 4, gd = str.substr(g0, 23); if (gd.length === 23) out.push(mk(gd, m[0], strand, strand === "+" ? g0 : L - g0 - 23)); re.lastIndex = m.index + 1; } }
+    else { const gl = nuc === "sacas9" ? 21 : 20, pre = nuc === "sacas9" ? /(?=([ACGT]{2}G[AG][AG]T))/g : /(?=([ACGT]GG))/g; let m; while ((m = pre.exec(str))) { const p = m.index; if (p >= gl) { const gd = str.substr(p - gl, gl); out.push(mk(gd, m[1], strand, strand === "+" ? p - gl : L - p)); } pre.lastIndex = p + 1; } } };
+  const mk = (gd, pam, strand, pos) => {
+    const g = gc(gd); let sc = 100;
+    if (g < .4) sc -= (.4 - g) * 200; if (g > .7) sc -= (g - .7) * 200;
+    if (/TTTT/.test(gd)) sc -= 30; if (/(.)\1{4}/.test(gd)) sc -= 15;
+    if (hairpin(gd.slice(0, 12)) >= 4) sc -= 10; if (gd.slice(-1) === "G") sc += 3;
+    if (/G{4}/.test(gd)) sc -= 20;
+    return { gd, pam, strand, pos: pos + 1, gc: g, sc: Math.max(0, Math.round(sc)) };
+  };
+  scan(s, "+"); if ($("#cBoth").checked) scan(rc(s), "-");
+  out.sort((a, b) => b.sc - a.sc);
+  const t = $("#cRes"); t.innerHTML = "";
+  t.append(el("thead", {}, el("tr", {}, ["#", "Guide 5′→3′", "PAM", "Strand", "Position", "GC %", "Score"].map(h => el("th", { text: h })))));
+  const tb = el("tbody");
+  out.slice(0, 200).forEach((r, i) => tb.append(el("tr", {}, [i + 1, r.gd, r.pam, r.strand, r.pos, fmt(r.gc * 100, 0), r.sc].map((v, j) => el("td", { class: j === 1 || j === 2 ? "" : "n", style: j === 1 ? { fontFamily: "var(--mono)" } : {}, text: v })))));
+  t.append(tb); BW.toast(out.length + " candidate guides"); };
+
+/* ---------- Translate / ORFs ---------- */
+const CODE = {}; (() => { const b = "TCAG", aa = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"; let i = 0; for (const x of b) for (const y of b) for (const z of b) CODE[x + y + z] = aa[i++]; })();
+const tr = (s, f = 0) => { let p = ""; for (let i = f; i + 3 <= s.length; i += 3) p += CODE[s.substr(i, 3)] || "X"; return p; };
+$("#bTrans").onclick = () => {
+  const s = seq().replace(/U/g, "T"); if (s.length < 3) return BW.toast("Paste a DNA sequence on the Sequence tab first.");
+  const sel = $("#tFrame").value, minAA = +$("#tMin").value, frames = [], orfs = [];
+  const fl = sel === "all" ? [0, 1, 2] : [+sel - 1];
+  const strands = sel === "all" ? [["+", s], ["-", rc(s)]] : [["+", s]];
+  for (const [st, q] of strands) for (const f of fl) {
+    const p = tr(q, f); frames.push([(st === "+" ? "+" : "−") + (f + 1), p]);
+    const re = /M[^*]*\*?/g; let m;
+    while ((m = re.exec(p))) { const stop = m[0].endsWith("*"), len = m[0].length - (stop ? 1 : 0);
+      if (len >= minAA) { const a = f + m.index * 3, b = a + m[0].length * 3; orfs.push({ fr: (st === "+" ? "+" : "−") + (f + 1), start: st === "+" ? a + 1 : q.length - a, end: st === "+" ? b : q.length - b + 1, aa: len, stop, p: m[0].replace("*", "") }); }
+      re.lastIndex = m.index + 1; } }
+  $("#tOut").textContent = frames.map(([n, p]) => "Frame " + n + "\n" + p.replace(/(.{60})/g, "$1\n")).join("\n\n");
+  orfs.sort((a, b) => b.aa - a.aa);
+  const t = $("#tOrf"); t.innerHTML = "";
+  t.append(el("thead", {}, el("tr", {}, ["Frame", "Start", "End", "aa", "Stop", ""].map(h => el("th", { text: h })))));
+  const tb = el("tbody");
+  orfs.slice(0, 100).forEach(o => tb.append(el("tr", {}, [o.fr, o.start, o.end, o.aa, o.stop ? "yes" : "no"].map((v, j) => el("td", { class: j ? "n" : "", text: v })).concat(el("td", {}, el("button", { class: "btn sm", text: "Use", onclick: () => { $("#tProt").innerHTML = ""; const kv = (k, v) => $("#tProt").append(el("b", { text: k }), el("span", { text: v })); kv("Protein", o.p.slice(0, 60) + (o.p.length > 60 ? "…" : "")); protStats(o.p, kv); BW.copyText(o.p); } }))))));
+  t.append(tb); };
+$("#bCodon").onclick = () => {
+  const s = seq().replace(/U/g, "T"), n = {}, total = Math.floor(s.length / 3);
+  for (let i = 0; i + 3 <= s.length; i += 3) { const c = s.substr(i, 3); n[c] = (n[c] || 0) + 1; }
+  const rows = Object.keys(CODE).sort((a, b) => CODE[a].localeCompare(CODE[b]) || a.localeCompare(b)).map(c => [CODE[c], c, n[c] || 0, fmt(1000 * (n[c] || 0) / (total || 1), 1)]);
+  BW.modal("Codon usage (reading frame 1)", [el("div", { class: "scroll", style: { maxHeight: "60vh" } }, el("table", { class: "t" }, [el("thead", {}, el("tr", {}, ["AA", "Codon", "Count", "Per 1000"].map(h => el("th", { text: h })))), el("tbody", {}, rows.map(r => el("tr", {}, r.map((v, j) => el("td", { class: j > 1 ? "n" : "", text: v })))))]))],
+    [el("button", { class: "btn", text: "Copy CSV", onclick: () => BW.copyText(BW.toCSV([["AA", "Codon", "Count", "Per1000"]].concat(rows))) })]); };
+
+/* ---------- Plasmid map ---------- */
+const FCOL = ["#1f6fd1", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e", "#17becf", "#8c564b", "#e377c2"];
+const EX = "AmpR, 1626, 2486, -, #d62728\nori, 867, 1455, +, #888888\nlacZα, 146, 469, -, #2ca02c\nMCS, 396, 454, +, #1f6fd1\nlac promoter, 514, 544, -, #ff7f0e";
+function parseFeat() { return $("#mFeat").value.split(/\n/).map(l => l.split(",").map(x => x.trim())).filter(a => a.length >= 3 && isFinite(+a[1]) && isFinite(+a[2])).map((a, i) => ({ n: a[0], a: +a[1], b: +a[2], s: a[3] === "-" ? -1 : 1, c: a[4] || FCOL[i % 8] })); }
+function drawMap() {
+  const svg = $("#pmap"), L = +$("#mLen").value || 1, F = parseFeat(), cx = 300, cy = 300, R = 190; svg.innerHTML = "";
+  const ns = "http://www.w3.org/2000/svg", mk = (t, a, txt) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; svg.append(e); return e; };
+  const pt = (bp, r) => { const th = bp / L * 2 * Math.PI - Math.PI / 2; return [cx + r * Math.cos(th), cy + r * Math.sin(th)]; };
+  mk("rect", { width: 600, height: 600, fill: "#fff" }); mk("circle", { cx, cy, r: R, fill: "none", stroke: "#000", "stroke-width": 2 });
+  mk("text", { x: cx, y: cy - 6, "text-anchor": "middle", "font-size": 22, "font-weight": 700, "font-family": "Arial" }, $("#mName").value);
+  mk("text", { x: cx, y: cy + 18, "text-anchor": "middle", "font-size": 14, "font-family": "Arial" }, L.toLocaleString() + " bp");
+  const step = L > 8000 ? 1000 : L > 3000 ? 500 : 250;
+  for (let b = 0; b < L; b += step) { const [x1, y1] = pt(b, R), [x2, y2] = pt(b, R + 7), [x3, y3] = pt(b, R + 20); mk("line", { x1, y1, x2, y2, stroke: "#000" }); mk("text", { x: x3, y: y3 + 4, "text-anchor": "middle", "font-size": 10, "font-family": "Arial" }, b); }
+  F.forEach((f, i) => {
+    let a = f.a, b = f.b; if (b < a) b += L; const r1 = R - 14 - (i % 2) * 0, r2 = R + 14, [x1, y1] = pt(a, r2), [x2, y2] = pt(b, r2), [x3, y3] = pt(b, r1), [x4, y4] = pt(a, r1), large = (b - a) / L > .5 ? 1 : 0;
+    mk("path", { d: `M${x1} ${y1} A${r2} ${r2} 0 ${large} 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 ${large} 0 ${x4} ${y4} Z`, fill: f.c, "fill-opacity": .85, stroke: "#000", "stroke-width": 1 });
+    const [lx, ly] = pt((a + b) / 2, R + 38 + (i % 3) * 14); mk("text", { x: lx, y: ly, "text-anchor": lx < cx ? "end" : "start", "font-size": 12, "font-family": "Arial", "font-weight": 600 }, f.n + (f.s < 0 ? " ◂" : " ▸"));
+  });
+  (lastSites || []).filter(r => r.cuts.length === 1).forEach(r => { const [x1, y1] = pt(r.cuts[0], R - 14), [x2, y2] = pt(r.cuts[0], R - 30), [x3, y3] = pt(r.cuts[0], R - 38); mk("line", { x1, y1, x2, y2, stroke: "#000" }); mk("text", { x: x3, y: y3 + 3, "text-anchor": x3 < cx ? "end" : "start", "font-size": 10, "font-family": "Arial" }, r.n + " (" + (r.cuts[0] + 1) + ")"); });
+}
+$("#bMap").onclick = drawMap;
+$("#bMapEx").onclick = () => { $("#mFeat").value = EX; $("#mLen").value = 2686; $("#mName").value = "pUC-like (example)"; drawMap(); };
+$("#bAnnot").onclick = () => { const s = seq().replace(/U/g, "T"); if (s.length < 100) return BW.toast("Paste the plasmid sequence on the Sequence tab first."); $("#mLen").value = s.length;
+  const fs = [], q = s + s; [["+", s], ["-", rc(s)]].forEach(([st, x]) => { for (let f = 0; f < 3; f++) { const p = tr(x, f), re = /M[^*]{99,}\*/g; let m; while ((m = re.exec(p))) { const a = f + m.index * 3, b = a + m[0].length * 3; fs.push(st === "+" ? ["ORF" + (fs.length + 1), a + 1, b, "+"] : ["ORF" + (fs.length + 1), s.length - b + 1, s.length - a, "-"]); } } });
+  $("#mFeat").value = fs.slice(0, 12).map((r, i) => r.join(", ") + ", " + FCOL[i % 8]).join("\n"); $("#mName").value = "Sequence"; $("#bCut").click(); drawMap(); };
+$("#bMapSvg").onclick = () => BW.saveText(new XMLSerializer().serializeToString($("#pmap")), ($("#mName").value || "plasmid") + ".svg", "image/svg+xml");
+$("#bMapPng").onclick = () => { const x = new XMLSerializer().serializeToString($("#pmap")), im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 1800; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 1800, 1800); g.drawImage(im, 0, 0, 1800, 1800); BW.saveImage(c.toDataURL("image/png"), ($("#mName").value || "plasmid") + ".png"); }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(x); };
+
+/* ---------- Alignment ---------- */
+$("#bAlign").onclick = () => {
+  const A = clean($("#aA").value), B = clean($("#aB").value); if (!A || !B) return BW.toast("Enter both sequences."); if (A.length * B.length > 4e6) return BW.toast("Sequences too long for the browser aligner (limit ≈ 2000 × 2000).");
+  const M = +$("#aM").value, X = +$("#aX").value, G = +$("#aG").value, local = $("#aMode").value === "l", n = A.length, m = B.length, W = m + 1;
+  const H = new Int32Array((n + 1) * W), T = new Uint8Array((n + 1) * W); let best = 0, bi = n, bj = m;
+  if (!local) for (let i = 1; i <= n; i++) { H[i * W] = i * G; T[i * W] = 1; } if (!local) for (let j = 1; j <= m; j++) { H[j] = j * G; T[j] = 2; }
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+    const d = H[(i - 1) * W + j - 1] + (A[i - 1] === B[j - 1] ? M : X), u = H[(i - 1) * W + j] + G, l = H[i * W + j - 1] + G; let v = Math.max(d, u, l), t = v === d ? 0 : v === u ? 1 : 2;
+    if (local && v < 0) { v = 0; t = 3; } H[i * W + j] = v; T[i * W + j] = t; if (local && v > best) { best = v; bi = i; bj = j; } }
+  let i = local ? bi : n, j = local ? bj : m, a = "", b = "", mid = "";
+  while (i > 0 || j > 0) { const t = T[i * W + j]; if (local && (t === 3 || H[i * W + j] === 0)) break; if (i > 0 && j > 0 && t === 0) { a = A[i - 1] + a; b = B[j - 1] + b; mid = (A[i - 1] === B[j - 1] ? "|" : " ") + mid; i--; j--; } else if (i > 0 && (t === 1 || j === 0)) { a = A[i - 1] + a; b = "-" + b; mid = " " + mid; i--; } else { a = "-" + a; b = B[j - 1] + b; mid = " " + mid; j--; } }
+  const ident = [...mid].filter(c => c === "|").length; let out = "Score " + H[(local ? bi : n) * W + (local ? bj : m)] + "   identity " + ident + "/" + a.length + " (" + fmt(100 * ident / (a.length || 1), 1) + " %)\n\n";
+  for (let k = 0; k < a.length; k += 60) out += "A " + a.substr(k, 60) + "\n  " + mid.substr(k, 60) + "\nB " + b.substr(k, 60) + "\n\n"; $("#aOut").textContent = out; };
+
+/* ---------- wiring ---------- */
+BW.bindTabs(document);
+BW.onFileDrop(async fs => { $("#sIn").value = await fs[0].text(); $("#sIn").dispatchEvent(new Event("input")); }, /\.(fa|fasta|fna|txt|seq|gb|gbk)$/i);
+const saved = BW.store.get("molbio-seq"); if (saved) { $("#sIn").value = saved; } renderSeq(); $("#mFeat").value = EX; drawMap();
+addEventListener("message", e => { if (e.data && e.data.bw === "seq") { $("#sIn").value = e.data.seq; $("#sIn").dispatchEvent(new Event("input")); } });
+})();
+
+</script>
+</body></html>

@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Safety — BioWorkbench</title>
+<style data-src="assets/bw.css">
+@import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* BioWorkbench — shared design system (Primer-inspired: grey panels, black text)
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+:root{
+  --bg:#ffffff; --panel:#f6f8fa; --panel-2:#eaeef2; --line:#d0d7de; --line-2:#afb8c1;
+  --ink:#000000; --ink-2:#1f2328; --muted:#3d444d;
+  --accent:#0969da; --accent-soft:#ddf4ff; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  --r:8px; --sh:0 1px 0 rgba(31,35,40,.04),0 1px 3px rgba(31,35,40,.08);
+  --font:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;color:var(--ink);font-weight:600}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:14px} h4{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+[hidden]{display:none!important}
+
+/* buttons & inputs */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;font:500 13px var(--font);
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(31,35,40,.04)}
+.btn:hover{background:var(--panel-2);border-color:var(--line-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#1f883d;border-color:rgba(31,35,40,.15);color:#fff}
+.btn.pri:hover{background:#1a7f37}
+.btn.blue{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:24px;padding:0 8px;font-size:12px}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:#0550ae}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--panel-2)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:13px var(--font);color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-height:30px}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:120px;resize:vertical;padding:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+input[type=range]{accent-color:var(--accent)}
+input[type=number]{width:90px}
+label{color:var(--ink)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* layout */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.topbar .title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.topbar .sp{flex:1}
+.work{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;min-height:0}
+.work.two{grid-template-columns:300px minmax(0,1fr)}
+.work.one{grid-template-columns:minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side.right{border-right:none;border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.box>h3{font-size:13px;display:flex;align-items:center;gap:6px}
+.box>h3 .r{margin-left:auto;display:flex;gap:4px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>.grow{flex:1}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scroll{overflow:auto;min-height:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* tabs (underline, GitHub style) */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;background:var(--panel);flex:none;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font:500 13px var(--font);color:var(--ink);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{background:var(--panel-2);border-radius:6px 6px 0 0}
+.tab.on{border-bottom-color:#fd8c73;font-weight:600}
+.pane{display:none;flex:1;min-height:0}
+.pane.on{display:flex}
+
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap;color:var(--ink)}
+table.t th{background:var(--panel);font-weight:600;position:sticky;top:0;z-index:1}
+table.t td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f6f8fa}
+
+/* label / counter pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;height:20px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pill.g{background:#dafbe1;border-color:#4ac26b66} .pill.r{background:#ffebe9;border-color:#ff818266}
+.pill.b{background:var(--accent-soft);border-color:#54aeff66} .pill.y{background:#fff8c5;border-color:#d4a72c66}
+.chip{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+/* canvas viewer */
+.viewer{flex:1;position:relative;background:#0d1117;overflow:hidden;min-height:0}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.viewer .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e6edf3;padding:24px}
+.viewer .empty b{font-size:16px;display:block;margin-bottom:6px}
+.statusbar{display:flex;gap:8px;align-items:center;padding:5px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;flex:none;flex-wrap:wrap}
+
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(31,35,40,.5);display:grid;place-items:center;z-index:100;padding:20px}
+.modal{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(140,149,159,.3);max-width:min(860px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+.modal header h2{font-size:15px;flex:1}
+.modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--panel)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:200;box-shadow:var(--sh)}
+.drop{position:fixed;inset:0;border:3px dashed var(--accent);background:rgba(221,244,255,.85);display:grid;place-items:center;font-size:20px;font-weight:600;color:#0550ae;z-index:150}
+
+.flash{padding:10px 14px;border:1px solid #54aeff66;background:var(--accent-soft);border-radius:6px;color:var(--ink)}
+.flash.warn{border-color:#d4a72c66;background:#fff8c5}
+.flash.err{border-color:#ff818266;background:#ffebe9}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px}
+.kv b{font-weight:600}
+.result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
+.big{font-size:22px;font-weight:600;font-family:var(--mono)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.calc h3{font-size:14px}
+.calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
+.copyright{font-size:11px;color:var(--muted)}
+@media (max-width:1000px){.work{grid-template-columns:1fr}.side{max-height:40vh}}
+@media print{.topbar,.side,.tabs,.statusbar{display:none!important}}
+
+/* motion: respond to user actions only */
+.mask{animation:bwFade .14s ease-out}
+.modal{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes bwFade{from{opacity:0}}
+@keyframes bwRise{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.btn{transition:background-color .12s,border-color .12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── likes, feedback and privacy (bw-engage.js) ── */
+.bwe-bar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 20px rgba(31,35,40,.18);font:600 13px var(--font);color:var(--ink)}
+.bwe-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;color:var(--ink);transition:background .12s}
+.bwe-bar button:hover{background:var(--panel-2)}
+.bwe-bar button:focus-visible,.bwe-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bwe-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.bwe-like.on{color:#cf222e}.bwe-like.on svg{fill:#cf222e;stroke:#cf222e}
+.bwe-like.pop svg{animation:bwePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bwePop{0%{transform:scale(.7)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+.bwe-rating{display:inline-flex;align-items:center;gap:4px;padding:0 8px;color:var(--ink)}
+.bwe-rating[hidden]{display:none}.bwe-rating svg{fill:#d4a72c;stroke:#d4a72c;width:15px;height:15px}.bwe-rating small{color:var(--muted);font-weight:500}
+.bwe-bar .bwe-fb{background:#1f2328;color:#fff}.bwe-bar .bwe-fb:hover{background:#000}
+@media (max-width:640px){.bwe-fb span{display:none}.bwe-bar{right:10px;bottom:10px}}
+@media print{.bwe-bar{display:none}}
+.bwe-back{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(31,35,40,.5);animation:bwFade .14s ease-out}
+.bwe-modal{position:relative;width:min(520px,100%);max-height:94vh;overflow:auto;padding:24px 24px 18px;border-radius:12px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 36px rgba(31,35,40,.3)}
+.bwe-modal h2{margin:0 0 4px;font-size:18px}.bwe-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.bwe-x{all:unset;position:absolute;top:12px;right:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:22px}.bwe-x:hover{background:var(--panel-2)}
+.bwe-stars{display:flex;gap:2px;margin-bottom:10px}
+.bwe-star{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:#d0d7de;transition:transform .12s,color .12s}.bwe-star svg{width:28px;height:28px;fill:currentColor}.bwe-star:hover{transform:scale(1.12)}.bwe-star.on{color:#d4a72c}
+.bwe-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bwe-cat{all:unset;cursor:pointer;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:#fff;color:var(--ink)}.bwe-cat.on{background:var(--panel-2);border-color:#000}
+.bwe-text,.bwe-contact{width:100%;margin-bottom:8px;padding:9px 11px;border-radius:6px;font:13px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);resize:vertical}
+.bwe-text:focus,.bwe-contact:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+.bwe-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.bwe-note{font-size:12px;color:var(--muted)}
+.bwe-err{margin:0 0 8px;padding:8px 10px;border-radius:6px;background:#ffebe9;border:1px solid #ff818266;font-size:12.5px}
+.bwe-send{all:unset;cursor:pointer;flex:none;padding:8px 18px;border-radius:6px;font-weight:600;font-size:13px;background:#1f883d;color:#fff}.bwe-send:hover{background:#1a7f37}.bwe-send[disabled]{opacity:.6;cursor:progress}
+.bwe-done{text-align:center;padding:14px 0 4px}.bwe-tick{width:54px;height:54px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;font-size:26px;color:#fff;background:#1a7f37}
+.bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
+
+</style>
+<style>
+ html,body{height:100%} body{display:flex;flex-direction:column}
+ .pane{overflow:auto;padding:16px 20px;flex-direction:column;gap:14px;align-content:flex-start}
+ .banner{margin:0;padding:9px 20px;background:#fff8c5;border-bottom:1px solid #d4a72c66;font-size:12.5px;flex:none}
+ .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ .toolbar input[type=search]{flex:1;min-width:220px;max-width:420px}
+ .rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+ .rc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+ .rc h3{font-size:14.5px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+ .rc .cas{font:12px var(--mono);color:var(--muted);font-weight:400}
+ .rc .aka{font-size:12px;color:var(--muted)}
+ .rc dl{margin:0;display:grid;grid-template-columns:78px 1fr;gap:4px 10px;font-size:12.5px}
+ .rc dt{font-weight:600} .rc dd{margin:0}
+ .pics{display:flex;gap:4px;flex-wrap:wrap}
+ .pics svg{width:44px;height:44px}
+ .pics.big svg{width:64px;height:64px}
+ .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+ .gl .box{flex-direction:row;align-items:center;gap:10px}
+ .gl svg{width:56px;height:56px;flex:none}
+ table.t td,table.t th{white-space:normal;vertical-align:top}
+ .sev-danger{background:#ffebe9;border:1px solid #ff818266} .sev-warn{background:#fff8c5;border:1px solid #d4a72c66} .sev-ok{background:#dafbe1;border:1px solid #4ac26b66}
+ .res{border-radius:6px;padding:10px 12px;margin-top:6px}
+ .res b{display:block;margin-bottom:2px}
+ .sel-list{display:flex;gap:6px;flex-wrap:wrap}
+ .sel-list .pill button{border:none;background:none;cursor:pointer;font-size:13px;line-height:1;padding:0 0 0 2px;color:#000}
+ .sheet{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+ .sheet h3{font-size:13px;border-bottom:1px solid var(--line);padding-bottom:4px}
+ .sheet ul{margin:0;padding-left:18px;font-size:12.5px}
+ @media print{
+   body{display:block;height:auto} .banner,.nopr{display:none!important}
+   .pane{display:none!important} #pRisk{display:block!important;padding:0;overflow:visible}
+ }
+</style></head>
+<body>
+<div class="topbar"><div class="title">🦺 Lab Safety</div><span class="hint">Hazards, biosafety, PPE, waste and compatibility for common bench work</span><span class="sp"></span>
+ <button class="btn sm nopr" id="bPrint">Print risk summary</button></div>
+<p class="banner" id="banner"><b>Read this first.</b> This is an educational summary to help you plan and ask the right questions. It is not a safety data sheet and does not replace the supplier’s SDS, your institution’s rules, training or your safety officer. Classifications differ by supplier, concentration and country.</p>
+<div class="tabs">
+ <button class="tab on" data-pane="pHaz">Hazard finder</button>
+ <button class="tab" data-pane="pRisk">Experiment risk summary</button>
+ <button class="tab" data-pane="pCmp">Compatibility</button>
+ <button class="tab" data-pane="pBsl">Biosafety levels</button>
+ <button class="tab" data-pane="pPpe">PPE &amp; waste</button>
+ <button class="tab" data-pane="pEmg">Emergencies</button>
+ <button class="tab" data-pane="pGhs">Pictograms</button>
+</div>
+
+<section class="pane on" id="pHaz">
+ <div class="toolbar"><input id="q" type="search" placeholder="Search a reagent, CAS number or use (e.g. TRIzol, 67-66-3, fixation)…" aria-label="Search reagents">
+  <select id="fGhs" aria-label="Filter by pictogram"><option value="">All hazards</option></select><span class="hint" id="count"></span></div>
+ <div class="rg" id="list"></div>
+</section>
+
+<section class="pane" id="pRisk">
+ <div class="sheet" id="riskIn">
+  <h3>Plan your experiment</h3>
+  <div class="row nopr"><input id="rTitle" type="text" placeholder="Experiment title" style="flex:1;min-width:240px" aria-label="Experiment title">
+   <select id="rBsl" aria-label="Biosafety level"><option value="">No biological material</option><option>BSL-1 practices</option><option selected>BSL-2 practices (cell lines, lentivirus)</option><option>BSL-3 practices</option></select>
+   <select id="rAdd" aria-label="Add a reagent" style="max-width:260px"><option value="">+ Add a reagent…</option></select></div>
+  <div class="sel-list" id="selList"></div>
+  <textarea id="rNotes" rows="3" style="font-family:var(--font);font-size:13px;min-height:70px" placeholder="Notes: who is trained, quantities, where the work is done, cabinet or hood used, emergency contacts…" class="nopr"></textarea>
+ </div>
+ <div id="riskOut" class="stack"></div>
+ <div class="row nopr"><button class="btn" id="bCopy">Copy as text</button><button class="btn" id="bClear">Clear list</button><span class="hint" id="rHint">Your list is saved in this browser only.</span></div>
+</section>
+
+<section class="pane" id="pCmp">
+ <div class="box"><h3>Can these be mixed or stored together?</h3>
+  <div class="row"><select id="cA" aria-label="Substance A" style="min-width:240px"></select><span>with</span><select id="cB" aria-label="Substance B" style="min-width:240px"></select><button class="btn pri" id="bCmp">Check</button></div>
+  <div id="cOut"></div>
+  <p class="hint">The checker uses broad chemical classes (acids, bases, oxidisers, flammables, azides, hypochlorite, guanidine salts, aldehydes…). “No specific incompatibility listed” is not a guarantee of safety: always check the SDS “incompatible materials” section.</p></div>
+</section>
+
+<section class="pane" id="pBsl"><div id="bslOut" class="stack"></div></section>
+<section class="pane" id="pPpe"><div id="ppeOut" class="stack"></div></section>
+<section class="pane" id="pEmg"><div id="emgOut" class="stack"></div></section>
+<section class="pane" id="pGhs"><div class="gl" id="ghsOut"></div>
+ <div class="box"><h3>Other signs you will meet in a biology lab</h3><div class="kv" id="signs"></div></div></section>
+
+<div class="copyright" style="padding:6px 16px">© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved · Research use only</div>
+<script data-src="assets/core.js">
+/* BioWorkbench core helpers — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function (G) {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function el(t, a = {}, kids = []) {
+    const n = document.createElement(t);
+    for (const k in a) {
+      const v = a[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of [].concat(kids)) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : String(c));
+    return n;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function fmt(v, d = 3) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    if (a !== 0 && (a >= 1e6 || a < 1e-3)) return v.toExponential(Math.max(1, d - 1));
+    return (+v.toFixed(d)).toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+  const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "<0.0001" : p.toFixed(4);
+  const stars = p => p < 1e-4 ? "****" : p < 1e-3 ? "***" : p < .01 ? "**" : p < .05 ? "*" : "ns";
+
+  function toast(msg, ms = 2200) {
+    const t = el("div", { class: "toast", text: msg }); document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function modal(title, body, actions = [], opts = {}) {
+    const m = el("div", { class: "mask" });
+    const close = () => { m.remove(); opts.onclose && opts.onclose(); };
+    m.addEventListener("mousedown", e => { if (e.target === m) close(); });
+    const box = el("div", { class: "modal", style: { width: opts.width || "auto" } }, [
+      el("header", {}, [el("h2", { text: title }), el("button", { class: "btn ghost sm", text: "✕", onclick: close, "aria-label": "Close" })]),
+      el("div", { class: "body" }, body),
+      el("footer", {}, actions.concat(el("button", { class: "btn", text: "Close", onclick: close })))
+    ]);
+    m.append(box); document.body.append(m);
+    m.close = close; return m;
+  }
+  /* sandboxed viewers block downloads: try a real download, and always offer copy / preview */
+  function saveText(text, filename, mime = "text/plain") {
+    const ta = el("textarea", { style: { minHeight: "260px" } }); ta.value = text;
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => tryDownload(new Blob([text], { type: mime }), filename) });
+    const cp = el("button", { class: "btn", text: "Copy", onclick: () => copyText(text, cp) });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "Download the file, or copy the text if downloads are blocked where this page is open." }), ta], [cp, dl], { width: "760px" });
+  }
+  function saveImage(dataUrl, filename) {
+    const img = el("img", { src: dataUrl, style: { maxWidth: "100%", maxHeight: "60vh", border: "1px solid var(--line)", background: "#fff" } });
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => fetch(dataUrl).then(r => r.blob()).then(b => tryDownload(b, filename)) });
+    const cp = el("button", { class: "btn", text: "Copy image", onclick: async () => {
+      try { const b = await (await fetch(dataUrl)).blob(); await navigator.clipboard.write([new ClipboardItem({ [b.type]: b })]); cp.textContent = "Copied"; }
+      catch (e) { toast("Copy blocked — right-click the image and choose Save image as…"); } } });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "If the download is blocked here, right-click the image → Save image as…" }), img], [cp, dl]);
+  }
+  function tryDownload(blob, filename) {
+    try {
+      const a = el("a", { href: URL.createObjectURL(blob), download: filename });
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { toast("Download blocked here — use Copy instead."); }
+  }
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "Copied"; else toast("Copied"); }
+    catch (e) { toast("Clipboard blocked — select the text and press Ctrl+C."); }
+  }
+
+  /* CSV / TSV */
+  function parseDelimited(text) {
+    text = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const first = text.split("\n")[0] || "";
+    const d = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && first.includes("\t") ? "\t"
+      : (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === d) { row.push(cur); cur = ""; }
+      else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+  const toCSV = rows => rows.map(r => r.map(c => { const s = String(c ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+
+  /* colour maps (shared by imaging modules) */
+  const CMAPS = {
+    Grays: ["#000000", "#ffffff"], Red: ["#000000", "#ff0000"], Green: ["#000000", "#00ff00"], Blue: ["#000000", "#0000ff"],
+    Cyan: ["#000000", "#00ffff"], Magenta: ["#000000", "#ff00ff"], Yellow: ["#000000", "#ffff00"],
+    Fire: ["#000000", "#2a0068", "#7b00a6", "#c3005c", "#f02c00", "#ff8a00", "#ffd400", "#ffffff"],
+    Ice: ["#000000", "#0b1b4a", "#1d4f9c", "#2aa0d8", "#8fe3f2", "#ffffff"],
+    "Yellow Hot": ["#000000", "#7a0000", "#e03c00", "#ffb000", "#ffff60", "#ffffff"],
+    Rainbow: ["#000080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff8000", "#ff0000"],
+    Turbo: ["#30123b", "#4145ab", "#4675ed", "#39a2fc", "#1bcfd4", "#24eca6", "#61fc6c", "#a4fc3b", "#d1e834", "#f3c53a", "#fe9b2d", "#f36315", "#d93806", "#b11901", "#7a0403"],
+    Viridis: ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"],
+    Magma: ["#000004", "#180f3d", "#440f76", "#721f81", "#9e2f7f", "#cd4071", "#f1605d", "#fd9668", "#feca8d", "#fcfdbf"],
+    Inferno: ["#000004", "#1b0c41", "#4a0c6b", "#781c6d", "#a52c60", "#cf4446", "#ed6925", "#fb9b06", "#f7d13d", "#fcffa4"],
+    Plasma: ["#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90", "#cc4778", "#e16462", "#f2844b", "#fca636", "#fcce25"],
+    Jet: ["#00007f", "#0000ff", "#007fff", "#00ffff", "#7fff7f", "#ffff00", "#ff7f00", "#ff0000", "#7f0000"],
+    Thermal: ["#000000", "#3b0f70", "#8c2981", "#de4968", "#fe9f6d", "#fcfdbf"],
+    "Green Fire Blue": ["#000000", "#002a6b", "#0068a8", "#00a3a0", "#3fd27a", "#d6f33b", "#ffffff"],
+    HiLo: "HILO", "Planet Earth": ["#000000", "#002060", "#0060c0", "#00a0a0", "#40c040", "#c0c040", "#c08040", "#ffffff"]
+  };
+  const lutCache = {};
+  function lut(name) {
+    if (lutCache[name]) return lutCache[name];
+    const out = new Uint8Array(256 * 3);
+    let stops = CMAPS[name] || CMAPS.Grays;
+    if (stops === "HILO") stops = CMAPS.Grays;
+    const rgb = stops.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (rgb.length - 1), k = Math.min(rgb.length - 2, Math.floor(t)), f = t - k;
+      for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[k][c] + (rgb[k + 1][c] - rgb[k][c]) * f);
+    }
+    if (CMAPS[name] === "HILO") { out[0] = 0; out[1] = 0; out[2] = 255; out[765] = 255; out[766] = 0; out[767] = 0; }
+    return lutCache[name] = out;
+  }
+  function lutFromHex(hex) {
+    const k = "hex:" + hex; if (lutCache[k]) return lutCache[k];
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const o = new Uint8Array(768); for (let i = 0; i < 256; i++) { o[i * 3] = r * i / 255; o[i * 3 + 1] = g * i / 255; o[i * 3 + 2] = b * i / 255; }
+    return lutCache[k] = o;
+  }
+  function lutGradientCSS(name) {
+    const L = lut(name), s = [];
+    for (let i = 0; i <= 8; i++) { const j = Math.round(i * 255 / 8) * 3; s.push(`rgb(${L[j]},${L[j + 1]},${L[j + 2]})`); }
+    return "linear-gradient(90deg," + s.join(",") + ")";
+  }
+
+  /* file drop helper */
+  function onFileDrop(handler, accept) {
+    let ui = null;
+    addEventListener("dragover", e => { e.preventDefault(); if (!ui) { ui = el("div", { class: "drop", text: "Drop files to open" }); document.body.append(ui); } });
+    addEventListener("dragleave", e => { if (e.relatedTarget === null && ui) { ui.remove(); ui = null; } });
+    addEventListener("drop", e => { e.preventDefault(); if (ui) { ui.remove(); ui = null; }
+      const fs = [...e.dataTransfer.files].filter(f => !accept || accept.test(f.name)); if (fs.length) handler(fs); });
+  }
+  function pickFiles(accept, multiple = true) {
+    return new Promise(res => {
+      const i = el("input", { type: "file", accept, multiple: multiple || null, style: { display: "none" } });
+      i.onchange = () => { res([...i.files]); i.remove(); };
+      document.body.append(i); i.click();
+    });
+  }
+
+  /* tabs: .tab[data-pane] + .pane#id ; location hash support for deep links */
+  function bindTabs(root = document, onChange) {
+    const tabs = $$(".tab[data-pane]", root);
+    const show = id => {
+      tabs.forEach(t => t.classList.toggle("on", t.dataset.pane === id));
+      $$(".pane", root).forEach(p => p.classList.toggle("on", p.id === id));
+      onChange && onChange(id);
+    };
+    tabs.forEach(t => t.addEventListener("click", () => { show(t.dataset.pane); try { history.replaceState(null, "", "#" + t.dataset.pane); } catch (e) {} }));
+    const h = (location.hash || "").slice(1);
+    show(tabs.some(t => t.dataset.pane === h) ? h : tabs[0] && tabs[0].dataset.pane);
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (tabs.some(t => t.dataset.pane === k)) show(k); });
+    return show;
+  }
+
+
+  /* light deterrent against casual copying of the interface; © 2026 Dr. Maynak Pal */
+  document.addEventListener("contextmenu", e => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bw:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  G.BW = { $, $$, el, esc, fmt, fmtP, stars, toast, modal, saveText, saveImage, tryDownload, copyText,
+    parseDelimited, toCSV, CMAPS, lut, lutFromHex, lutGradientCSS, onFileDrop, pickFiles, bindTabs, store,
+    COPY: "© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved" };
+})(window);
+
+</script>
+<script data-src="assets/safety-data.js">
+/* BioWorkbench — safety-data.js                              © 2026 Dr. Maynak Pal. All rights reserved.
+ * A teaching and planning summary of typical hazards for common bench reagents. It is NOT a safety data
+ * sheet: classifications differ by supplier, concentration and country. Always read the supplier SDS and your
+ * institution's rules before using a substance. Statements are deliberately conservative and generic.
+ */
+"use strict";
+window.SAFETY = (function () {
+  const GHS = {
+    GHS01: { n: 'Explosive', m: 'Explosive, self-reactive or organic peroxide. Keep away from heat, shock and friction.' },
+    GHS02: { n: 'Flammable', m: 'Flammable gas, liquid or solid, or self-heating. Keep away from ignition sources.' },
+    GHS03: { n: 'Oxidising', m: 'May cause or intensify fire. Keep away from flammable and reducing materials.' },
+    GHS04: { n: 'Gas under pressure', m: 'Compressed or liquefied gas, including cryogenic liquids. Secure cylinders; vent safely.' },
+    GHS05: { n: 'Corrosive', m: 'Causes severe skin burns and eye damage; may corrode metals.' },
+    GHS06: { n: 'Acute toxicity (severe)', m: 'Toxic or fatal if swallowed, inhaled or absorbed through the skin.' },
+    GHS07: { n: 'Harmful / irritant', m: 'Harmful, irritant, skin sensitiser or narcotic effects. Lower hazard than GHS06.' },
+    GHS08: { n: 'Serious health hazard', m: 'Carcinogen, mutagen, reproductive toxicant, respiratory sensitiser or organ toxicant.' },
+    GHS09: { n: 'Hazardous to the environment', m: 'Toxic to aquatic life. Do not pour down the drain.' }
+  };
+
+  /* classes drive the compatibility checker */
+  const CLASS = {
+    acid: 'Acid', base: 'Base', bleach: 'Hypochlorite (bleach)', oxid: 'Oxidiser', fl: 'Flammable / organic solvent', red: 'Reducing thiol', azide: 'Azide',
+    gtc: 'Guanidine salt', ald: 'Aldehyde', phenol: 'Phenol', cryo: 'Cryogen / dry ice', cyto: 'Cytotoxic drug', dye: 'DNA-binding dye', amm: 'Ammonia / amine'
+  };
+
+  /* n name | a also known as | cas | f form | g GHS codes | h hazards | p PPE and handling | w waste | c classes */
+  const R = [
+    { n: 'Acrylamide (monomer)', a: 'Acrylamide / bis solutions', cas: '79-06-1', f: 'Powder or solution', g: ['GHS06', 'GHS08'], h: 'Toxic by skin contact, ingestion and dust inhalation; neurotoxic; suspected carcinogen and mutagen.', p: 'Double nitrile gloves, coat, eye protection. Weigh powder in a fume hood or use ready-made solutions. Polymerised gels are far less hazardous but may contain traces of monomer: still wear gloves.', w: 'Unpolymerised solution: collect as hazardous chemical waste. Polymerised gel: follow your institution (often solid chemical waste).', c: [] },
+    { n: 'Ammonium persulfate (APS)', a: 'APS', cas: '7727-54-0', f: 'Powder', g: ['GHS03', 'GHS07', 'GHS08'], h: 'Oxidiser; harmful if swallowed; irritant to skin, eyes and airways; may cause allergic skin or breathing reactions.', p: 'Gloves, coat, eye protection. Avoid dust. Keep away from flammable and reducing materials.', w: 'Chemical waste; do not mix with organic waste.', c: ['oxid'] },
+    { n: 'TEMED', a: 'Tetramethylethylenediamine', cas: '110-18-9', f: 'Liquid', g: ['GHS02', 'GHS05', 'GHS07'], h: 'Highly flammable; harmful if swallowed or inhaled; causes burns; strong amine odour.', p: 'Fume hood, gloves, coat, eye protection. Keep away from ignition sources.', w: 'Flammable organic waste.', c: ['fl', 'amm'] },
+    { n: 'Sodium dodecyl sulfate (SDS powder)', a: 'SDS, lauryl sulfate', cas: '151-21-3', f: 'Powder', g: ['GHS02', 'GHS07'], h: 'Flammable solid; harmful if swallowed; skin and eye irritant; dust irritates the airways.', p: 'Weigh in a hood or with a mask; gloves, eye protection. Solutions of 10% or less are much safer.', w: 'Dilute solutions: per institution (often chemical waste).', c: [] },
+    { n: 'Ethidium bromide', a: 'EtBr', cas: '1239-45-8', f: 'Powder or solution', g: ['GHS06', 'GHS08'], h: 'Suspected mutagen; toxic if inhaled. Intercalates DNA. UV light excites it, so gels and surfaces must be kept contained.', p: 'Gloves (change often), coat, eye protection. Weigh powder only in a hood; use ready-made solutions or a safer dye where you can. Mark all EtBr areas and equipment.', w: 'Hazardous chemical waste. Never pour solutions down the drain. Contaminated gels, tips and gloves into labelled EtBr waste.', c: ['dye'] },
+    { n: 'SYBR dyes and similar DNA stains', a: 'SYBR Safe, GelRed, DAPI, Hoechst, propidium iodide', cas: 'varies', f: 'Solution in DMSO or water', g: ['GHS07'], h: 'DNA-binding dyes: treat as potential mutagens even where the SDS lists low hazard. DMSO stocks carry the dye through skin.', p: 'Gloves, coat. Avoid skin contact and dust.', w: 'Follow your institution; many require collection as chemical waste.', c: ['dye'] },
+    { n: 'Dimethyl sulfoxide (DMSO)', a: 'DMSO', cas: '67-68-5', f: 'Liquid', g: [], h: 'Low toxicity itself, but it carries dissolved substances (drugs, dyes, toxins) through the skin and through some gloves. Combustible.', p: 'Nitrile gloves, changed immediately after contact; coat; eye protection. Treat a DMSO solution as hazardous as its solute.', w: 'Organic waste unless the solute dictates otherwise.', c: ['fl'] },
+    { n: 'β-Mercaptoethanol', a: '2-Mercaptoethanol, BME', cas: '60-24-2', f: 'Liquid', g: ['GHS05', 'GHS06', 'GHS09'], h: 'Toxic by skin contact, ingestion and inhalation; causes burns and eye damage; stench; toxic to aquatic life.', p: 'Fume hood, gloves, coat, eye protection. Add to Laemmli buffer in a hood. Keep bottles tightly closed.', w: 'Hazardous chemical waste; do not pour down the drain.', c: ['red'] },
+    { n: 'Dithiothreitol (DTT)', a: 'DTT, Cleland’s reagent', cas: '3483-12-3', f: 'Powder', g: ['GHS07'], h: 'Harmful if swallowed; skin and eye irritant. Less odorous than β-mercaptoethanol.', p: 'Gloves, coat, eye protection. Keep powder dry; store cold.', w: 'Chemical waste.', c: ['red'] },
+    { n: 'Formaldehyde solution (formalin)', a: '37% formaldehyde', cas: '50-00-0', f: 'Liquid', g: ['GHS05', 'GHS06', 'GHS08'], h: 'Toxic by inhalation, skin contact and ingestion; corrosive; skin sensitiser; carcinogen and suspected mutagen.', p: 'Fume hood, gloves, coat, eye protection. Never use it on an open bench.', w: 'Hazardous chemical waste. Do not mix with bleach.', c: ['ald'] },
+    { n: 'Paraformaldehyde (PFA)', a: 'PFA, 4% fixative', cas: '30525-89-4', f: 'Powder, then solution', g: ['GHS02', 'GHS07', 'GHS08'], h: 'Powder is a flammable solid and irritant; heating releases formaldehyde. Fixative solutions give off formaldehyde.', p: 'Dissolve in a fume hood with gentle heat (not boiling). Gloves, coat, eye protection.', w: 'Collect fixative as hazardous chemical waste. Do not mix with bleach.', c: ['ald'] },
+    { n: 'Glutaraldehyde', a: 'EM fixative', cas: '111-30-8', f: 'Liquid', g: ['GHS05', 'GHS06', 'GHS08', 'GHS09'], h: 'Toxic if inhaled; corrosive; sensitiser of skin and airways; toxic to aquatic life.', p: 'Fume hood, nitrile gloves, coat, eye protection.', w: 'Hazardous chemical waste.', c: ['ald'] },
+    { n: 'Methanol', a: 'MeOH (fixation, transfer buffer)', cas: '67-56-1', f: 'Liquid', g: ['GHS02', 'GHS06', 'GHS08'], h: 'Highly flammable; toxic by ingestion, inhalation and skin contact; damages the optic nerve and central nervous system.', p: 'Use in a hood where practical; gloves, coat, eye protection. Keep away from ignition sources and bleach.', w: 'Flammable organic waste.', c: ['fl'] },
+    { n: 'Ethanol (70% to 100%)', a: 'EtOH', cas: '64-17-5', f: 'Liquid', g: ['GHS02', 'GHS07'], h: 'Highly flammable; eye irritant. Never use near a flame or an alcohol burner with a spill on the bench.', p: 'Gloves, eye protection. Keep bottles away from ignition sources. Do not mix with bleach.', w: 'Flammable organic waste; small amounts of dilute ethanol per institution.', c: ['fl'] },
+    { n: 'Isopropanol', a: '2-propanol, IPA', cas: '67-63-0', f: 'Liquid', g: ['GHS02', 'GHS07'], h: 'Highly flammable; eye irritant; can cause drowsiness.', p: 'Gloves, eye protection; use with ventilation. Do not mix with bleach.', w: 'Flammable organic waste.', c: ['fl'] },
+    { n: 'Chloroform', a: 'Trichloromethane (RNA/DNA extraction)', cas: '67-66-3', f: 'Liquid', g: ['GHS07', 'GHS08'], h: 'Harmful if swallowed or inhaled; skin and eye irritant; suspected carcinogen and reproductive toxicant; liver and kidney damage. Passes through many glove types.', p: 'Fume hood only; thick or laminate gloves or double nitrile changed at once on contact; coat; eye protection.', w: 'Halogenated organic waste (keep separate from non-halogenated).', c: ['fl'] },
+    { n: 'Phenol', a: 'Phenol / Tris-saturated phenol', cas: '108-95-2', f: 'Crystals or liquid', g: ['GHS05', 'GHS06', 'GHS08'], h: 'Toxic; corrosive: burns may be painless at first and absorption through skin can be serious; suspected mutagen; organ damage.', p: 'Fume hood, thick gloves, coat, eye protection. Know your lab’s phenol first-aid procedure before you open the bottle (many labs keep PEG 300 or 400).', w: 'Phenol-containing hazardous waste; never to the drain.', c: ['phenol'] },
+    { n: 'TRIzol and similar phenol-guanidine reagents', a: 'TRI Reagent, QIAzol', cas: 'mixture', f: 'Liquid', g: ['GHS05', 'GHS06', 'GHS08'], h: 'Contains phenol and guanidine thiocyanate: toxic, corrosive, harmful to organs. Contact with bleach or acids can release toxic gas.', p: 'Fume hood, gloves, coat, eye protection. Never add bleach to this waste.', w: 'Segregated phenol/guanidine hazardous waste; label it “no bleach, no acid”.', c: ['phenol', 'gtc'] },
+    { n: 'Guanidine thiocyanate / hydrochloride', a: 'GTC, GuSCN (lysis buffers)', cas: '593-84-0', f: 'Powder or solution', g: ['GHS07', 'GHS09'], h: 'Harmful; skin and eye irritant. Mixed with bleach or acids it releases toxic gases.', p: 'Gloves, coat, eye protection. Do not add bleach to lysate waste.', w: 'Chemical waste labelled “contains guanidine: no bleach, no acid”.', c: ['gtc'] },
+    { n: 'Sodium azide', a: 'NaN3 (preservative)', cas: '26628-22-8', f: 'Powder or solution', g: ['GHS06', 'GHS09'], h: 'Highly toxic if swallowed or absorbed through skin; with acids it releases toxic, explosive hydrazoic acid; with copper, lead or mercury it forms explosive metal azides.', p: 'Gloves, coat, eye protection; weigh carefully. Use as little as possible (0.02 to 0.05% is typical for storage).', w: 'Collect as hazardous waste. Do not pour down sinks with copper or lead plumbing.', c: ['azide'] },
+    { n: 'Hydrochloric acid (concentrated)', a: 'HCl, muriatic acid', cas: '7647-01-0', f: 'Liquid', g: ['GHS05', 'GHS07'], h: 'Causes severe burns and eye damage; irritates the airways; fumes. Strong exotherm with water.', p: 'Fume hood for concentrated acid; gloves, coat, eye protection and face shield for large volumes. Add acid to water, never water to acid.', w: 'Neutralise per institution, or collect as acid waste.', c: ['acid'] },
+    { n: 'Acetic acid (glacial)', a: 'Glacial acetic acid', cas: '64-19-7', f: 'Liquid', g: ['GHS02', 'GHS05'], h: 'Flammable; causes severe burns and eye damage; strong vapour irritates the airways.', p: 'Fume hood for glacial acid; gloves, coat, eye protection.', w: 'Acid waste.', c: ['acid', 'fl'] },
+    { n: 'Trichloroacetic acid (TCA)', a: 'TCA', cas: '76-03-9', f: 'Crystals or solution', g: ['GHS05', 'GHS09'], h: 'Causes severe burns and eye damage; toxic to aquatic life.', p: 'Gloves, coat, eye protection; handle crystals in a hood.', w: 'Acid or halogenated waste per institution.', c: ['acid'] },
+    { n: 'Sodium hydroxide', a: 'NaOH, caustic soda', cas: '1310-73-2', f: 'Pellets or solution', g: ['GHS05'], h: 'Causes severe skin burns and eye damage; dissolving pellets gives off heat.', p: 'Gloves, coat, eye protection or face shield. Add pellets slowly to water with stirring.', w: 'Base waste or neutralise per institution.', c: ['base'] },
+    { n: 'Hydrogen peroxide (30%)', a: 'H2O2', cas: '7722-84-1', f: 'Liquid', g: ['GHS03', 'GHS05', 'GHS07'], h: 'Oxidiser; causes burns and serious eye damage; harmful if swallowed; decomposes releasing oxygen (pressure build-up).', p: 'Gloves, coat, eye protection. Store vented, cool and away from organics and metals.', w: 'Dilute per institution; do not seal in a closed container.', c: ['oxid'] },
+    { n: 'Sodium hypochlorite (bleach)', a: 'Household bleach, 10% disinfectant', cas: '7681-52-9', f: 'Liquid', g: ['GHS05', 'GHS09'], h: 'Corrosive; releases chlorine gas with acids and toxic gases with ammonia, guanidine, formaldehyde or phenol; corrodes metal; toxic to aquatic life.', p: 'Gloves, coat, eye protection. Make fresh dilutions; contact time is often 20 to 30 minutes at 10% (follow your institution’s policy).', w: 'Allow to act on biological waste, then discard as your institution directs.', c: ['bleach', 'oxid'] },
+    { n: 'Triton X-100', a: 'Octylphenol ethoxylate (lysis buffers)', cas: '9002-93-1', f: 'Viscous liquid', g: ['GHS05', 'GHS07', 'GHS09'], h: 'Causes serious eye damage; harmful if swallowed; toxic to aquatic life.', p: 'Gloves, eye protection.', w: 'Chemical waste; not to the drain in large amounts.', c: [] },
+    { n: 'Tween-20', a: 'Polysorbate 20 (TBST, PBST)', cas: '9005-64-5', f: 'Liquid', g: [], h: 'Low hazard. Possible mild irritant.', p: 'Gloves are good practice.', w: 'Dilute buffers: per institution.', c: [] },
+    { n: 'MTT reagent', a: 'Thiazolyl blue tetrazolium bromide', cas: '298-93-1', f: 'Powder', g: ['GHS07'], h: 'Irritant; avoid dust. Treat as hazardous until your SDS says otherwise.', p: 'Gloves, coat, eye protection; weigh carefully.', w: 'Chemical waste for stocks; assay plates per institution.', c: [] },
+    { n: 'Trypan blue', a: 'Viability stain', cas: '72-57-1', f: 'Solution', g: ['GHS08'], h: 'Classified as a carcinogen (or suspected carcinogen) on many SDS. Stains skin and surfaces.', p: 'Gloves and coat. Use the minimum volume.', w: 'Collect as chemical waste; do not pour down the drain.', c: [] },
+    { n: 'Crystal violet', a: 'Gentian violet (colony staining)', cas: '548-62-9', f: 'Powder or solution', g: ['GHS05', 'GHS07', 'GHS08', 'GHS09'], h: 'Harmful if swallowed; causes serious eye damage; suspected carcinogen; very toxic to aquatic life.', p: 'Gloves, coat, eye protection.', w: 'Hazardous chemical waste.', c: [] },
+    { n: 'Phalloidin (unconjugated or toxin form)', a: 'Actin stain; labelled forms are used in tiny amounts', cas: '17466-45-4', f: 'Powder or solution', g: ['GHS06'], h: 'Highly toxic if swallowed (a mushroom toxin). Fluorescent conjugates are used at nanomolar levels but should still be treated with care.', p: 'Gloves, coat, eye protection; reconstitute carefully.', w: 'Chemical waste.', c: [] },
+    { n: 'Doxorubicin', a: 'Adriamycin', cas: '25316-40-9', f: 'Powder or solution', g: ['GHS06', 'GHS08'], h: 'Cytotoxic hazardous drug: toxic; suspected carcinogen, mutagen and reproductive toxicant; stains and irritates tissue.', p: 'Double gloves, coat with cuffs, eye protection; prepare and add to cells in a biological safety cabinet or hood. Avoid aerosols.', w: 'Cytotoxic waste stream (labelled, usually incinerated).', c: ['cyto'] },
+    { n: 'Cisplatin', a: 'cis-diamminedichloroplatinum', cas: '15663-27-1', f: 'Powder or solution', g: ['GHS06', 'GHS08'], h: 'Cytotoxic hazardous drug: toxic; suspected carcinogen and mutagen; kidney and nerve toxicity; sensitiser.', p: 'Double gloves, coat, eye protection; use a biological safety cabinet or hood.', w: 'Cytotoxic waste stream.', c: ['cyto'] },
+    { n: 'Paclitaxel', a: 'Taxol', cas: '33069-62-4', f: 'Powder, DMSO stock', g: ['GHS08'], h: 'Cytotoxic hazardous drug; suspected mutagen and reproductive toxicant. DMSO stocks pass through skin.', p: 'Double gloves, coat, eye protection; hood or biological safety cabinet.', w: 'Cytotoxic waste stream.', c: ['cyto'] },
+    { n: 'Puromycin, G418, hygromycin, other selection drugs', a: 'Selection antibiotics', cas: 'varies', f: 'Powder or solution', g: ['GHS07'], h: 'Toxic to cells by design; some are harmful if swallowed or inhaled as powder. Treat as potentially cytotoxic.', p: 'Gloves, coat, eye protection; make stocks in a hood or cabinet.', w: 'Chemical or biological waste per institution; inactivate media as directed.', c: ['cyto'] },
+    { n: 'Cycloheximide', a: 'Protein synthesis inhibitor', cas: '66-81-9', f: 'Powder', g: ['GHS06', 'GHS08'], h: 'Toxic if swallowed; suspected mutagen and reproductive toxicant.', p: 'Gloves, coat, eye protection; weigh in a hood.', w: 'Hazardous chemical waste.', c: ['cyto'] },
+    { n: 'Tamoxifen', a: 'For Cre induction in mice', cas: '10540-29-1', f: 'Powder or oil solution', g: ['GHS08', 'GHS09'], h: 'Suspected carcinogen and reproductive toxicant; hazardous to the environment. Animal bedding after dosing is also contaminated.', p: 'Double gloves, coat, eye protection; prepare in a hood or cabinet; handle dosed animals and bedding per your animal-facility rules.', w: 'Cytotoxic or hazardous drug waste.', c: ['cyto'] },
+    { n: 'Ampicillin and other β-lactam antibiotics', a: 'Penicillins, cephalosporins', cas: '69-52-3', f: 'Powder', g: ['GHS08'], h: 'Respiratory and skin sensitiser: repeated exposure to dust can cause allergy.', p: 'Gloves and a mask when weighing; avoid dust.', w: 'Inactivate media by autoclaving where your policy allows; chemical waste for stocks.', c: [] },
+    { n: 'Agarose (molten gels)', a: 'Microwave-melted gels', cas: '9012-36-6', f: 'Powder, then hot gel', g: [], h: 'The powder is low hazard, but microwaved agarose can be superheated and erupt: serious scald risk.', p: 'Heat loosely covered, swirl gently, use heat-resistant gloves, wear eye protection when handling hot flasks.', w: 'Gels without EtBr: general waste per institution.', c: [] },
+    { n: 'UV transilluminator light (UV-B / UV-C)', a: 'Gel imaging', cas: 'n/a', f: 'Radiation', g: [], h: 'Burns skin and eyes within minutes (including “snow-blindness” of the cornea). Not a chemical, but a common bench hazard.', p: 'Face shield or UV-rated goggles, covered skin, shield or filter on the unit; limit exposure time. Use blue-light viewing with safer stains where possible.', w: 'n/a', c: [] },
+    { n: 'Liquid nitrogen', a: 'LN2, cryostorage', cas: '7727-37-9', f: 'Cryogenic liquid', g: ['GHS04'], h: 'Extreme cold burns; expands about 700-fold, so confined spaces risk asphyxiation; liquid can seep into cryovials and cause them to explode on thawing.', p: 'Cryo gloves, face shield, coat, closed shoes. Never carry LN2 in a closed lift with you. Use vapour-phase storage or cryovials rated for liquid-phase; thaw behind a shield.', w: 'Let it evaporate in a well-ventilated area.', c: ['cryo'] },
+    { n: 'Dry ice', a: 'Solid CO2', cas: '124-38-9', f: 'Solid, −78 °C', g: ['GHS04'], h: 'Cold burns; sublimes to CO2 and can displace oxygen in small rooms and vehicles; sealed containers can burst.', p: 'Insulated gloves, eye protection. Use vented containers. Do not store in a cold room or sealed freezer.', w: 'Let it sublime in a ventilated area.', c: ['cryo'] },
+    { n: 'Lentiviral vectors', a: 'VSV-G pseudotyped lentivirus, packaging cells', cas: 'n/a', f: 'Biological agent', g: [], h: 'Can integrate into human cells. Usually handled at biosafety level 2 with additional care; oncogene or toxin inserts raise the risk.', p: 'Biosafety cabinet, double gloves, coat, eye protection; use centrifuge safety caps; disinfect surfaces. Follow your institutional biosafety committee approval.', w: 'Disinfect liquid and solid waste (bleach and/or autoclave) before disposal.', c: [] },
+    { n: 'Human and primate cell lines, primary cells', a: 'HEK293, HeLa, MCF-7, primary blood cells…', cas: 'n/a', f: 'Biological material', g: [], h: 'May carry human pathogens that are not tested for (especially primary cells and unauthenticated lines). Most institutions require biosafety level 2 practices.', p: 'Biosafety cabinet, gloves, coat, eye protection; no mouth pipetting; disinfect after use.', w: 'Biological waste: disinfect or autoclave before disposal.', c: [] },
+    { n: 'Laser light (confocal, flow cytometer)', a: 'Class 3B and 4 sources', cas: 'n/a', f: 'Radiation', g: [], h: 'Beam exposure can cause permanent eye injury. Normal operation of an enclosed confocal or cytometer is safe, but never defeat interlocks or look into the beam path.', p: 'Follow the instrument’s training; do not remove covers or interlocks.', w: 'n/a', c: [] }
+  ];
+
+  const BSL = [
+    { l: 'BSL-1', a: 'Well-characterised agents not known to cause disease in healthy adults (for example non-pathogenic E. coli K-12, many lab strains).', p: 'Standard microbiological practices; open bench work is acceptable; wash hands; coat, gloves and eye protection as needed; decontaminate surfaces daily and after spills.', f: 'Sink for handwashing; work surfaces that are easy to clean.', e: 'Non-pathogenic bacteria, yeast.' },
+    { l: 'BSL-2', a: 'Moderate-hazard agents associated with human disease (percutaneous, mucous-membrane or ingestion hazard). Includes human and primate cells and tissues, lentiviral vectors (most uses) and many clinical samples.', p: 'BSL-1 practices plus: restricted access when work is in progress; biohazard signs; sharps precautions; coat, gloves and eye protection; work that can make aerosols or splashes in a biological safety cabinet; waste decontaminated before disposal.', f: 'Class II biological safety cabinet, autoclave available, eyewash, self-closing doors.', e: 'Human cell lines, HIV-derived vectors, Salmonella, hepatitis B.' },
+    { l: 'BSL-3', a: 'Indigenous or exotic agents that can be transmitted by aerosol and cause serious or lethal disease.', p: 'BSL-2 practices plus controlled access, decontamination of all waste and clothing before laundering, respiratory protection as risk assessment requires, medical surveillance.', f: 'Directional airflow, sealed penetrations, all work in a safety cabinet, hands-free sinks.', e: 'Mycobacterium tuberculosis cultures, some arboviruses.' },
+    { l: 'BSL-4', a: 'Dangerous, exotic agents that pose a high risk of life-threatening disease, with no or limited treatment.', p: 'Maximum containment: all work in a Class III cabinet or in a positive-pressure suit; shower on exit; strict legal approval.', f: 'Separate building or isolated zone with dedicated supply and exhaust and decontamination systems.', e: 'Ebola and Marburg viruses.' }
+  ];
+
+  const ABSL = 'Animal work uses matching animal biosafety levels (ABSL-1 to 4) and requires institutional animal ethics and biosafety approval. Dosed animals, bedding and cages may carry drug or vector hazards for days.';
+
+  const PPE = [
+    { t: 'Body', i: 'Lab coat, fully buttoned, long sleeves; closed-toe shoes; long hair tied back; no shorts or sandals at the bench.' },
+    { t: 'Eyes', i: 'Safety glasses for all bench work; splash goggles for corrosives and when pouring; a face shield for cryogens, large volumes of acid or base, or UV light.' },
+    { t: 'Hands', i: 'Nitrile gloves for most work. They do not protect for long against organic solvents (chloroform, DMSO solutions): change at once after contact or use laminate gloves. Latex adds an allergy risk. Do not touch door handles, phones or keyboards with gloved hands.' },
+    { t: 'Respiratory', i: 'Prefer engineering controls (fume hood, biological safety cabinet) over masks. Use a fit-tested respirator only when your safety officer prescribes one.' },
+    { t: 'Cabinets', i: 'Fume hood: protects you from chemical vapours. Class II biological safety cabinet: protects you, the sample and the room from biological aerosols. Clean bench (laminar flow): protects the sample only; do not use it for infectious or hazardous material.' },
+    { t: 'Habits', i: 'No eating, drinking or applying cosmetics in the lab; no mouth pipetting; label every tube and bottle with contents, date and your name; wash hands before leaving.' }
+  ];
+
+  const WASTE = [
+    { t: 'Biological waste', i: 'Cultures, media, plastics that touched cells or vectors. Disinfect (for example 10% bleach for the contact time your policy states) or autoclave, then dispose as directed. Do not autoclave bleach-containing or formaldehyde-containing waste.' },
+    { t: 'Sharps', i: 'Needles, scalpel blades, broken glass, pipette tips with sharp ends go straight into a rigid sharps container. Never recap needles; never overfill.' },
+    { t: 'Chemical waste', i: 'Keep halogenated solvents (chloroform) separate from non-halogenated (ethanol, methanol). Keep acids, bases, oxidisers and flammables in separate labelled containers. Never use the sink for toxic or flammable liquids.' },
+    { t: 'Ethidium bromide and DNA dyes', i: 'Collect liquid and solid waste in labelled containers for hazardous chemical disposal. Check whether your institution allows charcoal filtering of dilute solutions.' },
+    { t: 'Cytotoxic drugs', i: 'Doxorubicin, cisplatin, paclitaxel and similar: use the labelled cytotoxic stream (often incineration). Treat tips, plates and gloves that touched them as cytotoxic waste too.' },
+    { t: 'Acrylamide', i: 'Unpolymerised solution is hazardous chemical waste. Polymerised gels: follow institutional guidance.' },
+    { t: 'Radioactive and special', i: 'Only through your radiation safety officer. Mixed waste (biological plus chemical or radioactive) needs special routes: ask before generating it.' }
+  ];
+
+  const FIRST = [
+    { t: 'Chemical in the eyes', i: 'Go to the eyewash at once; hold the eyelids open and rinse for at least 15 minutes. Remove contact lenses if easy to do so. Seek medical help.' },
+    { t: 'Chemical on skin', i: 'Remove contaminated clothing and rinse under running water for at least 15 minutes (use the safety shower for large areas). For phenol, follow your lab’s specific procedure. Seek medical help for corrosives, phenol and hydrofluoric acid.' },
+    { t: 'Needle-stick or cut with sharps', i: 'Encourage bleeding, wash with soap and water, report immediately and seek medical advice, especially after contact with human samples or vectors.' },
+    { t: 'Biological spill', i: 'Alert others; leave aerosols to settle for about 30 minutes if a spill occurred outside a cabinet; wear gloves, coat and eye protection; cover with absorbent, apply disinfectant from the edge inward, leave for the contact time, wipe up and discard as biological waste.' },
+    { t: 'Chemical spill', i: 'Small spill of a known substance you are trained to handle: absorb, bag, label as waste. Otherwise alert others, leave the area and call your safety officer. Never wipe up an unknown substance bare-handed.' },
+    { t: 'Fire', i: 'Raise the alarm, leave, close doors. Use an extinguisher only if the fire is small and you have been trained. Do not use water on solvent fires.' },
+    { t: 'Liquid nitrogen exposure', i: 'Rinse a splash with cool (not hot) water; do not rub; seek medical help for frostbite. Move anyone who feels dizzy in a nitrogen-rich space into fresh air.' }
+  ];
+
+  /* pairwise incompatibilities by class: [classA, classB, severity, message] */
+  const PAIRS = [
+    ['bleach', 'acid', 'danger', 'Releases chlorine gas.'],
+    ['bleach', 'amm', 'danger', 'Releases toxic chloramine gases.'],
+    ['bleach', 'gtc', 'danger', 'Guanidine salts with hypochlorite release toxic gases. Never add bleach to lysate or TRIzol waste.'],
+    ['bleach', 'ald', 'danger', 'Formaldehyde with hypochlorite or acid chloride sources can form toxic and carcinogenic by-products.'],
+    ['bleach', 'fl', 'danger', 'Hypochlorite with alcohols or acetone can form chloroform and other toxic chlorinated compounds, and can heat violently.'],
+    ['bleach', 'phenol', 'warn', 'Hypochlorite reacts with phenols to give chlorinated phenols; avoid mixing.'],
+    ['bleach', 'red', 'danger', 'Strong oxidiser with a thiol: violent, exothermic reaction.'],
+    ['azide', 'acid', 'danger', 'Releases hydrazoic acid, a toxic and explosive gas.'],
+    ['azide', 'oxid', 'warn', 'Azides are reactive; avoid mixing with oxidisers.'],
+    ['oxid', 'fl', 'danger', 'Oxidiser with flammable or organic material: fire or explosion risk.'],
+    ['oxid', 'red', 'danger', 'Oxidiser with a reducing thiol: strong exothermic reaction.'],
+    ['oxid', 'ald', 'warn', 'Oxidisers react with aldehydes; avoid mixing in waste.'],
+    ['oxid', 'amm', 'warn', 'Oxidisers can react vigorously with amines.'],
+    ['acid', 'base', 'warn', 'Strong exothermic reaction: spatter and boiling. Neutralise slowly, with cooling, in a hood.'],
+    ['acid', 'fl', 'warn', 'Strong acids with organic solvents can heat and react; keep waste streams separate.'],
+    ['acid', 'gtc', 'danger', 'Acidifying guanidine thiocyanate releases toxic gas.'],
+    ['acid', 'amm', 'warn', 'Heat release; ammonia and amines are neutralised by acid with spatter.'],
+    ['base', 'ald', 'warn', 'Strong base with aldehydes can polymerise or react violently (formaldehyde waste).'],
+    ['base', 'phenol', 'warn', 'Strong base deprotonates phenol: heat and a more skin-penetrating phenolate.'],
+    ['cryo', 'cryo', 'warn', 'Do not seal liquid nitrogen or dry ice in a closed container: pressure build-up can burst it.'],
+    ['cyto', 'bleach', 'warn', 'Some cytotoxic drugs are deactivated by specific agents only; do not assume bleach neutralises them. Use the cytotoxic waste stream.']
+  ];
+
+  return { GHS, CLASS, R, BSL, ABSL, PPE, WASTE, FIRST, PAIRS };
+})();
+
+</script>
+<script data-src="assets/safety.js">
+/* BioWorkbench — Lab Safety logic.   © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function () {
+  const { el, $, $$, esc } = BW, S = window.SAFETY;
+  const KEY = "bw:safety:sel", NOTE = "bw:safety:notes";
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } };
+
+  /* ── pictograms: simplified GHS-style diamonds (official artwork is on the supplier SDS) ── */
+  const GLYPH = {
+    GHS01: '<circle cx="29" cy="38" r="9"/><path d="M35 30l5-6" stroke="#000" stroke-width="2.6" fill="none"/><path d="M41 21l2-4M44 25l4-2M38 18v-4" stroke="#000" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+    GHS02: '<path d="M32 15c1 6 9 9 9 19a9 9 0 0 1-18 0c0-5 3-8 4-13 3 2 4 4 5 7 1-4 0-9 0-13z"/>',
+    GHS03: '<circle cx="32" cy="41" r="7.5" fill="none" stroke="#000" stroke-width="3"/><path d="M32 13c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-8 1 1 2 2 3 4z"/>',
+    GHS04: '<rect x="25" y="23" width="14" height="26" rx="6"/><rect x="29" y="15" width="6" height="9"/>',
+    GHS05: '<path d="M20 19l9 4-2 6-9-4zM33 19l9 4-2 6-9-4z"/><path d="M26 33v4M38 33v4" stroke="#000" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="18" y="40" width="28" height="6" rx="1"/>',
+    GHS06: '<circle cx="32" cy="27" r="9.5"/><rect x="27" y="33" width="10" height="7"/><circle cx="28" cy="26" r="2.4" fill="#fff"/><circle cx="36" cy="26" r="2.4" fill="#fff"/><path d="M19 41l26 10M45 41L19 51" stroke="#000" stroke-width="3.6" stroke-linecap="round" fill="none"/>',
+    GHS07: '<rect x="29.5" y="14" width="5.4" height="22" rx="2.4"/><circle cx="32" cy="43.5" r="3.6"/>',
+    GHS08: '<circle cx="32" cy="16" r="4.5"/><path d="M32 23c-9 0-13 6-13 14v7h26v-7c0-8-4-14-13-14z"/><path d="M32 28l1.8 3.8 4.1.5-3 2.8.8 4.1-3.7-2-3.7 2 .8-4.1-3-2.8 4.1-.5z" fill="#fff"/>',
+    GHS09: '<path d="M21 47V31M21 39l-5-5M21 35l5-6" stroke="#000" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="41" cy="41" rx="6.5" ry="3.8"/><path d="M47 41l5-4.5v9z"/><path d="M14 49h36" stroke="#000" stroke-width="2.2"/>'
+  };
+  function pic(code) {
+    const g = S.GHS[code]; return '<svg viewBox="0 0 64 64" role="img" aria-label="' + esc(code + ' ' + g.n) + '"><title>' + esc(code + ' · ' + g.n) + '</title><polygon points="32,3 61,32 32,61 3,32" fill="#fff" stroke="#d1242f" stroke-width="5" stroke-linejoin="round"/>' + GLYPH[code] + '</svg>';
+  }
+  const pics = (codes, big) => '<div class="pics' + (big ? ' big' : '') + '">' + (codes.length ? codes.map(pic).join("") : '<span class="hint">No GHS pictogram (still read the SDS).</span>') + '</div>';
+
+  /* ── tabs ── */
+  $$(".tab").forEach(t => t.addEventListener("click", () => {
+    $$(".tab").forEach(x => x.classList.toggle("on", x === t)); $$(".pane").forEach(p => p.classList.toggle("on", p.id === t.dataset.pane));
+    try { parent.postMessage({ bw: "sub", sub: t.dataset.pane.slice(1).toLowerCase() }, "*"); } catch (e) { /* standalone */ }
+  }));
+  function openTab(id) { const t = $$(".tab").find(x => x.dataset.pane === "p" + id.charAt(0).toUpperCase() + id.slice(1)); if (t) t.click(); }
+
+  /* ── hazard finder ── */
+  const fGhs = $("#fGhs");
+  Object.keys(S.GHS).forEach(c => fGhs.append(el("option", { value: c, text: c + " · " + S.GHS[c].n })));
+  const selected = new Set(load(KEY, []).filter(n => S.R.some(r => r.n === n)));
+  function card(r) {
+    const on = selected.has(r.n);
+    return el("article", { class: "rc" }, [
+      el("h3", {}, [r.n, el("span", { class: "cas", text: "CAS " + r.cas })]),
+      r.a ? el("div", { class: "aka", text: r.a + " · " + r.f }) : null,
+      el("div", { html: pics(r.g) }),
+      el("dl", {}, [el("dt", { text: "Hazards" }), el("dd", { text: r.h }), el("dt", { text: "Protect" }), el("dd", { text: r.p }), el("dt", { text: "Waste" }), el("dd", { text: r.w })]),
+      el("div", { class: "row" }, [el("button", { class: "btn sm" + (on ? " on" : ""), text: on ? "✓ In risk summary" : "+ Add to risk summary", onclick: () => { toggle(r.n); } })])
+    ]);
+  }
+  function renderList() {
+    const q = $("#q").value.trim().toLowerCase(), g = fGhs.value, words = q.split(/\s+/).filter(Boolean);
+    const L = S.R.filter(r => (!g || r.g.includes(g)) && words.every(w => (r.n + " " + r.a + " " + r.cas + " " + r.h + " " + r.f).toLowerCase().includes(w)));
+    const host = $("#list"); host.innerHTML = ""; L.forEach(r => host.append(card(r)));
+    if (!L.length) host.append(el("p", { class: "hint", text: "Nothing matches. Try a shorter word." }));
+    $("#count").textContent = L.length + " of " + S.R.length + " entries";
+  }
+  $("#q").addEventListener("input", renderList); fGhs.addEventListener("change", renderList);
+
+  /* ── risk summary ── */
+  const rAdd = $("#rAdd"), cA = $("#cA"), cB = $("#cB");
+  S.R.forEach(r => { [rAdd, cA, cB].forEach((s, i) => s.append(el("option", { value: r.n, text: r.n }))); });
+  function toggle(n) { selected.has(n) ? selected.delete(n) : selected.add(n); save(KEY, [...selected]); renderList(); renderRisk(); }
+  rAdd.addEventListener("change", () => { if (rAdd.value) { selected.add(rAdd.value); save(KEY, [...selected]); rAdd.value = ""; renderList(); renderRisk(); } });
+  function pairIssues(names) {
+    const items = names.map(n => S.R.find(r => r.n === n)).filter(Boolean), out = [];
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const a = items[i], b = items[j];
+      for (const [x, y, sev, msg] of S.PAIRS) {
+        if ((a.c.includes(x) && b.c.includes(y)) || (a.c.includes(y) && b.c.includes(x))) out.push({ a: a.n, b: b.n, sev, msg });
+      }
+    }
+    const rank = { danger: 2, warn: 1 }, by = new Map();
+    out.forEach(o => { const k = o.a + "|" + o.b, g = by.get(k); if (!g) by.set(k, { a: o.a, b: o.b, sev: o.sev, msgs: [o.msg] }); else { if (rank[o.sev] > rank[g.sev]) g.sev = o.sev; if (!g.msgs.includes(o.msg)) g.msgs.push(o.msg); } });
+    return [...by.values()].map(g => ({ a: g.a, b: g.b, sev: g.sev, msg: g.msgs.join(" ") }));
+  }
+  function renderRisk() {
+    const names = [...selected], items = names.map(n => S.R.find(r => r.n === n)).filter(Boolean);
+    const sl = $("#selList"); sl.innerHTML = "";
+    items.forEach(r => sl.append(el("span", { class: "pill" }, [r.n, el("button", { "aria-label": "Remove " + r.n, onclick: () => toggle(r.n), text: "×" })])));
+    if (!items.length) sl.append(el("span", { class: "hint", text: "Add the reagents, drugs and biological materials you will use." }));
+    const out = $("#riskOut"); out.innerHTML = "";
+    if (!items.length) return;
+    const codes = [...new Set(items.flatMap(r => r.g))].sort(), bsl = $("#rBsl").value, title = $("#rTitle").value.trim();
+    const issues = pairIssues(names);
+    const bio = items.filter(r => /Biological|Biological agent/.test(r.f)).length;
+    const sheet = el("div", { class: "sheet" }, [
+      el("h3", { text: "Risk summary" + (title ? " · " + title : "") }),
+      el("div", { html: pics(codes, true) }),
+      el("div", { class: "kv" }, [el("b", { text: "Biosafety" }), el("span", { text: bsl || "No biological material declared." }), el("b", { text: "Date" }), el("span", { text: new Date().toLocaleDateString() }), el("b", { text: "Substances" }), el("span", { text: items.map(r => r.n).join("; ") })]),
+      el("h3", { text: "Hazards and handling" }),
+      el("ul", {}, items.map(r => el("li", {}, [el("b", { text: r.n + ": " }), r.h + " "]))),
+      el("h3", { text: "Protection" }),
+      el("ul", {}, items.map(r => el("li", {}, [el("b", { text: r.n + ": " }), r.p]))),
+      el("h3", { text: "Waste" }),
+      el("ul", {}, items.map(r => el("li", {}, [el("b", { text: r.n + ": " }), r.w]))),
+      el("h3", { text: "Incompatibilities within this experiment" })
+    ]);
+    if (issues.length) sheet.append(el("div", {}, issues.map(i => el("div", { class: "res sev-" + i.sev }, [el("b", { text: i.a + "  +  " + i.b }), i.msg]))));
+    else sheet.append(el("div", { class: "res sev-ok", text: "No incompatible pair found among the listed items (check the SDS for others)." }));
+    if (/BSL/.test(bsl)) sheet.append(el("div", { class: "hint", text: "Biological work: " + bsl + ". " + S.ABSL }));
+    if ($("#rNotes").value.trim()) sheet.append(el("div", {}, [el("h3", { text: "Notes" }), el("div", { text: $("#rNotes").value.trim(), style: { whiteSpace: "pre-wrap", fontSize: "12.5px" } })]));
+    sheet.append(el("div", { class: "hint", text: "Prepared with BioWorkbench Lab Safety. Educational summary only: it does not replace the SDS, training or institutional approval." }));
+    out.append(sheet); void bio;
+  }
+  $("#rTitle").addEventListener("input", renderRisk); $("#rBsl").addEventListener("change", renderRisk);
+  $("#rNotes").value = load(NOTE, ""); $("#rNotes").addEventListener("input", () => { save(NOTE, $("#rNotes").value); renderRisk(); });
+  $("#bClear").addEventListener("click", () => { selected.clear(); save(KEY, []); renderList(); renderRisk(); });
+  $("#bPrint").addEventListener("click", () => { openTab("risk"); renderRisk(); setTimeout(() => window.print(), 80); });
+  $("#bCopy").addEventListener("click", () => {
+    const names = [...selected], items = names.map(n => S.R.find(r => r.n === n)).filter(Boolean), issues = pairIssues(names);
+    const t = ["RISK SUMMARY" + ($("#rTitle").value ? " — " + $("#rTitle").value : ""), new Date().toLocaleDateString(), "Biosafety: " + ($("#rBsl").value || "none"), "",
+      ...items.map(r => r.n + " (CAS " + r.cas + ") [" + (r.g.join(", ") || "no pictogram") + "]\n  Hazards: " + r.h + "\n  Protect: " + r.p + "\n  Waste: " + r.w),
+      "", "Incompatibilities: " + (issues.length ? "\n" + issues.map(i => "  - " + i.a + " + " + i.b + ": " + i.msg).join("\n") : "none found in listed items"),
+      "", "Notes: " + $("#rNotes").value, "", "Educational summary only; see the SDS."].join("\n");
+    BW.copyText(t, $("#bCopy"));
+  });
+
+  /* ── compatibility ── */
+  function compare() {
+    const a = S.R.find(r => r.n === cA.value), b = S.R.find(r => r.n === cB.value), out = $("#cOut"); out.innerHTML = "";
+    if (!a || !b) return;
+    if (a === b) { out.append(el("div", { class: "res sev-warn", text: "Pick two different substances." })); return; }
+    const iss = pairIssues([a.n, b.n]);
+    out.append(el("div", { class: "row", style: { marginTop: "8px" } }, [el("div", { html: pics(a.g) }), el("b", { text: "+" }), el("div", { html: pics(b.g) })]));
+    if (iss.length) iss.forEach(i => out.append(el("div", { class: "res sev-" + i.sev }, [el("b", { text: (i.sev === "danger" ? "Do not mix: " : "Take care: ") + i.a + " + " + i.b }), i.msg])));
+    else out.append(el("div", { class: "res sev-ok" }, [el("b", { text: "No specific incompatibility listed" }), "This table has no rule for this pair. That is not proof they are safe together: check both SDS."]));
+  }
+  $("#bCmp").addEventListener("click", compare); cB.selectedIndex = Math.min(5, cB.options.length - 1);
+
+  /* ── reference tabs ── */
+  $("#bslOut").append(el("div", { class: "box" }, [el("h3", { text: "Biosafety levels (summary of the CDC/NIH BMBL scheme)" }),
+    el("table", { class: "t" }, [el("thead", {}, [el("tr", {}, ["Level", "Agents", "Practices and protection", "Facilities", "Examples"].map(h => el("th", { text: h })))]),
+      el("tbody", {}, S.BSL.map(b => el("tr", {}, [el("td", {}, [el("b", { text: b.l })]), el("td", { text: b.a }), el("td", { text: b.p }), el("td", { text: b.f }), el("td", { text: b.e })])))]),
+    el("p", { class: "hint", text: S.ABSL }),
+    el("p", { class: "hint", text: "Your institutional biosafety committee decides the level for your project. Cell lines carrying viral sequences, vectors with oncogene or toxin inserts, and any new genetic modification need approval before work starts." })]));
+  const block = (title, arr) => el("div", { class: "box" }, [el("h3", { text: title }), el("div", { class: "kv", style: { gridTemplateColumns: "150px 1fr", fontSize: "13px" } }, arr.flatMap(x => [el("b", { text: x.t }), el("span", { text: x.i })]))]);
+  $("#ppeOut").append(block("Personal protective equipment and cabinets", S.PPE), block("Waste segregation", S.WASTE));
+  $("#emgOut").append(block("First response (then call for help and report)", S.FIRST), el("div", { class: "flash warn", text: "Learn where the eyewash, shower, fire extinguisher, first-aid kit and spill kit are before you start, and keep your lab’s emergency numbers visible." }));
+  $("#ghsOut").append(...Object.keys(S.GHS).map(c => el("div", { class: "box" }, [el("div", { html: pic(c) }), el("div", {}, [el("b", { text: c + " · " + S.GHS[c].n }), el("div", { class: "hint", text: S.GHS[c].m })])])));
+  const signs = [["Biohazard", "Infectious or potentially infectious material. Use the biosafety practices for the stated level."], ["Cytotoxic", "Cytotoxic drugs or waste: special handling and the cytotoxic waste stream."], ["Radiation", "Radioactive material or X-ray source: only trained and registered users."], ["Laser", "Eye hazard: never defeat interlocks."], ["UV", "Skin and eye burns: shield or goggles."], ["Cryogenic", "Frostbite and asphyxiation: gloves, face shield, ventilation."], ["Hot surface", "Burns from hot plates, ovens and autoclaves."], ["Electrical", "Shock risk: dry hands, undamaged cables, no liquids on equipment."], ["Trip / slip", "Tidy leads and tubing; wipe spills."]];
+  $("#signs").append(...signs.flatMap(s => [el("b", { text: s[0] }), el("span", { text: s[1] })]));
+
+  /* deep links from the shell: #safety-risk, #safety-bsl … */
+  function fromHash() { const h = (location.hash || "").slice(1).toLowerCase(); if (!h) return; const map = { risk: "risk", compat: "cmp", compatibility: "cmp", bsl: "bsl", ppe: "ppe", emergency: "emg", pictograms: "ghs", haz: "haz", hazards: "haz" }; if (map[h]) openTab(map[h]); }
+  addEventListener("hashchange", fromHash);
+  addEventListener("message", e => { const d = e.data || {}; if (d.bw === "find" && d.q) { $("#q").value = d.q; openTab("haz"); renderList(); } });
+  renderList(); renderRisk(); fromHash();
+})();
+
+</script>
+</body></html>

@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In-Vivo Imaging — BioWorkbench</title>
+<style data-src="assets/bw.css">
+@import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* BioWorkbench — shared design system (Primer-inspired: grey panels, black text)
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+:root{
+  --bg:#ffffff; --panel:#f6f8fa; --panel-2:#eaeef2; --line:#d0d7de; --line-2:#afb8c1;
+  --ink:#000000; --ink-2:#1f2328; --muted:#3d444d;
+  --accent:#0969da; --accent-soft:#ddf4ff; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  --r:8px; --sh:0 1px 0 rgba(31,35,40,.04),0 1px 3px rgba(31,35,40,.08);
+  --font:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;color:var(--ink);font-weight:600}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:14px} h4{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+[hidden]{display:none!important}
+
+/* buttons & inputs */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;font:500 13px var(--font);
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(31,35,40,.04)}
+.btn:hover{background:var(--panel-2);border-color:var(--line-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#1f883d;border-color:rgba(31,35,40,.15);color:#fff}
+.btn.pri:hover{background:#1a7f37}
+.btn.blue{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:24px;padding:0 8px;font-size:12px}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:#0550ae}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--panel-2)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:13px var(--font);color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-height:30px}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:120px;resize:vertical;padding:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+input[type=range]{accent-color:var(--accent)}
+input[type=number]{width:90px}
+label{color:var(--ink)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* layout */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.topbar .title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.topbar .sp{flex:1}
+.work{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;min-height:0}
+.work.two{grid-template-columns:300px minmax(0,1fr)}
+.work.one{grid-template-columns:minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side.right{border-right:none;border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.box>h3{font-size:13px;display:flex;align-items:center;gap:6px}
+.box>h3 .r{margin-left:auto;display:flex;gap:4px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>.grow{flex:1}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scroll{overflow:auto;min-height:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* tabs (underline, GitHub style) */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;background:var(--panel);flex:none;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font:500 13px var(--font);color:var(--ink);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{background:var(--panel-2);border-radius:6px 6px 0 0}
+.tab.on{border-bottom-color:#fd8c73;font-weight:600}
+.pane{display:none;flex:1;min-height:0}
+.pane.on{display:flex}
+
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap;color:var(--ink)}
+table.t th{background:var(--panel);font-weight:600;position:sticky;top:0;z-index:1}
+table.t td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f6f8fa}
+
+/* label / counter pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;height:20px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pill.g{background:#dafbe1;border-color:#4ac26b66} .pill.r{background:#ffebe9;border-color:#ff818266}
+.pill.b{background:var(--accent-soft);border-color:#54aeff66} .pill.y{background:#fff8c5;border-color:#d4a72c66}
+.chip{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+/* canvas viewer */
+.viewer{flex:1;position:relative;background:#0d1117;overflow:hidden;min-height:0}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.viewer .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e6edf3;padding:24px}
+.viewer .empty b{font-size:16px;display:block;margin-bottom:6px}
+.statusbar{display:flex;gap:8px;align-items:center;padding:5px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;flex:none;flex-wrap:wrap}
+
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(31,35,40,.5);display:grid;place-items:center;z-index:100;padding:20px}
+.modal{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(140,149,159,.3);max-width:min(860px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+.modal header h2{font-size:15px;flex:1}
+.modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--panel)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:200;box-shadow:var(--sh)}
+.drop{position:fixed;inset:0;border:3px dashed var(--accent);background:rgba(221,244,255,.85);display:grid;place-items:center;font-size:20px;font-weight:600;color:#0550ae;z-index:150}
+
+.flash{padding:10px 14px;border:1px solid #54aeff66;background:var(--accent-soft);border-radius:6px;color:var(--ink)}
+.flash.warn{border-color:#d4a72c66;background:#fff8c5}
+.flash.err{border-color:#ff818266;background:#ffebe9}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px}
+.kv b{font-weight:600}
+.result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
+.big{font-size:22px;font-weight:600;font-family:var(--mono)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.calc h3{font-size:14px}
+.calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
+.copyright{font-size:11px;color:var(--muted)}
+@media (max-width:1000px){.work{grid-template-columns:1fr}.side{max-height:40vh}}
+@media print{.topbar,.side,.tabs,.statusbar{display:none!important}}
+
+/* motion: respond to user actions only */
+.mask{animation:bwFade .14s ease-out}
+.modal{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes bwFade{from{opacity:0}}
+@keyframes bwRise{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.btn{transition:background-color .12s,border-color .12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── likes, feedback and privacy (bw-engage.js) ── */
+.bwe-bar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 20px rgba(31,35,40,.18);font:600 13px var(--font);color:var(--ink)}
+.bwe-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;color:var(--ink);transition:background .12s}
+.bwe-bar button:hover{background:var(--panel-2)}
+.bwe-bar button:focus-visible,.bwe-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bwe-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.bwe-like.on{color:#cf222e}.bwe-like.on svg{fill:#cf222e;stroke:#cf222e}
+.bwe-like.pop svg{animation:bwePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bwePop{0%{transform:scale(.7)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+.bwe-rating{display:inline-flex;align-items:center;gap:4px;padding:0 8px;color:var(--ink)}
+.bwe-rating[hidden]{display:none}.bwe-rating svg{fill:#d4a72c;stroke:#d4a72c;width:15px;height:15px}.bwe-rating small{color:var(--muted);font-weight:500}
+.bwe-bar .bwe-fb{background:#1f2328;color:#fff}.bwe-bar .bwe-fb:hover{background:#000}
+@media (max-width:640px){.bwe-fb span{display:none}.bwe-bar{right:10px;bottom:10px}}
+@media print{.bwe-bar{display:none}}
+.bwe-back{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(31,35,40,.5);animation:bwFade .14s ease-out}
+.bwe-modal{position:relative;width:min(520px,100%);max-height:94vh;overflow:auto;padding:24px 24px 18px;border-radius:12px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 36px rgba(31,35,40,.3)}
+.bwe-modal h2{margin:0 0 4px;font-size:18px}.bwe-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.bwe-x{all:unset;position:absolute;top:12px;right:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:22px}.bwe-x:hover{background:var(--panel-2)}
+.bwe-stars{display:flex;gap:2px;margin-bottom:10px}
+.bwe-star{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:#d0d7de;transition:transform .12s,color .12s}.bwe-star svg{width:28px;height:28px;fill:currentColor}.bwe-star:hover{transform:scale(1.12)}.bwe-star.on{color:#d4a72c}
+.bwe-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bwe-cat{all:unset;cursor:pointer;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:#fff;color:var(--ink)}.bwe-cat.on{background:var(--panel-2);border-color:#000}
+.bwe-text,.bwe-contact{width:100%;margin-bottom:8px;padding:9px 11px;border-radius:6px;font:13px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);resize:vertical}
+.bwe-text:focus,.bwe-contact:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+.bwe-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.bwe-note{font-size:12px;color:var(--muted)}
+.bwe-err{margin:0 0 8px;padding:8px 10px;border-radius:6px;background:#ffebe9;border:1px solid #ff818266;font-size:12.5px}
+.bwe-send{all:unset;cursor:pointer;flex:none;padding:8px 18px;border-radius:6px;font-weight:600;font-size:13px;background:#1f883d;color:#fff}.bwe-send:hover{background:#1a7f37}.bwe-send[disabled]{opacity:.6;cursor:progress}
+.bwe-done{text-align:center;padding:14px 0 4px}.bwe-tick{width:54px;height:54px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;font-size:26px;color:#fff;background:#1a7f37}
+.bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
+
+</style>
+<style>
+ .work{grid-template-columns:280px minmax(0,1fr) 340px}
+ .viewer{background:#000}
+ #cbar{position:absolute!important;inset:40px 10px auto auto!important;width:74px!important;height:calc(100% - 80px)!important;pointer-events:none}
+ .roil{display:flex;flex-direction:column;gap:2px;max-height:200px;overflow:auto}
+ .roil div{display:flex;gap:6px;align-items:center;padding:3px 6px;border-radius:5px;cursor:pointer;font-size:12.5px}
+ .roil div.sel{background:var(--accent-soft)} .roil .sw{width:10px;height:10px;border-radius:50%}
+</style></head>
+<body><div class="app">
+ <div class="topbar">
+  <div class="title">🐭 In-Vivo Imaging</div>
+  <button class="btn pri" id="bOpen">Open dataset files</button>
+  <button class="btn" id="bFolder">Open dataset folder</button>
+  <span class="chip" id="ds">no dataset</span>
+  <span class="sp"></span>
+  <label class="lbl">Display</label><select id="disp"><option value="overlay">Overlay</option><option value="photo">Photograph</option><option value="lum">Luminescent / fluorescent</option></select>
+  <label class="lbl">Units</label><select id="units"><option value="counts">Counts</option><option value="radiance">Radiance (p/s/cm²/sr)</option></select>
+  <button class="btn" id="bPng">Export view</button>
+ </div>
+ <div class="work">
+  <aside class="side">
+   <div class="box"><h3>Colour scale</h3>
+    <div class="grid2"><span class="lbl">Table</span><select id="cmap"><option>Rainbow</option><option>Yellow Hot</option><option>Fire</option><option>Grays</option><option>Red</option><option>Green</option><option>Blue</option><option>Thermal</option><option>Planet Earth</option><option>Viridis</option><option>Inferno</option></select>
+     <span class="lbl">Min</span><input type="number" id="cmin" style="width:100%"><span class="lbl">Max</span><input type="number" id="cmax" style="width:100%"></div>
+    <div class="row"><button class="btn sm" id="bAuto">Auto</button><button class="btn sm" id="bFull">Full</button><label class="row" style="gap:4px"><input type="checkbox" id="log"> Log</label><label class="row" style="gap:4px"><input type="checkbox" id="rev"> Reverse</label></div>
+    <div class="row"><span class="lbl">Overlay opacity</span><input type="range" id="op" min="0" max="1" step=".05" value=".85" class="grow"></div>
+   </div>
+   <div class="box"><h3>Photograph</h3>
+    <div class="row"><span class="lbl">Brightness</span><input type="range" id="pb" min=".2" max="3" step=".05" value="1" class="grow"></div>
+    <div class="row"><span class="lbl">Gamma</span><input type="range" id="pg" min=".3" max="3" step=".05" value="1.5" class="grow"></div>
+   </div>
+   <div class="box"><h3>Corrections & filtering</h3>
+    <label class="row" style="gap:4px"><input type="checkbox" id="cBias" checked> Read-bias subtraction</label>
+    <label class="row" style="gap:4px"><input type="checkbox" id="cCos"> Cosmic-ray removal</label>
+    <div class="grid2"><span class="lbl">Smoothing</span><select id="smooth"><option value="0">None</option><option value="1">3×3</option><option value="2">5×5</option><option value="3">7×7</option></select>
+     <span class="lbl">Soft binning</span><select id="sbin"><option value="1">None</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></div>
+   </div>
+   <div class="box"><h3>Acquisition</h3><div class="kv" id="acq"><span class="hint">—</span></div></div>
+  </aside>
+  <section class="center">
+   <div class="row" style="padding:6px 10px;border-bottom:1px solid var(--line)" id="tools">
+    <button class="btn sm on" data-tool="pan">✋ Pan</button><button class="btn sm" data-tool="circle">◯ Circle ROI</button><button class="btn sm" data-tool="square">▭ Square ROI</button><button class="btn sm" data-tool="free">✎ Free ROI</button>
+    <button class="btn sm" id="bGrid">▦ Grid (well plate)</button><button class="btn sm" id="bAutoRoi">✦ Auto ROI</button>
+    <span class="lbl" style="margin-left:8px">New ROI type</span><select id="rtype"><option value="meas">Measurement</option><option value="bkg">Average background</option><option value="subj">Subject</option></select>
+    <button class="btn sm" data-tool="line">╱ Line profile</button>
+   </div>
+   <div class="viewer" id="vw"><canvas id="cv"></canvas><canvas id="cbar" width="148" height="600"></canvas>
+    <div class="empty" id="empty"><div><b>Open an IVIS / Living Image dataset</b>
+     Select the dataset folder, or the files ClickInfo.txt, photograph.TIF, luminescent.TIF (and readbiasonly.TIF if present).<br>A bare luminescence TIFF also works, in counts.</div></div></div>
+   <div class="statusbar"><span id="pos">—</span></div>
+  </section>
+  <aside class="side right">
+   <div class="box"><h3>ROIs <span class="r"><button class="btn sm" id="bMeas">Measure</button><button class="btn sm danger" id="bDel">Delete</button></span></h3><div class="roil" id="rois"><div class="hint">Draw ROIs on the image.</div></div></div>
+   <div class="box"><h3>ROI measurements <span class="r"><button class="btn sm" id="bCsv">Copy CSV</button><button class="btn sm" id="bToGraph">Send to Graph Studio</button></span></h3><div class="scroll" style="max-height:300px"><table class="t" id="res"></table></div></div>
+   <div class="box"><h3>Line profile</h3><canvas id="prof" width="560" height="240" style="width:100%;border:1px solid var(--line);border-radius:6px"></canvas></div>
+   <div class="box"><h3>Label</h3><div class="kv" id="lab"></div></div>
+  </aside>
+ </div>
+</div>
+<script data-src="assets/core.js">
+/* BioWorkbench core helpers — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function (G) {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function el(t, a = {}, kids = []) {
+    const n = document.createElement(t);
+    for (const k in a) {
+      const v = a[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of [].concat(kids)) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : String(c));
+    return n;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function fmt(v, d = 3) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    if (a !== 0 && (a >= 1e6 || a < 1e-3)) return v.toExponential(Math.max(1, d - 1));
+    return (+v.toFixed(d)).toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+  const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "<0.0001" : p.toFixed(4);
+  const stars = p => p < 1e-4 ? "****" : p < 1e-3 ? "***" : p < .01 ? "**" : p < .05 ? "*" : "ns";
+
+  function toast(msg, ms = 2200) {
+    const t = el("div", { class: "toast", text: msg }); document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function modal(title, body, actions = [], opts = {}) {
+    const m = el("div", { class: "mask" });
+    const close = () => { m.remove(); opts.onclose && opts.onclose(); };
+    m.addEventListener("mousedown", e => { if (e.target === m) close(); });
+    const box = el("div", { class: "modal", style: { width: opts.width || "auto" } }, [
+      el("header", {}, [el("h2", { text: title }), el("button", { class: "btn ghost sm", text: "✕", onclick: close, "aria-label": "Close" })]),
+      el("div", { class: "body" }, body),
+      el("footer", {}, actions.concat(el("button", { class: "btn", text: "Close", onclick: close })))
+    ]);
+    m.append(box); document.body.append(m);
+    m.close = close; return m;
+  }
+  /* sandboxed viewers block downloads: try a real download, and always offer copy / preview */
+  function saveText(text, filename, mime = "text/plain") {
+    const ta = el("textarea", { style: { minHeight: "260px" } }); ta.value = text;
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => tryDownload(new Blob([text], { type: mime }), filename) });
+    const cp = el("button", { class: "btn", text: "Copy", onclick: () => copyText(text, cp) });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "Download the file, or copy the text if downloads are blocked where this page is open." }), ta], [cp, dl], { width: "760px" });
+  }
+  function saveImage(dataUrl, filename) {
+    const img = el("img", { src: dataUrl, style: { maxWidth: "100%", maxHeight: "60vh", border: "1px solid var(--line)", background: "#fff" } });
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => fetch(dataUrl).then(r => r.blob()).then(b => tryDownload(b, filename)) });
+    const cp = el("button", { class: "btn", text: "Copy image", onclick: async () => {
+      try { const b = await (await fetch(dataUrl)).blob(); await navigator.clipboard.write([new ClipboardItem({ [b.type]: b })]); cp.textContent = "Copied"; }
+      catch (e) { toast("Copy blocked — right-click the image and choose Save image as…"); } } });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "If the download is blocked here, right-click the image → Save image as…" }), img], [cp, dl]);
+  }
+  function tryDownload(blob, filename) {
+    try {
+      const a = el("a", { href: URL.createObjectURL(blob), download: filename });
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { toast("Download blocked here — use Copy instead."); }
+  }
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "Copied"; else toast("Copied"); }
+    catch (e) { toast("Clipboard blocked — select the text and press Ctrl+C."); }
+  }
+
+  /* CSV / TSV */
+  function parseDelimited(text) {
+    text = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const first = text.split("\n")[0] || "";
+    const d = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && first.includes("\t") ? "\t"
+      : (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === d) { row.push(cur); cur = ""; }
+      else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+  const toCSV = rows => rows.map(r => r.map(c => { const s = String(c ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+
+  /* colour maps (shared by imaging modules) */
+  const CMAPS = {
+    Grays: ["#000000", "#ffffff"], Red: ["#000000", "#ff0000"], Green: ["#000000", "#00ff00"], Blue: ["#000000", "#0000ff"],
+    Cyan: ["#000000", "#00ffff"], Magenta: ["#000000", "#ff00ff"], Yellow: ["#000000", "#ffff00"],
+    Fire: ["#000000", "#2a0068", "#7b00a6", "#c3005c", "#f02c00", "#ff8a00", "#ffd400", "#ffffff"],
+    Ice: ["#000000", "#0b1b4a", "#1d4f9c", "#2aa0d8", "#8fe3f2", "#ffffff"],
+    "Yellow Hot": ["#000000", "#7a0000", "#e03c00", "#ffb000", "#ffff60", "#ffffff"],
+    Rainbow: ["#000080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff8000", "#ff0000"],
+    Turbo: ["#30123b", "#4145ab", "#4675ed", "#39a2fc", "#1bcfd4", "#24eca6", "#61fc6c", "#a4fc3b", "#d1e834", "#f3c53a", "#fe9b2d", "#f36315", "#d93806", "#b11901", "#7a0403"],
+    Viridis: ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"],
+    Magma: ["#000004", "#180f3d", "#440f76", "#721f81", "#9e2f7f", "#cd4071", "#f1605d", "#fd9668", "#feca8d", "#fcfdbf"],
+    Inferno: ["#000004", "#1b0c41", "#4a0c6b", "#781c6d", "#a52c60", "#cf4446", "#ed6925", "#fb9b06", "#f7d13d", "#fcffa4"],
+    Plasma: ["#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90", "#cc4778", "#e16462", "#f2844b", "#fca636", "#fcce25"],
+    Jet: ["#00007f", "#0000ff", "#007fff", "#00ffff", "#7fff7f", "#ffff00", "#ff7f00", "#ff0000", "#7f0000"],
+    Thermal: ["#000000", "#3b0f70", "#8c2981", "#de4968", "#fe9f6d", "#fcfdbf"],
+    "Green Fire Blue": ["#000000", "#002a6b", "#0068a8", "#00a3a0", "#3fd27a", "#d6f33b", "#ffffff"],
+    HiLo: "HILO", "Planet Earth": ["#000000", "#002060", "#0060c0", "#00a0a0", "#40c040", "#c0c040", "#c08040", "#ffffff"]
+  };
+  const lutCache = {};
+  function lut(name) {
+    if (lutCache[name]) return lutCache[name];
+    const out = new Uint8Array(256 * 3);
+    let stops = CMAPS[name] || CMAPS.Grays;
+    if (stops === "HILO") stops = CMAPS.Grays;
+    const rgb = stops.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (rgb.length - 1), k = Math.min(rgb.length - 2, Math.floor(t)), f = t - k;
+      for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[k][c] + (rgb[k + 1][c] - rgb[k][c]) * f);
+    }
+    if (CMAPS[name] === "HILO") { out[0] = 0; out[1] = 0; out[2] = 255; out[765] = 255; out[766] = 0; out[767] = 0; }
+    return lutCache[name] = out;
+  }
+  function lutFromHex(hex) {
+    const k = "hex:" + hex; if (lutCache[k]) return lutCache[k];
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const o = new Uint8Array(768); for (let i = 0; i < 256; i++) { o[i * 3] = r * i / 255; o[i * 3 + 1] = g * i / 255; o[i * 3 + 2] = b * i / 255; }
+    return lutCache[k] = o;
+  }
+  function lutGradientCSS(name) {
+    const L = lut(name), s = [];
+    for (let i = 0; i <= 8; i++) { const j = Math.round(i * 255 / 8) * 3; s.push(`rgb(${L[j]},${L[j + 1]},${L[j + 2]})`); }
+    return "linear-gradient(90deg," + s.join(",") + ")";
+  }
+
+  /* file drop helper */
+  function onFileDrop(handler, accept) {
+    let ui = null;
+    addEventListener("dragover", e => { e.preventDefault(); if (!ui) { ui = el("div", { class: "drop", text: "Drop files to open" }); document.body.append(ui); } });
+    addEventListener("dragleave", e => { if (e.relatedTarget === null && ui) { ui.remove(); ui = null; } });
+    addEventListener("drop", e => { e.preventDefault(); if (ui) { ui.remove(); ui = null; }
+      const fs = [...e.dataTransfer.files].filter(f => !accept || accept.test(f.name)); if (fs.length) handler(fs); });
+  }
+  function pickFiles(accept, multiple = true) {
+    return new Promise(res => {
+      const i = el("input", { type: "file", accept, multiple: multiple || null, style: { display: "none" } });
+      i.onchange = () => { res([...i.files]); i.remove(); };
+      document.body.append(i); i.click();
+    });
+  }
+
+  /* tabs: .tab[data-pane] + .pane#id ; location hash support for deep links */
+  function bindTabs(root = document, onChange) {
+    const tabs = $$(".tab[data-pane]", root);
+    const show = id => {
+      tabs.forEach(t => t.classList.toggle("on", t.dataset.pane === id));
+      $$(".pane", root).forEach(p => p.classList.toggle("on", p.id === id));
+      onChange && onChange(id);
+    };
+    tabs.forEach(t => t.addEventListener("click", () => { show(t.dataset.pane); try { history.replaceState(null, "", "#" + t.dataset.pane); } catch (e) {} }));
+    const h = (location.hash || "").slice(1);
+    show(tabs.some(t => t.dataset.pane === h) ? h : tabs[0] && tabs[0].dataset.pane);
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (tabs.some(t => t.dataset.pane === k)) show(k); });
+    return show;
+  }
+
+
+  /* light deterrent against casual copying of the interface; © 2026 Dr. Maynak Pal */
+  document.addEventListener("contextmenu", e => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bw:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  G.BW = { $, $$, el, esc, fmt, fmtP, stars, toast, modal, saveText, saveImage, tryDownload, copyText,
+    parseDelimited, toCSV, CMAPS, lut, lutFromHex, lutGradientCSS, onFileDrop, pickFiles, bindTabs, store,
+    COPY: "© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved" };
+})(window);
+
+</script>
+<script data-src="assets/readers.js">
+/*
+ * MicroReaders - browser-only microscopy image readers (no dependencies, ES2017, no modules).
+ *
+ *   const img = await MicroReaders.read(arrayBuffer, file.name [, {series: 0}]);
+ *   img -> {format, name, width, height, channels, slices, frames, bitDepth,
+ *           pixelSize:{x,y,z,unit}, channelNames, channelColors, meta,
+ *           getPlane(c,z,t) -> Uint8Array|Uint16Array|Float32Array (width*height, row-major),
+ *           getPlaneAsync(c,z,t), series:[...], selectSeries(i)}
+ *
+ * Formats: TIFF/BigTIFF/OME-TIFF/ImageJ hyperstack, Zeiss LSM, Leica LIF, Zeiss CZI (uncompressed),
+ * Olympus OIB (+ OIF folder via readOIFFolder), Olympus OIR, Nikon ND2 (v3 chunk map), PNG/JPEG/BMP/WebP.
+ * Pixel data is decoded lazily per plane, except Deflate-compressed TIFF strips and lossless ND2 frames,
+ * which are inflated eagerly during read() because DecompressionStream is asynchronous.
+ * getPlane() may return an internal cached array: copy it before mutating.
+ */
+(function (global) {
+  'use strict';
+
+  // ------------------------------------------------------------------ utilities
+  const HOST_LE = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+  const TD8 = new TextDecoder('utf-8');
+  const TD16 = new TextDecoder('utf-16le');
+
+  function fail(msg) { throw new Error('MicroReaders: ' + msg); }
+  function u64(dv, o, le) {
+    const lo = dv.getUint32(o + (le ? 0 : 4), le), hi = dv.getUint32(o + (le ? 4 : 0), le);
+    return hi * 4294967296 + lo;
+  }
+  function ascii(u8, o, n) {
+    let s = '';
+    for (let i = 0; i < n && o + i < u8.length; i++) s += String.fromCharCode(u8[o + i]);
+    return s;
+  }
+  function utf16(u8, o, nBytes) { return TD16.decode(u8.subarray(o, o + nBytes)); }
+  function utf8(u8, o, n) { return TD8.decode(u8.subarray(o, o + n)); }
+  function decodeText(u8) {
+    if (u8[0] === 0xFF && u8[1] === 0xFE) return TD16.decode(u8.subarray(2));
+    if (u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) return TD8.decode(u8.subarray(3));
+    if (u8.length > 1 && u8[0] !== 0 && u8[1] === 0) return TD16.decode(u8);
+    return TD8.decode(u8);
+  }
+  function toAB(u8) { // ArrayBuffer exactly covering a Uint8Array
+    return (u8.byteOffset === 0 && u8.byteLength === u8.buffer.byteLength) ? u8.buffer : u8.slice().buffer;
+  }
+  // byte-sequence search (pat: array of byte values)
+  function findBytes(u8, pat, from) {
+    const f = pat[0], n = pat.length;
+    let i = from || 0;
+    for (;;) {
+      i = u8.indexOf(f, i);
+      if (i < 0 || i + n > u8.length) return -1;
+      let k = 1;
+      while (k < n && u8[i + k] === pat[k]) k++;
+      if (k === n) return i;
+      i++;
+    }
+  }
+  const strBytes = s => Array.from(s, ch => ch.charCodeAt(0) & 255);
+
+  // ---- units & colours
+  function toUm(v, unit) {
+    v = +v;
+    if (!isFinite(v)) return null;
+    const u = String(unit == null ? 'um' : unit).trim().toLowerCase()
+      .replace(/\\u00b5/g, 'u').replace(/[µμ]/g, 'u');
+    const f = { m: 1e6, meter: 1e6, cm: 1e4, mm: 1e3, um: 1, micron: 1, microns: 1, micrometer: 1, micro_meter: 1,
+      nm: 1e-3, nano_meter: 1e-3, pm: 1e-6, a: 1e-4, angstrom: 1e-4, '': 1 }[u];
+    return f === undefined ? v : v * f;
+  }
+  function hex(r, g, b) {
+    return '#' + [r, g, b].map(v => (v & 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+  const NAMED = { red: '#FF0000', green: '#00FF00', blue: '#0000FF', cyan: '#00FFFF', magenta: '#FF00FF',
+    yellow: '#FFFF00', gray: '#FFFFFF', grey: '#FFFFFF', grayscale: '#FFFFFF', glayscale: '#FFFFFF',
+    white: '#FFFFFF', orange: '#FF9100' };
+  // approximate display colour for an emission wavelength (nm); same formula as the user's Python OIR reader
+  function wavelengthColor(wl) {
+    wl = +wl;
+    if (!(wl > 0)) return null;
+    const w = Math.min(Math.max(wl, 380), 780);
+    let r, g, b;
+    if (w < 440) { r = -(w - 440) / 60; g = 0; b = 1; }
+    else if (w < 490) { r = 0; g = (w - 440) / 50; b = 1; }
+    else if (w < 510) { r = 0; g = 1; b = -(w - 510) / 20; }
+    else if (w < 580) { r = (w - 510) / 70; g = 1; b = 0; }
+    else if (w < 645) { r = 1; g = -(w - 645) / 65; b = 0; }
+    else { r = 1; g = 0; b = 0; }
+    const p = Math.max(r, g, b) || 1;
+    return hex(Math.round(255 * r / p), Math.round(255 * g / p), Math.round(255 * b / p));
+  }
+  const DEFAULT_COLORS = ['#00FF00', '#FF00FF', '#00AAFF', '#FF5000', '#FFFF00', '#FFFFFF'];
+
+  // ---- tiny XML parser (namespace prefixes kept in name; use local names for lookup)
+  function ent(s) {
+    return s.replace(/&(lt|gt|amp|quot|apos|#x[0-9a-fA-F]+|#\d+);/g, (m, e) =>
+      e === 'lt' ? '<' : e === 'gt' ? '>' : e === 'amp' ? '&' : e === 'quot' ? '"' : e === 'apos' ? "'" :
+        String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)));
+  }
+  function parseXML(s) {
+    const root = { name: '#doc', attrs: {}, children: [], text: '' }, st = [root];
+    const re = /<\!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<[?!][\s\S]*?>|<\/\s*([^\s>]+)\s*>|<([^\s\/>!?]+)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>|([^<]+)/g;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      const top = st[st.length - 1];
+      if (m[1] !== undefined) top.text += m[1];
+      else if (m[2] !== undefined) {
+        for (let i = st.length - 1; i > 0; i--) if (st[i].name === m[2]) { st.length = i; break; }
+      } else if (m[3] !== undefined) {
+        const el = { name: m[3], attrs: {}, children: [], text: '' };
+        const ar = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+        let a;
+        while ((a = ar.exec(m[4]))) el.attrs[a[1]] = ent(a[2] !== undefined ? a[2] : a[3]);
+        top.children.push(el);
+        if (!m[5]) st.push(el);
+      } else if (m[6] !== undefined) top.text += ent(m[6]);
+    }
+    return root;
+  }
+  const local = n => n.replace(/^.*:/, '');
+  function xFind(node, ...names) { // first descendant-or-self with a matching local name
+    if (!node) return null;
+    const stack = [node];
+    while (stack.length) {
+      const n = stack.pop();
+      if (names.indexOf(local(n.name)) >= 0) return n;
+      for (let i = n.children.length - 1; i >= 0; i--) stack.push(n.children[i]);
+    }
+    return null;
+  }
+  function xAll(node, name, out) {
+    out = out || [];
+    if (!node) return out;
+    if (local(node.name) === name) out.push(node);
+    for (const c of node.children) xAll(c, name, out);
+    return out;
+  }
+  const xKids = (node, name) => node ? node.children.filter(c => local(c.name) === name) : [];
+  const xChild = (node, name) => xKids(node, name)[0] || null;
+  const xText = n => n ? n.text.trim() : '';
+  const xNum = n => { const t = xText(n); const v = t === '' ? NaN : +t; return isFinite(v) ? v : null; };
+  const xCount = n => 1 + n.children.reduce((s, c) => s + xCount(c), 0);
+
+  function parseIni(txt) {
+    const o = {};
+    let sec = '';
+    txt.split(/\r?\n/).forEach(l => {
+      l = l.trim();
+      let m;
+      if ((m = /^\[(.+)\]$/.exec(l))) { sec = m[1].trim(); o[sec] = o[sec] || {}; }
+      else if ((m = /^([^=]+)=(.*)$/.exec(l))) (o[sec] = o[sec] || {})[m[1].trim()] = m[2].trim().replace(/^"(.*)"$/, '$1');
+    });
+    return o;
+  }
+
+  // ---- result object
+  function finish(o) {
+    const C = o.channels;
+    const names = o.channelNames || [], cols = o.channelColors || [];
+    o.channelNames = Array.from({ length: C }, (_, i) => names[i] || ('Ch' + (i + 1)));
+    o.channelColors = Array.from({ length: C }, (_, i) => cols[i] || null);
+    const ps = o.pixelSize || {};
+    const known = ps.x > 0;
+    o.pixelSize = { x: known ? ps.x : 1, y: ps.y > 0 ? ps.y : (known ? ps.x : 1), z: ps.z > 0 ? ps.z : 1,
+      unit: known ? (ps.unit || 'µm') : 'px' };
+    o.meta = o.meta || {};
+    const raw = o.getPlane;
+    o.getPlane = function (c, z, t) {
+      c = c | 0; z = z | 0; t = t | 0;
+      if (c < 0 || c >= C || z < 0 || z >= o.slices || t < 0 || t >= o.frames)
+        fail('plane index out of range (c=' + c + ', z=' + z + ', t=' + t + ')');
+      return raw(c, z, t);
+    };
+    o.getPlaneAsync = (c, z, t) => Promise.resolve().then(() => o.getPlane(c, z, t));
+    return o;
+  }
+  function withSeries(list, opts) {
+    if (!list.length) fail('no image series found');
+    const i = Math.min(Math.max(0, (opts && opts.series) | 0), list.length - 1);
+    const img = list[i];
+    img.seriesIndex = i;
+    img.series = list.map((s, k) => ({ index: k, name: s.name || ('Series ' + (k + 1)), width: s.width,
+      height: s.height, channels: s.channels, slices: s.slices, frames: s.frames, bitDepth: s.bitDepth }));
+    img.selectSeries = k => withSeries(list, { series: k });
+    return img;
+  }
+  const zeroPlane = (T, n) => new T(n);
+
+  // ------------------------------------------------------------------ decompression
+  async function inflate(u8, raw) {
+    if (typeof DecompressionStream === 'undefined') fail('DecompressionStream unavailable: cannot decode Deflate data in this browser');
+    const ds = new DecompressionStream(raw ? 'deflate-raw' : 'deflate');
+    const w = ds.writable.getWriter();
+    w.write(u8).catch(() => {});
+    w.close().catch(() => {});
+    const r = ds.readable.getReader();
+    const chunks = [];
+    let n = 0;
+    try {
+      for (;;) {
+        const x = await r.read();
+        if (x.done) break;
+        chunks.push(x.value); n += x.value.length;
+      }
+    } catch (e) { // tolerate truncated/garbage trailers (bad Adler-32) once data was produced
+      if (!n) { if (!raw && u8.length > 2) return inflate(u8.subarray(2), true); throw e; }
+    }
+    const out = new Uint8Array(n);
+    let o = 0;
+    for (const c of chunks) { out.set(c, o); o += c.length; }
+    return out;
+  }
+  function packBits(src, outLen) {
+    const out = new Uint8Array(outLen);
+    let i = 0, o = 0;
+    while (i < src.length && o < outLen) {
+      let n = src[i++];
+      if (n > 127) n -= 256;
+      if (n >= 0) { for (let k = 0; k <= n && o < outLen; k++) out[o++] = src[i++]; }
+      else if (n !== -128) { const b = src[i++]; for (let k = 0; k < 1 - n && o < outLen; k++) out[o++] = b; }
+    }
+    return out;
+  }
+  function lzw(src, outLen) { // TIFF LZW: MSB-first codes, 9..12 bits, early change
+    let out = new Uint8Array(outLen > 0 ? outLen : src.length * 3), op = 0;
+    const pre = new Int32Array(4096), suf = new Uint8Array(4096), ln = new Uint16Array(4096), fst = new Uint8Array(4096);
+    for (let i = 0; i < 256; i++) { pre[i] = -1; suf[i] = i; ln[i] = 1; fst[i] = i; }
+    let next = 258, width = 9, bit = 0, old = -1;
+    const nbits = src.length * 8;
+    const emit = code => {
+      const L = ln[code];
+      if (op + L > out.length) { const o2 = new Uint8Array(Math.max(out.length * 2, op + L)); o2.set(out); out = o2; }
+      let p = op + L - 1, c = code;
+      while (c >= 0 && p >= op) { out[p--] = suf[c]; c = pre[c]; }
+      op += L;
+    };
+    const add = (p, c) => {
+      if (next >= 4096) return;
+      pre[next] = p; suf[next] = c; ln[next] = ln[p] + 1; fst[next] = fst[p]; next++;
+      if (next >= (1 << width) - 1 && width < 12) width++;
+    };
+    while (bit + width <= nbits) {
+      const b = bit >> 3, sh = bit & 7;
+      const v = (src[b] << 16) | ((src[b + 1] || 0) << 8) | (src[b + 2] || 0);
+      const code = (v >> (24 - sh - width)) & ((1 << width) - 1);
+      bit += width;
+      if (code === 257) break;
+      if (code === 256) { next = 258; width = 9; old = -1; continue; }
+      if (old === -1) { if (code > 255) break; emit(code); old = code; continue; }
+      if (code < next) { emit(code); add(old, fst[code]); }
+      else if (code === next) { add(old, fst[old]); emit(code); }
+      else break; // corrupt
+      old = code;
+    }
+    return out.subarray(0, op);
+  }
+
+  // ------------------------------------------------------------------ TIFF core
+  const TSZ = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8, 4, 0, 0, 8, 8, 8];
+  function outType(bps, sf) {
+    if (sf !== 2 && sf !== 3 && bps === 8) return Uint8Array;
+    if (sf !== 2 && sf !== 3 && bps === 16) return Uint16Array;
+    return Float32Array;
+  }
+  function swapBytes(c, by) {
+    for (let i = 0; i + by <= c.length; i += by)
+      for (let a = i, b = i + by - 1; a < b; a++, b--) { const t = c[a]; c[a] = c[b]; c[b] = t; }
+  }
+  function fpPredUndo(b, by, wc, stride) { // TIFF floating-point predictor (3); output little-endian
+    const rb = wc * by, out = new Uint8Array(b.length);
+    for (let r = 0; r + rb <= b.length; r += rb) {
+      const row = b.slice(r, r + rb);
+      for (let i = stride; i < rb; i++) row[i] = (row[i] + row[i - stride]) & 255;
+      for (let k = 0; k < wc; k++) for (let j = 0; j < by; j++) out[r + k * by + j] = row[(by - j - 1) * wc + k];
+    }
+    return out;
+  }
+  // bytes -> typed sample values (predictor undone; signed/32-bit ints promoted to Float32)
+  function toSamples(b, bps, sf, le, pred, cw, nPer) {
+    const by = bps >> 3;
+    if (pred === 3) { b = fpPredUndo(b, by, cw * nPer, nPer); le = true; }
+    const n = Math.floor(b.length / by);
+    const c = b.slice(0, n * by);
+    if (by > 1 && le !== HOST_LE) swapBytes(c, by);
+    let a;
+    if (sf === 3) a = by === 4 ? new Float32Array(c.buffer) : by === 8 ? new Float64Array(c.buffer) : fail('16-bit float TIFF not supported');
+    else a = by === 1 ? new Uint8Array(c.buffer) : by === 2 ? new Uint16Array(c.buffer) : by === 4 ? new Uint32Array(c.buffer) : fail('unsupported BitsPerSample ' + bps);
+    if (pred === 2 && sf !== 3) {
+      const rl = cw * nPer;
+      for (let r = 0; r + rl <= a.length; r += rl) for (let i = r + nPer; i < r + rl; i++) a[i] += a[i - nPer];
+    }
+    if (sf === 2) return Float32Array.from(by === 1 ? new Int8Array(a.buffer) : by === 2 ? new Int16Array(a.buffer) : new Int32Array(a.buffer));
+    if ((by === 4 && sf !== 3) || by === 8) return Float32Array.from(a);
+    return a;
+  }
+  function decompress(raw, comp, exp, inflated, key) {
+    switch (comp) {
+      case 1: return raw;
+      case 32773: return packBits(raw, exp);
+      case 5: return lzw(raw, exp);
+      case 8: case 32946: {
+        const r = inflated && inflated.get(key);
+        if (!r) fail('Deflate strip was not prepared');
+        return r;
+      }
+      case 6: case 7: case 33003: case 33005: case 34712:
+        return fail('JPEG/JPEG2000-compressed TIFF is not supported; re-save as uncompressed, LZW or Deflate TIFF');
+      default: return fail('unsupported TIFF compression code ' + comp);
+    }
+  }
+
+  class Tiff {
+    constructor(bufOrU8) {
+      const buf = bufOrU8 instanceof ArrayBuffer ? bufOrU8 : toAB(bufOrU8);
+      const u8 = this.u8 = new Uint8Array(buf), dv = this.dv = new DataView(buf);
+      if (u8.length < 8) fail('file too small for TIFF');
+      const le = this.le = (u8[0] === 0x49 && u8[1] === 0x49) ? true : (u8[0] === 0x4D && u8[1] === 0x4D) ? false : fail('not a TIFF');
+      const magic = dv.getUint16(2, le);
+      let off;
+      if (magic === 42) { this.big = false; off = dv.getUint32(4, le); }
+      else if (magic === 43) { this.big = true; off = u64(dv, 8, le); }
+      else fail('bad TIFF magic ' + magic);
+      this.ifds = [];
+      const seen = new Set();
+      while (off > 0 && off + 2 <= u8.length && !seen.has(off)) { seen.add(off); off = this._ifd(off); }
+    }
+    _ifd(off) {
+      const dv = this.dv, le = this.le, big = this.big, N = this.u8.length;
+      const n = big ? u64(dv, off, le) : dv.getUint16(off, le);
+      const es = big ? 20 : 12, inl = big ? 8 : 4, ifd = {};
+      let p = off + (big ? 8 : 2);
+      for (let i = 0; i < n && p + es <= N; i++, p += es) {
+        const tag = dv.getUint16(p, le), type = dv.getUint16(p + 2, le);
+        const cnt = big ? u64(dv, p + 4, le) : dv.getUint32(p + 4, le);
+        const vo = big ? p + 12 : p + 8;
+        const tot = (TSZ[type] || 1) * cnt;
+        ifd[tag] = { type, cnt, off: tot <= inl ? vo : (big ? u64(dv, vo, le) : dv.getUint32(vo, le)) };
+      }
+      this.ifds.push(ifd);
+      if (p + (big ? 8 : 4) > N) return 0;
+      return big ? u64(dv, p, le) : dv.getUint32(p, le);
+    }
+    vals(ifd, tag, max) {
+      const e = ifd[tag];
+      if (!e) return null;
+      const dv = this.dv, le = this.le, sz = TSZ[e.type] || 1;
+      const n = Math.min(e.cnt, max || Infinity), out = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const o = e.off + i * sz;
+        if (o + sz > this.u8.length) { out.length = i; break; }
+        switch (e.type) {
+          case 3: out[i] = dv.getUint16(o, le); break;
+          case 8: out[i] = dv.getInt16(o, le); break;
+          case 4: case 13: out[i] = dv.getUint32(o, le); break;
+          case 9: out[i] = dv.getInt32(o, le); break;
+          case 5: out[i] = dv.getUint32(o, le) / (dv.getUint32(o + 4, le) || 1); break;
+          case 10: out[i] = dv.getInt32(o, le) / (dv.getInt32(o + 4, le) || 1); break;
+          case 11: out[i] = dv.getFloat32(o, le); break;
+          case 12: out[i] = dv.getFloat64(o, le); break;
+          case 16: case 17: case 18: out[i] = u64(dv, o, le); break;
+          case 6: out[i] = dv.getInt8(o); break;
+          default: out[i] = this.u8[o];
+        }
+      }
+      return out;
+    }
+    val(ifd, tag, d) { const v = this.vals(ifd, tag, 1); return v && v.length ? v[0] : d; }
+    str(ifd, tag) { const e = ifd[tag]; return e ? utf8(this.u8, e.off, e.cnt).replace(/\0+$/, '') : ''; }
+    info(ifd) {
+      if (ifd._i) return ifd._i;
+      const W = this.val(ifd, 256, 0), H = this.val(ifd, 257, 0);
+      const tiled = !!ifd[322];
+      return (ifd._i = {
+        W, H, bps: this.val(ifd, 258, 1), spp: this.val(ifd, 277, 1), comp: this.val(ifd, 259, 1),
+        pred: this.val(ifd, 317, 1), planar: this.val(ifd, 284, 1), sf: this.val(ifd, 339, 1), tiled,
+        cw: tiled ? this.val(ifd, 322, 0) : W, ch: tiled ? this.val(ifd, 323, 0) : Math.min(this.val(ifd, 278, H) || H, H),
+        offs: this.vals(ifd, tiled ? 324 : 273) || [], cnts: this.vals(ifd, tiled ? 325 : 279)
+      });
+    }
+    async prepare(ifds) { // eager inflate of Deflate chunks (DecompressionStream is async)
+      for (const ifd of ifds) {
+        const I = this.info(ifd);
+        if (I.comp !== 8 && I.comp !== 32946) continue;
+        this.inflated = this.inflated || new Map();
+        for (let i = 0; i < I.offs.length; i++) {
+          const off = I.offs[i];
+          if (!this.inflated.has(off)) this.inflated.set(off, await inflate(this.u8.subarray(off, off + I.cnts[i])));
+        }
+      }
+    }
+    decode(ifd) { // -> array[spp] of planes
+      const I = this.info(ifd);
+      const { W, H, bps, spp, comp, pred, planar, sf, cw, ch, offs, cnts } = I;
+      const nPer = planar === 2 ? 1 : spp, by = bps >> 3;
+      if (bps % 8 || !by) fail('unsupported BitsPerSample ' + bps);
+      if (!cw || !ch) fail('invalid TIFF strip/tile geometry');
+      const T = outType(bps, sf), outs = [];
+      for (let s = 0; s < spp; s++) outs.push(new T(W * H));
+      const across = Math.ceil(W / cw), down = Math.ceil(H / ch), per = across * down;
+      for (let i = 0; i < offs.length; i++) {
+        const s0 = planar === 2 ? Math.floor(i / per) : 0;
+        if (s0 >= spp) break;
+        const j = i % per, tx = (j % across) * cw, ty = Math.floor(j / across) * ch;
+        const exp = cw * ch * nPer * by;
+        const raw = this.u8.subarray(offs[i], offs[i] + (cnts ? cnts[i] : exp));
+        const v = toSamples(decompress(raw, comp, exp, this.inflated, offs[i]), bps, sf, this.le, pred, cw, nPer);
+        const rows = Math.min(ch, H - ty, Math.floor(v.length / (cw * nPer))), cols = Math.min(cw, W - tx);
+        for (let r = 0; r < rows; r++) {
+          const src = r * cw * nPer, dst = (ty + r) * W + tx;
+          if (nPer === 1) outs[s0].set(v.subarray(src, src + cols), dst);
+          else for (let s = 0; s < nPer; s++) { const o = outs[s]; for (let x = 0; x < cols; x++) o[dst + x] = v[src + x * nPer + s]; }
+        }
+      }
+      return outs;
+    }
+    decodeAt(off, I) { // contiguous uncompressed plane (ImageJ >4 GB stacks with a single IFD)
+      const by = I.bps >> 3, n = I.W * I.H;
+      const v = toSamples(this.u8.subarray(off, off + n * I.spp * by), I.bps, I.sf, this.le, 1, I.W, I.spp);
+      const T = outType(I.bps, I.sf), outs = [];
+      for (let s = 0; s < I.spp; s++) {
+        const o = new T(n);
+        if (I.spp === 1) o.set(v.subarray(0, n)); else for (let k = 0; k < n; k++) o[k] = v[k * I.spp + s];
+        outs.push(o);
+      }
+      return outs;
+    }
+  }
+
+  function ordIdx(order, C, Z, T, c, z, t) {
+    const d = { C: [c, C], Z: [z, Z], T: [t, T] };
+    let idx = 0, mul = 1;
+    for (const ch of order.slice(2)) { idx += d[ch][0] * mul; mul *= d[ch][1]; }
+    return idx;
+  }
+
+  function tiffImage(tf, m, fmt) {
+    let ck = null, cv = null;
+    const T = outType(m.info.bps, m.info.sf);
+    const get = (c, z, t) => {
+      const r = m.ref(c, z, t);
+      if (!r || r.missing) return zeroPlane(T, m.W * m.H);
+      const key = r.ifd !== undefined ? 'i' + r.ifd : 'o' + r.off;
+      if (key !== ck) { cv = r.ifd !== undefined ? tf.decode(tf.ifds[r.ifd]) : tf.decodeAt(r.off, m.info); ck = key; }
+      return cv[r.s];
+    };
+    const meta = Object.assign({ bigTiff: tf.big, littleEndian: tf.le, compression: m.info.comp }, m.meta || {});
+    return finish({ format: fmt, name: m.name, width: m.W, height: m.H, channels: m.C, slices: m.Z, frames: m.T,
+      bitDepth: m.info.bps, pixelSize: m.ps, channelNames: m.names, channelColors: m.colors, meta, getPlane: get });
+  }
+
+  function ijLutColors(tf, ifd) { // channel colours from ImageJ IJMetadata 'luts' entries
+    const cnt = tf.vals(ifd, 50838), e = ifd[50839];
+    if (!cnt || !e) return null;
+    const dv = tf.dv, le = tf.le, p = e.off;
+    if (dv.getUint32(p, le) !== 0x494a494a) return null;
+    let pos = p + cnt[0], idx = 1;
+    const cols = [];
+    for (let k = 4; k + 8 <= cnt[0]; k += 8) {
+      const type = dv.getUint32(p + k, le), n = dv.getUint32(p + k + 4, le);
+      for (let j = 0; j < n; j++, idx++) {
+        const len = cnt[idx];
+        if (type === 0x6c757473 && len >= 768) { const b = tf.u8; cols.push(hex(b[pos + 255], b[pos + 511], b[pos + 767])); }
+        pos += len;
+      }
+    }
+    return cols.length ? cols : null;
+  }
+
+  function ijModel(tf, desc) {
+    const kv = {};
+    desc.split(/\r?\n/).forEach(l => { const i = l.indexOf('='); if (i > 0) kv[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
+    const f = tf.ifds[0], I = tf.info(f);
+    let C = +kv.channels || 1, Z = +kv.slices || 1, T = +kv.frames || 1;
+    const n = +kv.images || tf.ifds.length;
+    if (C * Z * T !== n) { if (C === 1 && Z === 1 && T === 1) Z = n; else if (n % (C * T) === 0) Z = n / (C * T); }
+    const spp = I.spp, contig = tf.ifds.length < n;
+    if (contig && I.comp !== 1) fail('ImageJ stack with missing IFDs must be uncompressed');
+    const planeBytes = I.W * I.H * spp * (I.bps >> 3), base = I.offs[0];
+    const ref = (c, z, t) => {
+      const idx = (t * Z + z) * C + Math.floor(c / spp);
+      return contig ? { off: base + idx * planeBytes, s: c % spp } : { ifd: idx, s: c % spp };
+    };
+    const xr = tf.val(f, 282, 0), yr = tf.val(f, 283, 0), unit = kv.unit || '';
+    const ps = (xr > 0 && unit && unit !== 'pixel') ? { x: toUm(1 / xr, unit), y: toUm(1 / (yr || xr), unit), z: toUm(+kv.spacing || 1, unit) } : null;
+    return { W: I.W, H: I.H, C: C * spp, Z, T, info: I, ref, ps, colors: ijLutColors(tf, f),
+      meta: { imagej: kv, frameInterval: +kv.finterval || null, contiguousStack: contig } };
+  }
+
+  function omeModels(tf, desc, fname) {
+    const doc = parseXML(desc), base = s => String(s).split(/[\\\/]/).pop();
+    let cum = 0;
+    return xAll(doc, 'Image').map(im => {
+      const px = xFind(im, 'Pixels');
+      if (!px) return null;
+      const a = px.attrs, W = +a.SizeX, H = +a.SizeY, Csz = +a.SizeC || 1, Z = +a.SizeZ || 1, T = +a.SizeT || 1;
+      const order = (a.DimensionOrder || 'XYCZT').toUpperCase();
+      const chans = xKids(px, 'Channel');
+      const first = tf.ifds[Math.min(cum, tf.ifds.length - 1)], I = tf.info(first);
+      const spp = +(chans[0] && chans[0].attrs.SamplesPerPixel) || I.spp || 1;
+      const Cp = Math.max(1, Math.round(Csz / spp)), nPl = Cp * Z * T, map = new Int32Array(nPl).fill(-1);
+      const tds = xKids(px, 'TiffData');
+      if (!tds.length) for (let i = 0; i < nPl; i++) map[i] = cum + i;
+      tds.forEach(td => {
+        const ta = td.attrs, uu = xFind(td, 'UUID');
+        if (uu && uu.attrs.FileName && fname && base(uu.attrs.FileName) !== base(fname)) return; // multi-file set
+        const start = ordIdx(order, Cp, Z, T, +ta.FirstC || 0, +ta.FirstZ || 0, +ta.FirstT || 0);
+        const pc = ta.PlaneCount !== undefined ? +ta.PlaneCount : (ta.IFD === undefined ? nPl : 1);
+        for (let k = 0; k < pc && start + k < nPl; k++) map[start + k] = (+ta.IFD || 0) + k;
+      });
+      cum += nPl;
+      const ref = (c, z, t) => {
+        const i = map[ordIdx(order, Cp, Z, T, Math.floor(c / spp), z, t)];
+        return (i < 0 || i >= tf.ifds.length) ? { missing: true } : { ifd: i, s: c % spp };
+      };
+      const u = k => a['PhysicalSize' + k + 'Unit'] || 'µm';
+      const ps = a.PhysicalSizeX ? { x: toUm(a.PhysicalSizeX, u('X')), y: toUm(a.PhysicalSizeY || a.PhysicalSizeX, u('Y')),
+        z: a.PhysicalSizeZ ? toUm(a.PhysicalSizeZ, u('Z')) : null } : null;
+      const names = [], colors = [];
+      chans.forEach(ch => {
+        const n = ch.attrs.Name || ch.attrs.Fluor || '', col = ch.attrs.Color;
+        for (let s = 0; s < (chans.length * spp === Csz ? 1 : spp); s++) {
+          names.push(n);
+          colors.push(col !== undefined ? hex(+col >>> 24, (+col >>> 16) & 255, (+col >>> 8) & 255) : wavelengthColor(ch.attrs.EmissionWavelength));
+        }
+      });
+      return { name: im.attrs.Name, W, H, C: Cp * spp, Z, T, info: I, ref, ps, names, colors,
+        meta: { ome: true, dimensionOrder: order, pixelType: a.Type, missingPlanes: Array.from(map).filter(v => v < 0).length } };
+    }).filter(Boolean);
+  }
+
+  function lsmModel(tf) {
+    const f = tf.ifds[0], o = f[34412].off, dv = tf.dv;
+    const L = { dimX: dv.getInt32(o + 8, true), dimY: dv.getInt32(o + 12, true), dimZ: dv.getInt32(o + 16, true),
+      dimC: dv.getInt32(o + 20, true), dimT: dv.getInt32(o + 24, true), vx: dv.getFloat64(o + 40, true),
+      vy: dv.getFloat64(o + 48, true), vz: dv.getFloat64(o + 56, true), scanType: dv.getUint16(o + 88, true),
+      timeInterval: dv.getFloat64(o + 112, true) };
+    let imgs = tf.ifds.map((d, i) => i).filter(i => !(tf.val(tf.ifds[i], 254, 0) & 1));
+    const Z = Math.max(1, L.dimZ), T = Math.max(1, L.dimT);
+    if (imgs.length !== Z * T && tf.ifds.length >= 2 * Z * T) imgs = tf.ifds.map((d, i) => i).filter(i => i % 2 === 0);
+    const I = tf.info(tf.ifds[imgs[0]]);
+    const names = [], colors = [];
+    try { // CZ_LSMINFO.OffsetChannelColors -> {size, ncolors, nnames, colorsOffset, namesOffset, mono}
+      const co = dv.getUint32(o + 108, true);
+      if (co) {
+        const size = dv.getInt32(co, true), nc = dv.getInt32(co + 4, true), cOff = dv.getInt32(co + 12, true), nOff = dv.getInt32(co + 16, true);
+        for (let i = 0; i < nc && i < 64; i++) { const p = co + cOff + 4 * i; colors.push(hex(tf.u8[p], tf.u8[p + 1], tf.u8[p + 2])); }
+        let p = co + nOff;
+        while (p + 4 < co + size && names.length < nc) {
+          const n = dv.getUint32(p, true);
+          names.push(ascii(tf.u8, p + 4, Math.max(0, n - 1)).replace(/\0.*$/, ''));
+          p += 4 + n;
+        }
+      }
+    } catch (e) { /* optional */ }
+    return { W: I.W, H: I.H, C: Math.max(1, I.spp), Z, T, info: I, names, colors,
+      ref: (c, z, t) => ({ ifd: imgs[t * Z + z], s: c }),
+      ps: L.vx > 0 ? { x: L.vx * 1e6, y: L.vy * 1e6, z: L.vz * 1e6 } : null,
+      meta: { lsm: L, frameInterval: L.timeInterval || null } };
+  }
+
+  function genericModel(tf) {
+    const f = tf.ifds[0], I = tf.info(f);
+    const imgs = tf.ifds.map((d, i) => i).filter(i => {
+      const J = tf.info(tf.ifds[i]);
+      return !(tf.val(tf.ifds[i], 254, 0) & 1) && J.W === I.W && J.H === I.H;
+    });
+    const xr = tf.val(f, 282, 0), ru = tf.val(f, 296, 2);
+    const ps = xr > 0 && (ru === 2 || ru === 3) && xr !== 72 && xr !== 96 ? { x: (ru === 2 ? 25400 : 10000) / xr, y: (ru === 2 ? 25400 : 10000) / (tf.val(f, 283, xr) || xr) } : null;
+    return { W: I.W, H: I.H, C: Math.max(1, I.spp), Z: imgs.length, T: 1, info: I, ps,
+      colors: I.spp === 3 ? ['#FF0000', '#00FF00', '#0000FF'] : null,
+      ref: (c, z) => ({ ifd: imgs[z], s: c }), meta: { description: tf.str(f, 270) } };
+  }
+
+  async function readTIFF(buf, fname, opts) {
+    const tf = new Tiff(buf);
+    if (!tf.ifds.length) fail('TIFF contains no images');
+    const f = tf.ifds[0], desc = tf.str(f, 270);
+    let models, fmt;
+    if (f[34412]) { models = [lsmModel(tf)]; fmt = 'LSM'; }
+    else if (/<OME[\s>]/.test(desc)) { models = omeModels(tf, desc, fname); fmt = 'OME-TIFF'; }
+    else if (/^ImageJ=/.test(desc)) { models = [ijModel(tf, desc)]; fmt = 'ImageJ-TIFF'; }
+    else { models = [genericModel(tf)]; fmt = tf.big ? 'BigTIFF' : 'TIFF'; }
+    await tf.prepare(tf.ifds.filter(d => !(tf.val(d, 254, 0) & 1)));
+    return withSeries(models.map(m => tiffImage(tf, m, fmt)), opts);
+  }
+  // first plane of an embedded TIFF (sync; used by OIB/OIF)
+  function tiffPlane(u8) {
+    const tf = new Tiff(u8), I = tf.info(tf.ifds[0]);
+    return { W: I.W, H: I.H, bps: I.bps, data: tf.decode(tf.ifds[0])[0] };
+  }
+
+  // ------------------------------------------------------------------ Leica LIF
+  function readLIF(buf, fname, opts) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf), N = u8.length;
+    if (dv.getUint32(0, true) !== 0x70 || u8[8] !== 0x2A) fail('not a Leica LIF file');
+    let p = 9;
+    const nc = dv.getUint32(p, true); p += 4;
+    const xmlStr = utf16(u8, p, nc * 2); p += nc * 2;
+    const blocks = {};
+    while (p + 9 <= N) {
+      if (dv.getUint32(p, true) !== 0x70) break;
+      p += 8;
+      if (u8[p++] !== 0x2A) break;
+      let size = dv.getUint32(p, true); p += 4;
+      if (u8[p] !== 0x2A) { p -= 4; size = u64(dv, p, true); p += 8; if (u8[p] !== 0x2A) break; } // v2: uint64 size
+      p++;
+      const idLen = dv.getUint32(p, true); p += 4;
+      const id = utf16(u8, p, idLen * 2).replace(/\0+$/, ''); p += idLen * 2;
+      blocks[id] = { off: p, size };
+      p += size;
+    }
+    const doc = parseXML(xmlStr), list = [];
+    const walk = (el, path) => {
+      const nm = (path ? path + '/' : '') + (el.attrs.Name || '');
+      const data = xChild(el, 'Data'), img = data && xChild(data, 'Image'), mem = xChild(el, 'Memory');
+      if (img && mem && +mem.attrs.Size > 0) {
+        const blk = blocks[mem.attrs.MemoryBlockID];
+        if (blk) list.push(lifSeries(u8, dv, img, blk, nm.replace(/^\//, '')));
+      }
+      xKids(xChild(el, 'Children'), 'Element').forEach(ch => walk(ch, nm));
+    };
+    xAll(doc, 'LMSDataContainerHeader').forEach(h => xKids(h, 'Element').forEach(e => walk(e, '')));
+    if (!list.length) xKids(doc, 'Element').forEach(e => walk(e, ''));
+    if (!list.length) fail('LIF: no image series with pixel data found (data may live in external .lof files)');
+    return withSeries(list, opts);
+  }
+  function lifSeries(u8, dv, img, blk, name) {
+    const chans = xAll(img, 'ChannelDescription'), dims = {};
+    xAll(img, 'DimensionDescription').forEach(d => {
+      const a = d.attrs;
+      dims[+a.DimID] = { n: +a.NumberOfElements, inc: +a.BytesInc, len: Math.abs(+a.Length), unit: a.Unit };
+    });
+    if (!dims[1] || !chans.length) fail('LIF: image "' + name + '" lacks X dimension or channels');
+    const D = k => dims[k] || { n: 1, inc: 0, len: 0, unit: 'm' };
+    const W = D(1).n, H = D(2).n, Z = D(3).n, T = D(4).n;
+    const res = +chans[0].attrs.Resolution || 8, by = res <= 8 ? 1 : res <= 16 ? 2 : 4;
+    const isFloat = by === 4;
+    const Arr = by === 1 ? Uint8Array : by === 2 ? Uint16Array : Float32Array;
+    const cInc = chans.map(c => +c.attrs.BytesInc || 0);
+    const xI = D(1).inc || by, yI = D(2).inc || W * xI, zI = D(3).inc, tI = D(4).inc;
+    const size = k => { const d = dims[k]; return d && d.n > 1 && d.len ? toUm(d.len / (d.n - 1), d.unit || 'm') : null; };
+    const extra = Object.keys(dims).filter(k => +k > 4).map(k => ({ dimId: +k, n: dims[k].n }));
+    const getPlane = (c, z, t) => {
+      const base = blk.off + cInc[c] + z * zI + t * tI, out = new Arr(W * H);
+      if (xI === by && yI === W * by && !isFloat && by === 1) { out.set(u8.subarray(base, base + W * H)); return out; }
+      for (let y = 0; y < H; y++) {
+        const r = base + y * yI;
+        for (let x = 0; x < W; x++) {
+          const q = r + x * xI;
+          out[y * W + x] = by === 1 ? u8[q] : by === 2 ? dv.getUint16(q, true) : dv.getFloat32(q, true);
+        }
+      }
+      return out;
+    };
+    return finish({ format: 'LIF', name, width: W, height: H, channels: chans.length, slices: Z, frames: T,
+      bitDepth: by * 8, pixelSize: { x: size(1), y: size(2), z: size(3) },
+      channelNames: chans.map((c, i) => c.attrs.LUTName || ('Ch' + (i + 1))),
+      channelColors: chans.map(c => NAMED[String(c.attrs.LUTName || '').toLowerCase()] || null),
+      meta: { significantBits: res, extraDimensions: extra, memoryBlockBytes: blk.size }, getPlane });
+  }
+
+  // ------------------------------------------------------------------ Zeiss CZI
+  const CZI_PT = { 0: [1, 1], 1: [2, 1], 2: [4, 1, 'f'], 3: [1, 3], 4: [2, 3], 8: [1, 4], 12: [4, 1, 'i'], 10: [4, 3, 'f'] };
+  const CZI_COMP = { 1: 'JPEG', 2: 'LZW', 4: 'JPEG-XR', 5: 'Zstd0', 6: 'Zstd1' };
+  function readCZI(buf, fname, opts) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf), N = u8.length;
+    const seg = p => ({ id: ascii(u8, p, 16).replace(/\0.*$/, ''), alloc: u64(dv, p + 16, true), used: u64(dv, p + 24, true), data: p + 32 });
+    if (seg(0).id !== 'ZISRAWFILE') fail('not a CZI file');
+    const dirPos = u64(dv, 32 + 52, true), metaPos = u64(dv, 32 + 60, true);
+    const parseDE = q => {
+      const e = { pixelType: dv.getInt32(q + 2, true), filePos: u64(dv, q + 6, true), compression: dv.getInt32(q + 18, true),
+        pyramid: u8[q + 22], dims: {} };
+      const nd = dv.getInt32(q + 28, true);
+      for (let i = 0; i < nd; i++) {
+        const d = q + 32 + i * 20;
+        e.dims[ascii(u8, d, 4).replace(/\0.*$/, '').trim()] = { start: dv.getInt32(d + 4, true), size: dv.getInt32(d + 8, true), stored: dv.getInt32(d + 16, true) };
+      }
+      e.bytes = 32 + nd * 20;
+      return e;
+    };
+    let entries = [];
+    if (dirPos && dirPos < N) {
+      const s = seg(dirPos);
+      if (s.id === 'ZISRAWDIRECTORY') {
+        const n = dv.getInt32(s.data, true);
+        let q = s.data + 128;
+        for (let i = 0; i < n; i++) { const e = parseDE(q); entries.push(e); q += e.bytes; }
+      }
+    }
+    if (!entries.length) { // scan segments
+      let p = 0;
+      while (p + 32 <= N) {
+        const s = seg(p);
+        if (s.id === 'ZISRAWSUBBLOCK') { const e = parseDE(s.data + 16); e.filePos = p; entries.push(e); }
+        if (!s.alloc) break;
+        p = s.data + s.alloc;
+      }
+    }
+    entries = entries.filter(e => !e.pyramid && (!e.dims.X || e.dims.X.stored === e.dims.X.size));
+    if (!entries.length) fail('CZI: no full-resolution subblocks found');
+    // metadata
+    let xml = null;
+    if (metaPos && metaPos < N) {
+      const s = seg(metaPos);
+      if (s.id === 'ZISRAWMETADATA') xml = parseXML(utf8(u8, s.data + 256, dv.getInt32(s.data, true)));
+    }
+    const ps = {};
+    let names = [], colors = [];
+    if (xml) {
+      xAll(xml, 'Distance').forEach(d => { const v = xNum(xChild(d, 'Value')); if (v && /^[XYZ]$/.test(d.attrs.Id)) ps[d.attrs.Id.toLowerCase()] = v * 1e6; });
+      const info = xFind(xml, 'Information'), dimsEl = info && xFind(info, 'Dimensions'), chEl = dimsEl && xFind(dimsEl, 'Channels');
+      const ich = xKids(chEl, 'Channel');
+      names = ich.map(c => c.attrs.Name || xText(xChild(c, 'Fluor')) || '');
+      const disp = xFind(xml, 'DisplaySetting'), dch = xKids(disp && xFind(disp, 'Channels'), 'Channel');
+      colors = (dch.length ? dch : ich).map((c, i) => {
+        const t = xText(xChild(c, 'Color'));
+        if (/^#[0-9a-f]{8}$/i.test(t)) return '#' + t.slice(3).toUpperCase();
+        if (/^#[0-9a-f]{6}$/i.test(t)) return t.toUpperCase();
+        return wavelengthColor(xNum(xChild(ich[i], 'EmissionWavelength')));
+      });
+      if (!names.length) names = dch.map(c => c.attrs.Name || '');
+    }
+    const st = (e, k) => (e.dims[k] ? e.dims[k].start : 0);
+    const scenes = Array.from(new Set(entries.map(e => st(e, 'S')))).sort((a, b) => a - b);
+    const ignore = ['B', 'H', 'R', 'I', 'V'];
+    const minOf = {};
+    ignore.forEach(k => { minOf[k] = Math.min(...entries.map(e => st(e, k))); });
+    const list = scenes.map(sc => {
+      const es = entries.filter(e => st(e, 'S') === sc && ignore.every(k => st(e, k) === minOf[k]));
+      const uniq = k => Array.from(new Set(es.map(e => st(e, k)))).sort((a, b) => a - b);
+      const Cs = uniq('C'), Zs = uniq('Z'), Ts = uniq('T');
+      const x0 = Math.min(...es.map(e => st(e, 'X'))), y0 = Math.min(...es.map(e => st(e, 'Y')));
+      const W = Math.max(...es.map(e => st(e, 'X') + e.dims.X.size)) - x0, H = Math.max(...es.map(e => st(e, 'Y') + e.dims.Y.size)) - y0;
+      const pt = CZI_PT[es[0].pixelType] || fail('CZI pixel type ' + es[0].pixelType + ' not supported');
+      const bad = es.find(e => e.compression !== 0);
+      if (bad) fail('CZI subblocks use ' + (CZI_COMP[bad.compression] || 'compression ' + bad.compression) +
+        ' compression, which this browser reader cannot decode. Export from ZEN (or Fiji/Bio-Formats) as OME-TIFF.');
+      const [by, spp, kind] = pt, Arr = kind ? Float32Array : by === 1 ? Uint8Array : Uint16Array;
+      const getPlane = (c, z, t) => {
+        const cc = Cs[Math.floor(c / spp)], sm = spp >= 3 ? 2 - (c % spp) : 0; // BGR -> RGB
+        const out = new Arr(W * H);
+        es.filter(e => st(e, 'C') === cc && st(e, 'Z') === Zs[z] && st(e, 'T') === Ts[t]).forEach(e => {
+          const s = seg(e.filePos), mSize = dv.getInt32(s.data, true);
+          const de = parseDE(s.data + 16), off = s.data + Math.max(256, 16 + de.bytes) + mSize;
+          const w = e.dims.X.size, h = e.dims.Y.size, ox = st(e, 'X') - x0, oy = st(e, 'Y') - y0;
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const q = off + ((y * w + x) * spp + sm) * by;
+            out[(oy + y) * W + ox + x] = by === 1 ? u8[q] : by === 2 ? dv.getUint16(q, true) : kind === 'f' ? dv.getFloat32(q, true) : dv.getInt32(q, true);
+          }
+        });
+        return out;
+      };
+      const C = Cs.length * (spp === 4 ? 3 : spp);
+      return finish({ format: 'CZI', name: 'Scene ' + (sc + 1), width: W, height: H, channels: C, slices: Zs.length,
+        frames: Ts.length, bitDepth: by * 8, pixelSize: ps, channelNames: spp > 1 ? ['Red', 'Green', 'Blue'] : names,
+        channelColors: spp > 1 ? ['#FF0000', '#00FF00', '#0000FF'] : colors,
+        meta: { subblocks: es.length, mosaicTiles: uniq('M').length, pixelType: es[0].pixelType }, getPlane });
+    });
+    return withSeries(list, opts);
+  }
+
+  // ------------------------------------------------------------------ OLE2 compound file (for OIB)
+  class CFB {
+    constructor(buf) {
+      const u8 = this.u8 = new Uint8Array(buf), dv = this.dv = new DataView(buf);
+      if (dv.getUint32(0, true) !== 0xE011CFD0 || dv.getUint32(4, true) !== 0xE11AB1A1) fail('not an OLE2 compound file');
+      const ss = this.ss = 1 << dv.getUint16(0x1E, true), mss = this.mss = 1 << dv.getUint16(0x20, true);
+      const v4 = ss === 4096, END = 0xFFFFFFFA;
+      this.cutoff = dv.getUint32(0x38, true);
+      const so = s => (s + 1) * ss;
+      this.so = so;
+      const fatSecs = [];
+      for (let i = 0; i < 109; i++) { const v = dv.getUint32(0x4C + 4 * i, true); if (v < END) fatSecs.push(v); }
+      let d = dv.getUint32(0x44, true);
+      for (let k = 0, nd = dv.getUint32(0x48, true); k < nd && d < END; k++) {
+        for (let i = 0; i < ss / 4 - 1; i++) { const v = dv.getUint32(so(d) + 4 * i, true); if (v < END) fatSecs.push(v); }
+        d = dv.getUint32(so(d) + ss - 4, true);
+      }
+      const fat = this.fat = new Uint32Array(fatSecs.length * ss / 4);
+      fatSecs.forEach((s, i) => { for (let j = 0; j < ss / 4; j++) fat[i * ss / 4 + j] = so(s) + 4 * j + 4 <= u8.length ? dv.getUint32(so(s) + 4 * j, true) : 0xFFFFFFFE; });
+      const dirBytes = this.readChain(dv.getUint32(0x30, true), fat, ss, s => so(s));
+      const ddv = new DataView(dirBytes.buffer, dirBytes.byteOffset, dirBytes.byteLength);
+      this.entries = [];
+      for (let o = 0; o + 128 <= dirBytes.length; o += 128) {
+        const nl = ddv.getUint16(o + 0x40, true);
+        this.entries.push({ name: utf16(dirBytes, o, Math.max(0, nl - 2)), type: dirBytes[o + 0x42],
+          left: ddv.getUint32(o + 0x44, true), right: ddv.getUint32(o + 0x48, true), child: ddv.getUint32(o + 0x4C, true),
+          start: ddv.getUint32(o + 0x74, true), size: v4 ? u64(ddv, o + 0x78, true) : ddv.getUint32(o + 0x78, true) });
+      }
+      const root = this.entries[0];
+      this.mini = root ? this.readChain(root.start, fat, ss, s => so(s), root.size) : new Uint8Array(0);
+      const mf = this.readChain(dv.getUint32(0x3C, true), fat, ss, s => so(s));
+      this.minifat = new Uint32Array(toAB(mf.slice(0, mf.length & ~3)));
+      const seen = new Set();
+      const visit = (i, prefix) => {
+        if (i >= this.entries.length || seen.has(i)) return;
+        seen.add(i);
+        const e = this.entries[i];
+        visit(e.left, prefix);
+        e.path = prefix + e.name;
+        if (e.type === 1) visit(e.child, e.path + '/');
+        visit(e.right, prefix);
+      };
+      if (root) visit(root.child, '');
+    }
+    readChain(start, fat, size, off, limit, src) {
+      src = src || this.u8;
+      const secs = [];
+      const seen = new Set();
+      for (let s = start; s < 0xFFFFFFFA && !seen.has(s) && s < fat.length; s = fat[s]) { seen.add(s); secs.push(s); }
+      const n = limit !== undefined ? Math.min(limit, secs.length * size) : secs.length * size;
+      const out = new Uint8Array(n);
+      for (let i = 0, o = 0; i < secs.length && o < n; i++, o += size) {
+        const p = off(secs[i]);
+        out.set(src.subarray(p, Math.min(p + Math.min(size, n - o), src.length)), o);
+      }
+      return out;
+    }
+    read(e) {
+      if (e.size < this.cutoff) return this.readChain(e.start, this.minifat, this.mss, s => s * this.mss, e.size, this.mini);
+      return this.readChain(e.start, this.fat, this.ss, this.so, e.size);
+    }
+  }
+
+  // ------------------------------------------------------------------ Olympus OIB / OIF
+  function olympusAssemble(files, fmt) { // files: [{name, bytes()}]
+    let oif = null;
+    const planes = [];
+    for (const f of files) {
+      const bn = f.name.split(/[\\\/]/).pop();
+      if (/\.oif$/i.test(bn) && !oif) oif = parseIni(decodeText(f.bytes()));
+      if (/^s_.*\.tiff?$/i.test(bn)) {
+        const g = k => { const r = new RegExp(k + '(\\d+)', 'i').exec(bn.slice(2)); return r ? +r[1] - 1 : 0; };
+        planes.push({ c: g('C'), z: g('Z'), t: g('T'), f });
+      }
+    }
+    if (!oif) for (const f of files) { // OIB without readable name mapping: sniff ini text
+      const b = f.bytes();
+      if (b.length < 4e6 && !(b[0] === 0x49 && b[1] === 0x49)) {
+        const t = decodeText(b.subarray(0, 4000));
+        if (/Axis 0 Parameters Common|Acquisition Parameters Common/.test(t)) { oif = parseIni(decodeText(b)); break; }
+      }
+    }
+    if (!planes.length) fail(fmt + ': no s_C###Z###T###.tif image planes found');
+    const C = Math.max(...planes.map(p => p.c)) + 1, Z = Math.max(...planes.map(p => p.z)) + 1, T = Math.max(...planes.map(p => p.t)) + 1;
+    const map = new Map(planes.map(p => [p.c + ',' + p.z + ',' + p.t, p.f]));
+    const first = tiffPlane(planes[0].f.bytes());
+    const ini = oif || {};
+    const ref = ini['Reference Image Parameter'] || {};
+    const ps = {};
+    if (+ref.WidthConvertValue > 0) {
+      ps.x = toUm(ref.WidthConvertValue, ref.WidthUnit || 'um');
+      ps.y = toUm(ref.HeightConvertValue || ref.WidthConvertValue, ref.HeightUnit || ref.WidthUnit || 'um');
+    }
+    for (const sec in ini) {
+      const s = ini[sec];
+      if (/^Axis \d+ Parameters Common$/.test(sec) && s.AxisCode === 'Z') {
+        if (+s.Interval) ps.z = Math.abs(toUm(s.Interval, s.UnitName || 'nm'));
+        else if (+s.MaxSize > 1) ps.z = Math.abs(toUm((+s.EndPosition - +s.StartPosition) / (+s.MaxSize - 1), s.UnitName || 'nm'));
+      }
+    }
+    const chs = Object.keys(ini).map(k => /^Channel (\d+) Parameters$/.exec(k)).filter(Boolean)
+      .sort((a, b) => a[1] - b[1]).map(m => ini[m[0]]);
+    const Arr = first.data.constructor;
+    return finish({ format: fmt, width: first.W, height: first.H, channels: C, slices: Z, frames: T, bitDepth: first.bps,
+      pixelSize: ps, channelNames: chs.map(c => c.DyeName || c.Name || ''),
+      channelColors: chs.map(c => wavelengthColor(c.EmissionWavelength)),
+      meta: { oif: ini, planeFiles: planes.length },
+      getPlane: (c, z, t) => { const f = map.get(c + ',' + z + ',' + t); return f ? tiffPlane(f.bytes()).data : new Arr(first.W * first.H); } });
+  }
+  function readOIB(buf) {
+    const cfb = new CFB(buf), ents = cfb.entries.filter(e => e.type === 2 && e.path);
+    const names = {}, info = ents.find(e => /oibinfo\.txt$/i.test(e.name));
+    if (info) {
+      const ini = parseIni(decodeText(cfb.read(info)));
+      for (const sec in ini) for (const k in ini[sec]) { names[sec + '/' + k] = ini[sec][k]; if (!(k in names)) names[k] = ini[sec][k]; }
+    }
+    const files = ents.map(e => ({ name: names[e.path] || names[e.name] || e.path, bytes: () => cfb.read(e) }));
+    return olympusAssemble(files, 'OIB');
+  }
+  // OIF is a folder (x.oif + x.oif.files/*.tif). Pass the File objects from <input webkitdirectory>.
+  async function readOIFFolder(fileList) {
+    const arr = Array.from(fileList).filter(f => /\.(oif|tiff?)$/i.test(f.name));
+    const files = [];
+    for (const f of arr) { const b = new Uint8Array(await f.arrayBuffer()); files.push({ name: f.webkitRelativePath || f.name, bytes: () => b }); }
+    return olympusAssemble(files, 'OIF');
+  }
+
+  // ------------------------------------------------------------------ Olympus OIR
+  // Port of the user's Python microstudio/io/oir.py (record-chain parser; validated on a real FV file).
+  //   header: "OLYMPUSRAWFORMAT"; uint64 index(footer) offset @0x28; records start @0x60.
+  //   record: int32 payload_length, uint32 type, payload. type 3 = stream ref
+  //   (int32 streamOffset, int32 chunkSize, int32 nameLen, NUL-terminated name); type 4 = raw data chunk
+  //   for the most recent stream ref. Names: "t001_0_1_<uuid>_<chunk>", "z048_..", "REF_LSM0_<uuid>_<chunk>".
+  const OIR_STREAM = /^(.+?)_([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})_(\d+)$/;
+  function oirAxes(prefix) {
+    const ax = {};
+    prefix.split('_').forEach(p => { const m = /^([a-zA-Z])(\d+)$/.exec(p); if (m) ax[m[1].toLowerCase()] = Math.max(+m[2] - 1, 0); });
+    return ax;
+  }
+  function readOIR(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf), N = u8.length;
+    if (ascii(u8, 0, 16) !== 'OLYMPUSRAWFORMAT') fail('not an Olympus OIR file');
+    // ---- records
+    const streams = new Map();
+    let limit = N;
+    if (N >= 0x30) { const v = u64(dv, 0x28, true); if (v > 0 && v < N) limit = v; }
+    let pos = 0x60, cur = null, nRec = 0;
+    while (pos + 8 <= limit) {
+      const len = dv.getInt32(pos, true), type = dv.getUint32(pos + 4, true);
+      if (len < 0 || pos + 8 + len > N) break;
+      const pl = pos + 8;
+      if (type === 3 && len >= 12) {
+        const sOff = dv.getInt32(pl, true), nameLen = dv.getInt32(pl + 8, true);
+        let name = ascii(u8, pl + 12, Math.max(nameLen, 0));
+        name = name.split('\0')[0];
+        cur = { name, sOff };
+      } else if (type === 4 && cur && len > 0) {
+        const m = OIR_STREAM.exec(cur.name);
+        const prefix = m ? m[1] : cur.name, uid = m ? m[2] : '', chunk = m ? +m[3] : 0, key = m ? prefix + '_' + uid : cur.name;
+        let s = streams.get(key);
+        if (!s) streams.set(key, (s = { key, prefix, uid, chunks: new Map() }));
+        s.chunks.set(cur.sOff ? cur.sOff : chunk * len, { off: pl, len });
+        cur = null;
+      }
+      pos += 8 + len; nRec++;
+    }
+    const nbytes = s => { let n = 0; s.chunks.forEach(c => { n += c.len; }); return n; };
+    // ---- XML documents keyed by root local name
+    const xml = {}, xmlText = {};
+    const XMLDECL = strBytes('<?xml');
+    for (let p = findBytes(u8, XMLDECL, 0); p >= 0; p = findBytes(u8, XMLDECL, p + 5)) {
+      const q = findBytes(u8, [0x3F, 0x3E], p);
+      if (q < 0 || q - p > 400) continue;
+      let r = q + 2;
+      while (r < N && (u8[r] === 0x20 || u8[r] === 0x0D || u8[r] === 0x0A || u8[r] === 0x09)) r++;
+      if (u8[r] !== 0x3C) continue;
+      let e = r + 1;
+      while (e < N && /[\w:.\-]/.test(String.fromCharCode(u8[e]))) e++;
+      const root = ascii(u8, r + 1, e - r - 1);
+      if (!/^[A-Za-z_]/.test(root)) continue;
+      const close = findBytes(u8, strBytes('</' + root + '>'), p);
+      if (close < 0) continue;
+      const end = close + root.length + 3, ln = local(root);
+      const text = utf8(u8, p, end - p);
+      (xmlText[ln] = xmlText[ln] || []).push(text);
+      if (ln === 'LUT') { // big tables: only the name is needed
+        const m = /<(?:[\w.\-]+:)?name>([^<]*)</.exec(text);
+        (xml.LUT = xml.LUT || []).push({ lutName: m ? m[1].trim() : '' });
+      } else {
+        const d = parseXML(text).children.find(c => c.name === root);
+        if (d) (xml[ln] = xml[ln] || []).push(d);
+      }
+      p = end - 5;
+    }
+    // ---- metadata (same precedence rules as oir.py)
+    const M = { width: 0, height: 0, bits: 16, depth: 2, channels: [], px: 1, py: 1, pz: 1, unit: 'pixel', interval: null };
+    for (const n of xml.imageDefinition || []) {
+      const w = xNum(xChild(n, 'width')), h = xNum(xChild(n, 'height'));
+      if (w && h) { M.width = w | 0; M.height = h | 0; M.depth = (xNum(xChild(n, 'depth')) || 2) | 0; M.bits = (xNum(xChild(n, 'bitCounts')) || 16) | 0; break; }
+    }
+    const unitName = r => ({ MICRO_METER: 'um', NANO_METER: 'nm', MILLI_METER: 'mm', METER: 'm', PIXEL: 'pixel' })[r.trim().toUpperCase()] || r.trim() || 'pixel';
+    const props = xml.imageProperties || [];
+    const info = {};
+    if (props.length) {
+      const root = props.reduce((a, b) => (xCount(b) > xCount(a) ? b : a));
+      info.creationTime = xText(xFind(root, 'creationDateTime'));
+      const sys = xFind(root, 'system');
+      if (sys) info.system = (xText(xChild(sys, 'systemName')) + ' ' + xText(xChild(sys, 'systemVersion'))).trim();
+      const mic = xFind(root, 'microscope');
+      if (mic) info.microscope = xText(xChild(mic, 'name'));
+      info.lasers = [];
+      xAll(root, 'laser').forEach(l => { const n = xText(xChild(l, 'name')); if (n && info.lasers.indexOf(n) < 0) info.lasers.push(n); });
+      for (const ob of xAll(root, 'objectiveLens')) {
+        const n = xText(xChild(ob, 'name')), mag = xNum(xChild(ob, 'magnification'));
+        if (n || mag) { info.objective = n || (mag + 'x'); info.na = xNum(xChild(ob, 'naValue')) || xNum(xChild(ob, 'na')); break; }
+      }
+      if (!info.objective) info.objective = xText(xFind(root, 'objectiveLensName'));
+      const zoom = xFind(root, 'imagingZoom', 'zoom');
+      if (zoom) info.zoom = xNum(xChild(zoom, 'value')) || xNum(zoom);
+      const iv = xFind(root, 'seriesInterval', 'frameInterval');
+      if (iv) M.interval = xNum(xChild(iv, 'value')) || xNum(iv);
+      const ii = xFind(root, 'imageInfo');
+      if (ii) {
+        const chEls = xAll(ii, 'channel');
+        chEls.forEach(node => {
+          const uid = node.attrs.id || '';
+          if (!uid || M.channels.some(c => c.uid === uid)) return;
+          const order = +(node.attrs.order || (M.channels.length + 1));
+          const ch = { uid, order, name: xText(xChild(node, 'name')) || ('CH' + order), lut: '', exc: null, emS: null, emE: null, dmin: null, dmax: null };
+          const pd = xChild(node, 'productData');
+          if (pd) {
+            ch.pinhole = xNum(xChild(pd, 'pinholeDiameter'));
+            const wr = xChild(pd, 'wavelengthRange');
+            if (wr) { ch.emS = xNum(xChild(wr, 'startWavelength')); ch.emE = xNum(xChild(wr, 'endWavelength')); }
+            const hi = xChild(pd, 'histogramDisplayRangeParam');
+            if (hi) { ch.dmin = xNum(xChild(hi, 'startIntensity')); ch.dmax = xNum(xChild(hi, 'endIntensity')); }
+          }
+          const dye = xFind(node, 'dyeName', 'fluorophore');
+          if (dye) ch.dye = xText(dye);
+          M.channels.push(ch);
+        });
+        for (const node of chEls) {
+          const L = xChild(node, 'length');
+          if (!L) continue;
+          const x = xNum(xChild(L, 'x')), y = xNum(xChild(L, 'y')), z = xNum(xChild(L, 'z'));
+          if (x) { M.px = x; M.py = y || x; M.pz = z || 1; }
+          const pu = xChild(node, 'pixelUnit');
+          if (pu) M.unit = unitName(xText(xChild(pu, 'x')));
+          break;
+        }
+      }
+    }
+    const byUid = {};
+    M.channels.forEach(c => { byUid[c.uid] = c; });
+    for (const node of xml.lsmChannel || []) {
+      const uid = node.attrs.id || '';
+      if (!uid) continue;
+      let ch = byUid[uid];
+      if (!ch) {
+        const order = +(node.attrs.order || (M.channels.length + 1));
+        ch = { uid, order, name: xText(xFind(node, 'name')) || ('CH' + order), lut: '', exc: null, emS: null, emE: null, dmin: null, dmax: null };
+        M.channels.push(ch); byUid[uid] = ch;
+      }
+      if (ch.dmin === null) {
+        const hi = xFind(node, 'histogramDisplayRangeParam');
+        if (hi) { ch.dmin = xNum(xChild(hi, 'startIntensity')); ch.dmax = xNum(xChild(hi, 'endIntensity')); }
+      }
+      if (ch.exc === null) { const l = xFind(node, 'mainLaser', 'laser'); if (l) ch.exc = xNum(xChild(l, 'wavelength')); }
+    }
+    M.channels.sort((a, b) => a.order - b.order);
+    const lutNames = [];
+    (xml.LUT || []).forEach(l => { if (l.lutName && lutNames.indexOf(l.lutName) < 0) lutNames.push(l.lutName); });
+    M.channels.forEach((c, i) => { if (i < lutNames.length) c.lut = lutNames[i]; });
+    // ---- planes & dimensions (from stream names)
+    let keys = Array.from(streams.values()).filter(s => !s.prefix.startsWith('REF_') && Object.keys(oirAxes(s.prefix.split('_')[0])).length);
+    const usedRef = !keys.length;
+    if (usedRef) keys = Array.from(streams.values()).filter(s => s.prefix.startsWith('REF_'));
+    if (!keys.length) fail('OIR: no pixel streams found (' + nRec + ' records scanned). The file may be a split ' +
+      'acquisition part or an unsupported OIR revision; export to OME-TIFF from FluoView/cellSens or Fiji (Bio-Formats).');
+    const tz = s => { const a = oirAxes(s.prefix); return [a.t || 0, a.z || 0]; };
+    const planes = keys.map(s => [tz(s)[0], tz(s)[1], s.uid, s]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0));
+    const nT = new Set(planes.map(p => p[0])).size, nZ = new Set(planes.map(p => p[1])).size;
+    const seen = [];
+    planes.forEach(p => { if (seen.indexOf(p[2]) < 0) seen.push(p[2]); });
+    seen.forEach(uid => {
+      if (!byUid[uid]) { const c = { uid, order: M.channels.length + 1, name: 'CH' + (M.channels.length + 1), lut: '', emS: null, emE: null, exc: null }; M.channels.push(c); byUid[uid] = c; }
+    });
+    M.channels = M.channels.filter(c => seen.indexOf(c.uid) >= 0).sort((a, b) => seen.indexOf(a.uid) - seen.indexOf(b.uid));
+    if (nT <= 1) M.interval = null;
+    if (!M.width || !M.height) {
+      const sizes = new Set(keys.map(nbytes));
+      if (sizes.size === 1) {
+        const px = Math.floor(sizes.values().next().value / Math.max(M.depth, 1)), side = Math.round(Math.sqrt(px));
+        if (side * side === px) M.width = M.height = side;
+      }
+      if (!M.width) fail('OIR: could not determine image width/height from metadata or stream sizes');
+    }
+    const fb = [[0, 255, 0], [255, 0, 255], [0, 170, 255], [255, 80, 0], [255, 255, 0], [255, 255, 255]];
+    const colors = M.channels.map((c, i) => NAMED[String(c.lut).trim().toLowerCase()] ||
+      (c.emS !== null && c.emE !== null ? wavelengthColor(0.5 * (c.emS + c.emE)) : hex(...fb[i % fb.length])));
+    const index = new Map(planes.map(p => [p[0] + ',' + p[1] + ',' + p[2], p[3]]));
+    const W = M.width, H = M.height, Arr = M.depth === 2 ? Uint16Array : Uint8Array, need = W * H * M.depth;
+    const getPlane = (c, z, t) => {
+      const s = index.get(t + ',' + z + ',' + M.channels[c].uid), out = new Arr(W * H);
+      if (!s) return out;
+      const ob = new Uint8Array(out.buffer);
+      let o = 0;
+      Array.from(s.chunks.keys()).sort((a, b) => a - b).forEach(k => {
+        const ch = s.chunks.get(k), n = Math.min(ch.len, need - o);
+        if (n > 0) { ob.set(u8.subarray(ch.off, ch.off + n), o); o += n; }
+      });
+      if (M.depth === 2 && !HOST_LE) swapBytes(ob, 2);
+      return out;
+    };
+    const um = M.unit !== 'pixel';
+    return finish({ format: 'OIR', width: W, height: H, channels: M.channels.length, slices: nZ, frames: nT,
+      bitDepth: M.depth * 8, pixelSize: um ? { x: toUm(M.px, M.unit), y: toUm(M.py, M.unit), z: toUm(M.pz, M.unit) } : null,
+      channelNames: M.channels.map(c => c.name), channelColors: colors,
+      meta: Object.assign(info, { significantBits: M.bits, frameInterval: M.interval, usedReferenceStreams: usedRef, records: nRec,
+        streams: streams.size, channels: M.channels.map(c => ({ uid: c.uid, name: c.name, lut: c.lut, excitation: c.exc,
+          emission: c.emS !== null && c.emE !== null ? [c.emS, c.emE] : null, pinhole: c.pinhole, dye: c.dye,
+          displayRange: c.dmin !== null && c.dmax !== null ? [c.dmin, c.dmax] : null })), xmlRoots: Object.keys(xmlText) }),
+      getPlane });
+  }
+
+  // ------------------------------------------------------------------ Nikon ND2 (v3 chunk map)
+  function parseLV(u8, dv, p, end, count) {
+    const o = {};
+    let n = 0;
+    while (p + 2 <= end && (count === undefined || n < count)) {
+      const start = p, type = u8[p], nl = u8[p + 1];
+      p += 2;
+      const name = utf16(u8, p, nl * 2).replace(/\0+$/, '');
+      p += nl * 2;
+      let v;
+      switch (type) {
+        case 1: v = u8[p]; p += 1; break;
+        case 2: v = dv.getInt32(p, true); p += 4; break;
+        case 3: v = dv.getUint32(p, true); p += 4; break;
+        case 4: case 5: case 7: v = u64(dv, p, true); p += 8; break;
+        case 6: v = dv.getFloat64(p, true); p += 8; break;
+        case 8: { let q = p; while (q + 1 < end && (u8[q] | u8[q + 1])) q += 2; v = utf16(u8, p, q - p); p = q + 2; break; }
+        case 9: { const sz = u64(dv, p, true); p += 8; v = { offset: p, size: sz }; p += sz; break; }
+        case 11: { const cnt = dv.getUint32(p, true), len = u64(dv, p + 4, true); p += 12; v = parseLV(u8, dv, p, start + len, cnt); p = start + len + cnt * 8; break; }
+        default: return o;
+      }
+      if (Object.prototype.hasOwnProperty.call(o, name)) { if (!Array.isArray(o[name]) || !o[name].multi) { o[name] = [o[name]]; o[name].multi = true; } o[name].push(v); }
+      else o[name] = v;
+      n++;
+    }
+    return o;
+  }
+  function findKey(obj, key, d) {
+    if (!obj || typeof obj !== 'object' || (d = d || 0) > 12) return undefined;
+    if (Object.prototype.hasOwnProperty.call(obj, key)) return obj[key];
+    for (const k in obj) { const r = findKey(obj[k], key, d + 1); if (r !== undefined) return r; }
+    return undefined;
+  }
+  async function readND2(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf), N = u8.length, MAGIC = 0x0ABECEDA;
+    const chunks = {}, SIG = 'ND2 CHUNK MAP SIGNATURE 0000001!';
+    const at = off => {
+      if (off + 16 > N || dv.getUint32(off, true) !== MAGIC) fail('ND2: bad chunk header at ' + off);
+      const nl = dv.getUint32(off + 4, true);
+      return { data: off + 16 + nl, len: u64(dv, off + 8, true) };
+    };
+    if (N > 40 && ascii(u8, N - 40, 32) === SIG) {
+      try {
+        const c = at(u64(dv, N - 8, true));
+        let q = c.data;
+        const end = c.data + c.len;
+        while (q < end) {
+          let i = q;
+          while (i < end && u8[i] !== 0x21) i++;
+          const nm = ascii(u8, q, i + 1 - q);
+          if (nm === SIG || i + 17 > end) break;
+          chunks[nm] = u64(dv, i + 1, true);
+          q = i + 17;
+        }
+      } catch (e) { /* fall back to scan */ }
+    }
+    if (!Object.keys(chunks).length) {
+      let p = 0;
+      while (p + 16 <= N && dv.getUint32(p, true) === MAGIC) {
+        const nl = dv.getUint32(p + 4, true), dl = u64(dv, p + 8, true);
+        chunks[ascii(u8, p + 16, nl).replace(/\0+$/, '')] = p;
+        p += 16 + nl + dl;
+      }
+    }
+    const get = nm => (chunks[nm] !== undefined ? at(chunks[nm]) : null);
+    const lv = nm => { const c = get(nm); return c ? parseLV(u8, dv, c.data, c.data + c.len) : null; };
+    const A0 = lv('ImageAttributesLV!');
+    if (!A0) fail(chunks['ImageAttributes!'] !== undefined ? 'ND2: legacy XML-metadata ND2 is not supported; export to OME-TIFF in NIS-Elements/Fiji'
+      : 'ND2: ImageAttributesLV chunk not found (unsupported ND2 variant)');
+    const A = A0.SLxImageAttributes || A0;
+    const W = A.uiWidth, H = A.uiHeight, comp = A.uiComp || 1, bpc = A.uiBpcInMemory || 16, seq = A.uiSequenceCount || 1;
+    const by = Math.ceil(bpc / 8), wb = A.uiWidthBytes || W * comp * by;
+    if (A.eCompression === 1) fail('ND2: lossy (JPEG2000) compressed ND2 is not supported; export to OME-TIFF');
+    const loops = [];
+    const meta = lv('ImageMetadataLV!');
+    let e = meta && findKey(meta, 'SLxExperiment');
+    for (let g = 0; e && g < 10; g++) {
+      if (Array.isArray(e)) e = e[0];
+      const lp = e.uLoopPars || {};
+      loops.push({ type: e.eType, count: lp.uiCount || 1, step: lp.dZStep });
+      const nx = e.ppNextLevelEx;
+      e = nx && typeof nx === 'object' ? (nx[''] !== undefined ? nx[''] : nx.i0000000000 || Object.values(nx)[0]) : null;
+    }
+    const prod = loops.reduce((s, l) => s * l.count, 1);
+    const zl = prod === seq ? loops.findIndex(l => l.type === 4) : -1;
+    const Z = zl >= 0 ? loops[zl].count : 1, inner = zl >= 0 ? loops.slice(zl + 1).reduce((s, l) => s * l.count, 1) : 1;
+    const T = Math.max(1, Math.floor(seq / Z));
+    const seqIdx = (z, t) => (zl < 0 ? t : ((Math.floor(t / inner)) * Z + z) * inner + t % inner);
+    const cal = lv('ImageCalibrationLV|0!'), um = cal ? findKey(cal, 'dCalibration') : null;
+    const pm = lv('ImageMetadataSeqLV|0!');
+    const pl = pm && (findKey(pm, 'sPlaneNew') || findKey(pm, 'sPlane'));
+    const planesMeta = pl && typeof pl === 'object' ? Object.keys(pl).sort().map(k => pl[k]).filter(v => v && typeof v === 'object') : [];
+    const frames = new Map();
+    if (A.eCompression === 0) { // lossless: zlib after the 8-byte timestamp
+      for (let i = 0; i < seq; i++) { const c = get('ImageDataSeq|' + i + '!'); if (c) frames.set(i, await inflate(u8.subarray(c.data + 8, c.data + c.len))); }
+    }
+    const Arr = by === 1 ? Uint8Array : by === 2 ? Uint16Array : Float32Array;
+    const getPlane = (c, z, t) => {
+      const i = seqIdx(z, t), out = new Arr(W * H);
+      let src = frames.get(i), base = 0;
+      if (!src) { const ch = get('ImageDataSeq|' + i + '!'); if (!ch) return out; src = u8; base = ch.data + 8; }
+      const sdv = src === u8 ? dv : new DataView(src.buffer, src.byteOffset, src.byteLength);
+      for (let y = 0; y < H; y++) {
+        const r = base + y * wb;
+        for (let x = 0; x < W; x++) {
+          const q = r + (x * comp + c) * by;
+          out[y * W + x] = by === 1 ? src[q] : by === 2 ? sdv.getUint16(q, true) : sdv.getFloat32(q, true);
+        }
+      }
+      return out;
+    };
+    return finish({ format: 'ND2', width: W, height: H, channels: comp, slices: Z, frames: T, bitDepth: by * 8,
+      pixelSize: um > 0 ? { x: um, y: um, z: zl >= 0 ? Math.abs(loops[zl].step) || null : null } : null,
+      channelNames: planesMeta.map(p => p.sDescription || ''),
+      channelColors: planesMeta.map(p => (p.uiColor !== undefined ? hex(p.uiColor & 255, (p.uiColor >> 8) & 255, (p.uiColor >> 16) & 255) : null)),
+      meta: { significantBits: A.uiBpcSignificant, loops, sequenceCount: seq, compression: A.eCompression, chunks: Object.keys(chunks).length,
+        note: loops.some(l => l.type === 2) ? 'XY positions are folded into frames (T)' : undefined },
+      getPlane });
+  }
+
+  // ------------------------------------------------------------------ PNG/JPEG/BMP/WebP/GIF
+  async function readRaster(buf, fname) {
+    if (typeof createImageBitmap !== 'function') fail('raster images need a browser (createImageBitmap)');
+    const bmp = await createImageBitmap(new Blob([buf]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const W = bmp.width, H = bmp.height;
+    let ctx;
+    if (typeof OffscreenCanvas !== 'undefined') ctx = new OffscreenCanvas(W, H).getContext('2d');
+    else { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; ctx = cv.getContext('2d'); }
+    ctx.drawImage(bmp, 0, 0);
+    const d = ctx.getImageData(0, 0, W, H).data, n = W * H;
+    const ch = [new Uint8Array(n), new Uint8Array(n), new Uint8Array(n)];
+    let gray = true;
+    for (let i = 0; i < n; i++) {
+      const r = d[4 * i], g = d[4 * i + 1], b = d[4 * i + 2];
+      ch[0][i] = r; ch[1][i] = g; ch[2][i] = b;
+      if (gray && (r !== g || g !== b)) gray = false;
+    }
+    return finish({ format: 'RASTER', name: fname, width: W, height: H, channels: gray ? 1 : 3, slices: 1, frames: 1, bitDepth: 8,
+      channelNames: gray ? ['Gray'] : ['Red', 'Green', 'Blue'], channelColors: gray ? ['#FFFFFF'] : ['#FF0000', '#00FF00', '#0000FF'],
+      meta: { note: '8-bit display image: intensities may be gamma/colour-managed and are not quantitative' },
+      getPlane: c => ch[c] });
+  }
+
+  // ------------------------------------------------------------------ detection & dispatch
+  function detect(buf, fname) {
+    const u8 = new Uint8Array(buf, 0, Math.min(64, buf.byteLength)), dv = new DataView(buf);
+    const s = ascii(u8, 0, 16), ext = String(fname || '').toLowerCase().split('.').pop();
+    if ((u8[0] === 0x49 && u8[1] === 0x49 && (u8[2] === 42 || u8[2] === 43) && u8[3] === 0) ||
+      (u8[0] === 0x4D && u8[1] === 0x4D && u8[2] === 0 && (u8[3] === 42 || u8[3] === 43))) return 'tiff';
+    if (buf.byteLength > 13 && dv.getUint32(0, true) === 0x70 && u8[8] === 0x2A) return 'lif';
+    if (s.slice(0, 10) === 'ZISRAWFILE') return 'czi';
+    if (s === 'OLYMPUSRAWFORMAT') return 'oir';
+    if (u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0) return 'oib';
+    if (buf.byteLength > 4 && dv.getUint32(0, true) === 0x0ABECEDA) return 'nd2';
+    if (s.slice(4, 8) === 'jP  ') return 'nd2-jp2';
+    if ((u8[0] === 0x89 && s.slice(1, 4) === 'PNG') || (u8[0] === 0xFF && u8[1] === 0xD8) || s.slice(0, 2) === 'BM' ||
+      s.slice(0, 3) === 'GIF' || (s.slice(0, 4) === 'RIFF' && s.slice(8, 12) === 'WEBP')) return 'raster';
+    if (ext === 'oif') return 'oif';
+    return 'unknown:' + ext;
+  }
+  async function read(input, fname, opts) {
+    opts = opts || {};
+    let buf = input;
+    if (typeof Blob !== 'undefined' && input instanceof Blob) { fname = fname || input.name; buf = await input.arrayBuffer(); }
+    else if (ArrayBuffer.isView(input)) buf = toAB(new Uint8Array(input.buffer, input.byteOffset, input.byteLength));
+    if (!(buf instanceof ArrayBuffer)) fail('read() expects an ArrayBuffer, typed array or File');
+    const fmt = detect(buf, fname);
+    switch (fmt) {
+      case 'tiff': return readTIFF(buf, fname, opts);
+      case 'lif': return readLIF(buf, fname, opts);
+      case 'czi': return readCZI(buf, fname, opts);
+      case 'oib': return withSeries([readOIB(buf)], opts);
+      case 'oir': return withSeries([readOIR(buf)], opts);
+      case 'nd2': return withSeries([await readND2(buf)], opts);
+      case 'nd2-jp2': return fail('legacy JPEG2000-based ND2 is not supported; export to OME-TIFF from NIS-Elements or Fiji');
+      case 'raster': return withSeries([await readRaster(buf, fname)], opts);
+      case 'oif': return fail('.oif is only the header of a folder-based dataset; select the whole folder and call MicroReaders.readOIFFolder(files), or use the .oib');
+      default: return fail('unrecognised file format (' + (fname || 'no name') + '). Supported: TIFF/OME-TIFF/ImageJ, LSM, LIF, CZI, OIB/OIF, OIR, ND2, PNG/JPEG/BMP/WebP');
+    }
+  }
+
+  // ------------------------------------------------------------------ display helpers
+  function autoRange(arr, lowPct, highPct) {
+    lowPct = lowPct == null ? 0.35 : lowPct; highPct = highPct == null ? 99.65 : highPct;
+    const step = Math.max(1, Math.floor(arr.length / 65536)), s = [];
+    for (let i = 0; i < arr.length; i += step) s.push(arr[i]);
+    s.sort((a, b) => a - b);
+    const q = p => s[Math.min(s.length - 1, Math.max(0, Math.round(p / 100 * (s.length - 1))))];
+    let lo = q(lowPct), hi = q(highPct);
+    if (!(hi > lo)) hi = lo + 1;
+    return [lo, hi];
+  }
+  // additive composite -> Uint8ClampedArray RGBA (use with new ImageData(rgba, w, h))
+  function composite(img, z, t, opts) {
+    opts = opts || {};
+    const n = img.width * img.height, acc = new Float32Array(n * 3);
+    const active = opts.channels || Array.from({ length: img.channels }, (_, i) => i);
+    active.forEach((c, k) => {
+      const p = img.getPlane(c, z || 0, t || 0);
+      const [lo, hi] = (opts.ranges && opts.ranges[c]) || autoRange(p);
+      const col = (opts.colors && opts.colors[c]) || img.channelColors[c] || (active.length === 1 ? '#FFFFFF' : DEFAULT_COLORS[k % DEFAULT_COLORS.length]);
+      const rgb = [1, 3, 5].map(i => parseInt(col.substr(i, 2), 16) / 255), sc = 255 / (hi - lo);
+      for (let i = 0; i < n; i++) {
+        const v = Math.min(255, Math.max(0, (p[i] - lo) * sc));
+        acc[3 * i] += v * rgb[0]; acc[3 * i + 1] += v * rgb[1]; acc[3 * i + 2] += v * rgb[2];
+      }
+    });
+    const out = new Uint8ClampedArray(n * 4);
+    for (let i = 0; i < n; i++) { out[4 * i] = acc[3 * i]; out[4 * i + 1] = acc[3 * i + 1]; out[4 * i + 2] = acc[3 * i + 2]; out[4 * i + 3] = 255; }
+    return out;
+  }
+
+  global.MicroReaders = {
+    version: '1.0.0', read, detect, readOIFFolder, composite, autoRange, wavelengthColor,
+    _internal: { Tiff, CFB, parseXML, parseLV, lzw, packBits, inflate, readOIR }
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this);
+
+</script>
+<script data-src="assets/invivo.js">
+/* In-Vivo Imaging (IVIS / Living Image datasets) — © 2026 Dr. Maynak Pal. All rights reserved.
+   Calibration follows the user's InVivo Viewer: radiance = counts · C_ccd(FOV, f/#) / (t · bin²);
+   total flux = Σ radiance · pixel area (cm²) · π sr. */
+"use strict";
+(function () {
+const { el, $, $$, fmt } = BW;
+const D = { ci: null, photo: null, lum: null, bias: null, W: 0, H: 0, pW: 0, pH: 0, acq: {}, cam: {}, rois: [], sel: -1, tool: "pan", zoom: 1, ox: 0, oy: 0, draft: null, results: [], name: "" };
+
+/* ---------------- ClickInfo parsing ---------------- */
+function parseClickInfo(txt) {
+  const sec = {}; let cur = "_";
+  for (const raw of txt.split(/\r?\n/)) {
+    const line = raw.replace(/\s+$/, ""); if (!line) continue;
+    const m = /^\*\*\*\s*([^:]+):\s*(.*)$/.exec(line);
+    if (m) { cur = m[1].trim(); sec[cur] = sec[cur] || {}; if (m[2]) sec[cur]._value = m[2].trim(); continue; }
+    const k = line.indexOf(":"); if (k < 0) continue;
+    (sec[cur] = sec[cur] || {})[line.slice(0, k).trim()] = line.slice(k + 1).trim();
+  }
+  return sec;
+}
+function cameraCoefs(ci) {
+  const cam = { cccd: {} }; const s = ci && ci["Camera System Info"]; if (!s) return cam;
+  for (const k in s) { const m = /^Coef C-ccd at FOV\s*([\d.]+),\s*f(\d+)/.exec(k); if (m) cam.cccd[m[1] + "|" + m[2]] = parseFloat(s[k]); }
+  cam.type = s["Camera CCD Type"] || ""; cam.sat = parseFloat(s["CCD Saturation Level"]) || 60000; return cam;
+}
+function cccd(fov, f) {
+  const keys = Object.keys(D.cam.cccd || {}); if (!keys.length) return null;
+  const fovs = [...new Set(keys.map(k => +k.split("|")[0]))], fn = fovs.reduce((b, v) => Math.abs(v - fov) < Math.abs(b - fov) ? v : b, fovs[0]);
+  const fr = Math.round(f || 1), direct = D.cam.cccd[fn + "|" + fr]; if (direct) return direct;
+  const fs = keys.filter(k => +k.split("|")[0] === fn).map(k => +k.split("|")[1]); if (!fs.length) return null;
+  const fnear = fs.reduce((b, v) => Math.abs(v - fr) < Math.abs(b - fr) ? v : b, fs[0]); return D.cam.cccd[fn + "|" + fnear] * (fr / fnear) ** 2;
+}
+function radianceFactor() { const a = D.acq, c = cccd(a.fov || 13.2, a.fnum || 1); return c && a.exp > 0 ? c / (a.exp * a.bin * a.bin) : null; }
+
+/* ---------------- loading ---------------- */
+async function readTif(file) { const ds = await MicroReaders.read(await file.arrayBuffer(), file.name); return { w: ds.width, h: ds.height, data: Float32Array.from(ds.getPlane(0, 0, 0)) }; }
+async function openFiles(files) {
+  files = [...files]; if (!files.length) return;
+  const byName = n => files.find(f => f.name.toLowerCase() === n.toLowerCase() || f.webkitRelativePath && f.webkitRelativePath.toLowerCase().endsWith("/" + n.toLowerCase()));
+  try {
+    const ciF = byName("AnalyzedClickInfo.txt") || byName("ClickInfo.txt");
+    D.ci = ciF ? parseClickInfo(await ciF.text()) : null; D.cam = cameraCoefs(D.ci);
+    const sectionFile = key => { if (!D.ci) return null; const s = Object.keys(D.ci).find(k => k.toLowerCase().startsWith(key)); return s ? D.ci[s]._value : null; };
+    const lumName = sectionFile("luminescent image") || sectionFile("fluorescent image") || "luminescent.TIF", phName = sectionFile("photographic image") || "photograph.TIF", biasName = sectionFile("readbiasonly image") || "readbiasonly.TIF";
+    let lumF = byName(lumName), phF = byName(phName), biF = byName(biasName);
+    if (!lumF) lumF = files.find(f => /\.tiff?$/i.test(f.name) && !/photo|bias|reference/i.test(f.name)) || files.find(f => /\.tiff?$/i.test(f.name));
+    if (!lumF) throw new Error("No luminescent / fluorescent TIFF found among the selected files.");
+    D.lum = await readTif(lumF); D.photo = phF ? await readTif(phF) : null; D.bias = biF ? await readTif(biF) : null;
+    D.W = D.lum.w; D.H = D.lum.h;
+    const ls = D.ci && (D.ci["luminescent image"] || D.ci[Object.keys(D.ci).find(k => /^(luminescent|fluorescent) image/i.test(k))]) || {};
+    D.acq = { exp: parseFloat(ls["Luminescent Exposure (Seconds)"] || ls["Exposure Time Sec"]) || 1, bin: parseFloat(ls["Binning Factor"]) || 1, fnum: parseFloat(ls["f Number"]) || 1, fov: parseFloat(ls["Field of View"]) || 13.2,
+      ex: ls["Excitation Filter"] || "", em: ls["Emission Filter"] || "", date: (D.ci && D.ci["photographic image"] && D.ci["photographic image"]["Acquisition Date"]) || "", subtype: ls["Image Subtype"] || "luminescent" };
+    D.acq.cmPerPx = D.acq.fov / D.W; $("#cmap").value = /fluor/i.test(D.acq.subtype) || /fluor/i.test(lumName) ? "Yellow Hot" : "Rainbow"; D.name = (D.ci && D.ci._ && D.ci._["ClickNumber"]) || (D.ci && Object.values(D.ci)[0]._value) || lumF.name;
+    $("#units").querySelector("[value=radiance]").disabled = !radianceFactor();
+    if (!radianceFactor()) $("#units").value = "counts";
+    D.rois = []; D.sel = -1; D.results = [];
+    $("#empty").hidden = true; $("#ds").textContent = D.name + " · " + D.W + "×" + D.H;
+    renderAcq(); recompute(); autoScale(); fit(); draw(); renderRois(); renderRes();
+  } catch (e) { console.error(e); BW.modal("Couldn't open the dataset", [el("div", { class: "flash err", text: e.message })]); }
+}
+
+/* ---------------- corrections & units ---------------- */
+let IMG = null; // current corrected image in chosen units
+function resample(src, w, h) { if (src.w === w && src.h === h) return src.data; const o = new Float32Array(w * h), fx = src.w / w, fy = src.h / h;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (fx >= 1 && fy >= 1) { let s = 0, n = 0; for (let j = 0; j < fy; j++) for (let i = 0; i < fx; i++) { s += src.data[Math.floor(y * fy + j) * src.w + Math.floor(x * fx + i)]; n++; } o[y * w + x] = s / n; } else o[y * w + x] = src.data[Math.floor(y * fy) * src.w + Math.floor(x * fx)]; } return o; }
+function recompute() {
+  const N = D.W * D.H; let a = Float32Array.from(D.lum.data);
+  if ($("#cBias").checked && D.bias) { const b = resample(D.bias, D.W, D.H); for (let i = 0; i < N; i++) a[i] -= b[i]; }
+  if ($("#cCos").checked) { const o = Float32Array.from(a); for (let y = 1; y < D.H - 1; y++) for (let x = 1; x < D.W - 1; x++) { const i = y * D.W + x, nb = [a[i - 1], a[i + 1], a[i - D.W], a[i + D.W]].sort((p, q) => p - q), med = (nb[1] + nb[2]) / 2; if (a[i] > med + 5 * Math.sqrt(Math.abs(med) + 25)) o[i] = med; } a = o; }
+  const sb = +$("#sbin").value; if (sb > 1) a = boxBlur(a, Math.floor(sb / 2));
+  const sm = +$("#smooth").value; if (sm) a = boxBlur(a, sm);
+  if ($("#units").value === "radiance") { const f = radianceFactor(); for (let i = 0; i < N; i++) a[i] *= f; }
+  IMG = a;
+}
+function boxBlur(a, r) { const W = D.W, H = D.H, t = new Float32Array(a.length), o = new Float32Array(a.length);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let k = -r; k <= r; k++) { const X = x + k; if (X >= 0 && X < W) { s += a[y * W + X]; n++; } } t[y * W + x] = s / n; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let k = -r; k <= r; k++) { const Y = y + k; if (Y >= 0 && Y < H) { s += t[Y * W + x]; n++; } } o[y * W + x] = s / n; } return o; }
+function autoScale() { let mx = -Infinity; for (const v of IMG) if (v > mx) mx = v; $("#cmax").value = sig(mx * .95); $("#cmin").value = sig(mx * .05); }
+function fullScale() { let mn = Infinity, mx = -Infinity; for (const v of IMG) { if (v < mn) mn = v; if (v > mx) mx = v; } $("#cmin").value = sig(Math.max(0, mn)); $("#cmax").value = sig(mx); }
+const sig = v => +(+v).toPrecision(3);
+const unitLbl = () => $("#units").value === "radiance" ? "p/s/cm²/sr" : "Counts";
+
+/* ---------------- rendering ---------------- */
+const cv = $("#cv"), ctx = cv.getContext("2d"), off = document.createElement("canvas"), oc = off.getContext("2d");
+function compose() {
+  off.width = D.W; off.height = D.H; const im = oc.createImageData(D.W, D.H), d = im.data, N = D.W * D.H, disp = $("#disp").value;
+  const ph = D.photo ? resample(D.photo, D.W, D.H) : null; let pmax = 0; if (ph) for (const v of ph) if (v > pmax) pmax = v;
+  const pb = +$("#pb").value, pg = +$("#pg").value, L = BW.lut($("#cmap").value), rev = $("#rev").checked, lg = $("#log").checked, mn = +$("#cmin").value, mx = +$("#cmax").value, op = +$("#op").value;
+  const norm = v => lg ? (Math.log10(Math.max(v, mn > 0 ? mn : 1e-9)) - Math.log10(Math.max(mn, 1e-9))) / (Math.log10(mx) - Math.log10(Math.max(mn, 1e-9))) : (v - mn) / ((mx - mn) || 1);
+  for (let i = 0; i < N; i++) {
+    let r = 0, g = 0, b = 0;
+    if (ph && disp !== "lum") { const v = Math.min(255, 255 * Math.pow(Math.max(0, ph[i] / pmax), 1 / pg) * pb); r = g = b = v; }
+    if (disp !== "photo") { const v = IMG[i]; if (disp === "lum" || v >= mn) { let t = norm(v); t = t < 0 ? 0 : t > 1 ? 1 : t; if (rev) t = 1 - t; const j = (t * 255) | 0, a = disp === "lum" ? 1 : op; r = r * (1 - a) + L[j * 3] * a; g = g * (1 - a) + L[j * 3 + 1] * a; b = b * (1 - a) + L[j * 3 + 2] * a; } }
+    d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = 255;
+  }
+  oc.putImageData(im, 0, 0);
+}
+function fit() { const r = cv.getBoundingClientRect(); if (!r.width || !D.W) return; D.zoom = Math.min((r.width - 90) / D.W, r.height / D.H) * .96; D.ox = (r.width - 90 - D.W * D.zoom) / 2; D.oy = (r.height - D.H * D.zoom) / 2; }
+function draw(rec = true) {
+  if (!D.lum) return; if (rec) compose();
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, r.width, r.height); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, D.ox, D.oy, D.W * D.zoom, D.H * D.zoom);
+  const all = D.rois.map((q, i) => [q, i]); if (D.draft) all.push([D.draft, -1]);
+  for (const [q, i] of all) { ctx.save(); ctx.strokeStyle = q.kind === "bkg" ? "#00e5ff" : q.kind === "subj" ? "#ffffff" : "#ff3b30"; ctx.lineWidth = i === D.sel ? 2.5 : 1.6; if (i < 0 || q.kind === "subj") ctx.setLineDash([6, 4]);
+    path(q); ctx.stroke(); if (i >= 0) { const b = bbox(q); ctx.fillStyle = ctx.strokeStyle; ctx.font = "600 12px Schibsted Grotesk"; ctx.fillText(q.name + (q.lastVal !== undefined ? " = " + q.lastVal : ""), sx(b[0]), sy(b[1]) - 5); } ctx.restore(); }
+  colorBar();
+}
+const sx = x => D.ox + x * D.zoom, sy = y => D.oy + y * D.zoom;
+function path(q) { ctx.beginPath(); if (q.type === "circle") ctx.ellipse(sx(q.cx), sy(q.cy), q.rx * D.zoom, q.ry * D.zoom, 0, 0, 7); else if (q.type === "square") ctx.rect(sx(q.x0), sy(q.y0), (q.x1 - q.x0) * D.zoom, (q.y1 - q.y0) * D.zoom); else if (q.pts) { q.pts.forEach((p, i) => i ? ctx.lineTo(sx(p[0]), sy(p[1])) : ctx.moveTo(sx(p[0]), sy(p[1]))); if (q.type !== "line") ctx.closePath(); } }
+function bbox(q) { if (q.type === "circle") return [q.cx - q.rx, q.cy - q.ry, q.cx + q.rx, q.cy + q.ry]; if (q.type === "square") return [q.x0, q.y0, q.x1, q.y1]; const xs = q.pts.map(p => p[0]), ys = q.pts.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+function colorBar() {
+  const c = $("#cbar"), g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); if ($("#disp").value === "photo") return;
+  const L = BW.lut($("#cmap").value), rev = $("#rev").checked, top = 40, bot = c.height - 40, x = 8, w = 30;
+  for (let y = top; y < bot; y++) { let t = 1 - (y - top) / (bot - top); if (rev) t = 1 - t; const j = (t * 255) | 0; g.fillStyle = `rgb(${L[j * 3]},${L[j * 3 + 1]},${L[j * 3 + 2]})`; g.fillRect(x, y, w, 1); }
+  g.strokeStyle = "#fff"; g.strokeRect(x, top, w, bot - top); g.fillStyle = "#fff"; g.font = "20px Schibsted Grotesk";
+  const mn = +$("#cmin").value, mx = +$("#cmax").value; g.fillText(expo(mx), x + w + 4, top + 8); g.fillText(expo(mn), x + w + 4, bot); g.fillText(expo((mn + mx) / 2), x + w + 4, (top + bot) / 2 + 6);
+  g.font = "18px Schibsted Grotesk"; g.fillText(unitLbl(), 2, top - 14);
+}
+const expo = v => Math.abs(v) >= 1e4 ? v.toExponential(2).replace("e+", "e") : fmt(v, 1);
+
+/* ---------------- ROIs ---------------- */
+const toImg = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - D.ox) / D.zoom, y: (e.clientY - r.top - D.oy) / D.zoom, sx: e.clientX - r.left, sy: e.clientY - r.top }; };
+let drag = null, seq = { meas: 1, bkg: 1, subj: 1 };
+cv.addEventListener("wheel", e => { if (!D.lum) return; e.preventDefault(); const p = toImg(e), f = e.deltaY < 0 ? 1.15 : 1 / 1.15; D.zoom *= f; D.ox = p.sx - p.x * D.zoom; D.oy = p.sy - p.y * D.zoom; draw(false); }, { passive: false });
+cv.addEventListener("pointerdown", e => { if (!D.lum) return; const p = toImg(e); cv.setPointerCapture(e.pointerId);
+  if (D.tool === "pan") { drag = { pan: 1, sx: p.sx, sy: p.sy, ox: D.ox, oy: D.oy }; return; }
+  // move an existing ROI when clicking inside the selected one
+  if (D.sel >= 0 && inside(D.rois[D.sel], p.x, p.y)) { drag = { move: D.rois[D.sel], x: p.x, y: p.y }; return; }
+  D.draft = D.tool === "circle" ? { type: "circle", cx: p.x, cy: p.y, rx: 0, ry: 0, x0: p.x, y0: p.y } : D.tool === "square" ? { type: "square", x0: p.x, y0: p.y, x1: p.x, y1: p.y, ax: p.x, ay: p.y } : { type: D.tool === "line" ? "line" : "free", pts: [[p.x, p.y]] };
+  drag = { draw: 1 }; });
+cv.addEventListener("pointermove", e => { if (!D.lum) return; const p = toImg(e), x = Math.floor(p.x), y = Math.floor(p.y);
+  if (x >= 0 && y >= 0 && x < D.W && y < D.H) $("#pos").textContent = `x ${x}  y ${y}  (${fmt(x * D.acq.cmPerPx, 2)}, ${fmt(y * D.acq.cmPerPx, 2)} cm)   ${unitLbl()} ${expo(IMG[y * D.W + x])}`;
+  if (!drag) return;
+  if (drag.pan) { D.ox = drag.ox + p.sx - drag.sx; D.oy = drag.oy + p.sy - drag.sy; return draw(false); }
+  if (drag.move) { const q = drag.move, dx = p.x - drag.x, dy = p.y - drag.y; drag.x = p.x; drag.y = p.y; if (q.type === "circle") { q.cx += dx; q.cy += dy; } else if (q.type === "square") { q.x0 += dx; q.x1 += dx; q.y0 += dy; q.y1 += dy; } else q.pts.forEach(pt => { pt[0] += dx; pt[1] += dy; }); q.mask = null; return draw(false); }
+  const d = D.draft; if (d.type === "circle") { const r = Math.hypot(p.x - d.x0, p.y - d.y0); d.rx = d.ry = r; } else if (d.type === "square") { const s = Math.max(Math.abs(p.x - d.ax), Math.abs(p.y - d.ay)); d.x0 = Math.min(d.ax, d.ax + Math.sign(p.x - d.ax) * s); d.x1 = Math.max(d.ax, d.ax + Math.sign(p.x - d.ax) * s); d.y0 = Math.min(d.ay, d.ay + Math.sign(p.y - d.ay) * s); d.y1 = Math.max(d.ay, d.ay + Math.sign(p.y - d.ay) * s); } else if (d.type === "line") d.pts[1] = [p.x, p.y]; else d.pts.push([p.x, p.y]);
+  draw(false); });
+cv.addEventListener("pointerup", () => { const dr = drag; drag = null; if (!dr || !dr.draw || !D.draft) return; const d = D.draft; D.draft = null;
+  if (d.type === "line") { profile(d); draw(false); return; }
+  if ((d.type === "circle" && d.rx < 1) || (d.type === "free" && d.pts.length < 4)) return draw(false);
+  addRoi(d); });
+function addRoi(q, kind) { kind = kind || $("#rtype").value; q.kind = kind; q.name = { meas: "ROI ", bkg: "BKG ", subj: "Subject " }[kind] + seq[kind]++; D.rois.push(q); D.sel = D.rois.length - 1; renderRois(); draw(false); }
+function inPoly(pts, x, y) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function inside(q, x, y) { if (q.type === "circle") return ((x - q.cx) / q.rx) ** 2 + ((y - q.cy) / q.ry) ** 2 <= 1; if (q.type === "square") return x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1; return q.pts && inPoly(q.pts, x, y); }
+function maskOf(q) { if (q.mask) return q.mask; const m = []; const b = bbox(q); for (let y = Math.max(0, Math.floor(b[1])); y <= Math.min(D.H - 1, Math.ceil(b[3])); y++) for (let x = Math.max(0, Math.floor(b[0])); x <= Math.min(D.W - 1, Math.ceil(b[2])); x++) if (inside(q, x + .5, y + .5)) m.push(y * D.W + x); return q.mask = m; }
+function renderRois() { const b = $("#rois"); b.innerHTML = ""; if (!D.rois.length) return b.append(el("div", { class: "hint", text: "Draw ROIs on the image. Click inside a selected ROI and drag to move it." }));
+  D.rois.forEach((q, i) => b.append(el("div", { class: i === D.sel ? "sel" : "", onclick: () => { D.sel = i; renderRois(); draw(false); } }, [el("span", { class: "sw", style: { background: q.kind === "bkg" ? "#00e5ff" : q.kind === "subj" ? "#888" : "#ff3b30" } }), el("span", { text: q.name }), el("span", { class: "hint", style: { marginLeft: "auto" }, text: q.type })]))); }
+function measure() {
+  const px = D.acq.cmPerPx ** 2, rad = $("#units").value === "radiance", bk = D.rois.filter(q => q.kind === "bkg"); let bkgAvg = null;
+  if (bk.length) { let s = 0, n = 0; bk.forEach(q => maskOf(q).forEach(i => { s += IMG[i]; n++; })); bkgAvg = s / n; }
+  D.results = D.rois.filter(q => q.kind !== "subj").map(q => { const m = maskOf(q), v = m.map(i => IMG[i]), n = v.length, s = v.reduce((a, b) => a + b, 0), mean = s / n, sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, n - 1));
+    const row = { ROI: q.name, Type: q.kind === "bkg" ? "Background" : "Measurement", "Area (cm²)": n * px, Pixels: n };
+    if (rad) { row["Total Flux (p/s)"] = s * px * Math.PI; row["Avg Radiance (p/s/cm²/sr)"] = mean; row["Stdev Radiance"] = sd; row["Min Radiance"] = Math.min(...v); row["Max Radiance"] = Math.max(...v);
+      if (bkgAvg !== null && q.kind !== "bkg") row["Bkg-corr Total Flux (p/s)"] = (s - bkgAvg * n) * px * Math.PI; q.lastVal = expo(s * px * Math.PI) + " p/s"; }
+    else { row["Total Counts"] = s; row["Avg Counts"] = mean; row["Stdev Counts"] = sd; row["Min Counts"] = Math.min(...v); row["Max Counts"] = Math.max(...v);
+      if (bkgAvg !== null && q.kind !== "bkg") row["Bkg-corr Total Counts"] = s - bkgAvg * n; q.lastVal = expo(s) + " cts"; }
+    return row; });
+  renderRes(); draw(false);
+}
+function renderRes() { const t = $("#res"); t.innerHTML = ""; if (!D.results.length) return; const cols = [...new Set(D.results.flatMap(r => Object.keys(r)))];
+  t.append(el("thead", {}, el("tr", {}, cols.map(c => el("th", { text: c }))))); const tb = el("tbody"); D.results.forEach(r => tb.append(el("tr", {}, cols.map(c => el("td", { class: typeof r[c] === "number" ? "n" : "", text: typeof r[c] === "number" ? expo(r[c]) : r[c] ?? "" }))))); t.append(tb); }
+function gridRois() {
+  const rI = el("input", { type: "number", value: 8 }), cI = el("input", { type: "number", value: 12 }), dI = el("input", { type: "number", value: 6, step: .5 }), pI = el("input", { type: "number", value: 9, step: .5 });
+  const m = BW.modal("Grid ROI (well plate)", [el("div", { class: "grid2" }, [el("span", { text: "Rows" }), rI, el("span", { text: "Columns" }), cI, el("span", { text: "Well diameter (mm)" }), dI, el("span", { text: "Well pitch (mm)" }), pI]),
+    el("div", { class: "hint", text: "The grid is centred on the image using the field of view (" + fmt(D.acq.fov, 1) + " cm). Drag individual wells to fine-tune." })],
+    [el("button", { class: "btn pri", text: "Create grid", onclick: () => { const R = +rI.value, C = +cI.value, pxmm = 1 / (D.acq.cmPerPx * 10), r = +dI.value / 2 * pxmm, p = +pI.value * pxmm, x0 = D.W / 2 - (C - 1) * p / 2, y0 = D.H / 2 - (R - 1) * p / 2;
+      for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) { const q = { type: "circle", cx: x0 + j * p, cy: y0 + i * p, rx: r, ry: r, kind: "meas", name: String.fromCharCode(65 + i) + (j + 1) }; D.rois.push(q); }
+      renderRois(); draw(false); m.close(); } })]);
+}
+function autoRoi() {
+  const pctI = el("input", { type: "number", value: 10 }), minI = el("input", { type: "number", value: 20 });
+  const m = BW.modal("Auto ROI", [el("div", { class: "grid2" }, [el("span", { text: "Threshold (% of peak)" }), pctI, el("span", { text: "Minimum size (px)" }), minI])],
+    [el("button", { class: "btn pri", text: "Find ROIs", onclick: () => { let mx = 0; for (const v of IMG) if (v > mx) mx = v; const th = mx * +pctI.value / 100, W = D.W, H = D.H, lab = new Int32Array(W * H); let found = 0;
+      for (let i = 0; i < W * H; i++) { if (IMG[i] < th || lab[i]) continue; const st = [i], pix = []; lab[i] = 1; while (st.length) { const j = st.pop(); pix.push(j); const x = j % W, y = (j / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = Y * W + X; if (!lab[k] && IMG[k] >= th) { lab[k] = 1; st.push(k); } } }
+        if (pix.length < +minI.value) continue; // trace the region as a polygon of its boundary pixels (convex hull keeps it light)
+        const pts = hull(pix.map(j => [j % W + .5, ((j / W) | 0) + .5])); const q = { type: "free", pts, mask: pix }; addRoi(q, "meas"); found++; }
+      BW.toast(found + " ROI(s) found"); m.close(); } })]);
+}
+function hull(P) { P.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); } return lo.slice(0, -1).concat(up.slice(0, -1)); }
+function profile(d) { const [a, b] = d.pts; if (!b) return; const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]))), v = []; for (let i = 0; i <= n; i++) { const x = Math.round(a[0] + (b[0] - a[0]) * i / n), y = Math.round(a[1] + (b[1] - a[1]) * i / n); v.push(IMG[Math.max(0, Math.min(D.H - 1, y)) * D.W + Math.max(0, Math.min(D.W - 1, x))]); }
+  const c = $("#prof"), g = c.getContext("2d"), P = 36, lo = Math.min(...v), hi = Math.max(...v); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = "#000"; g.beginPath(); g.moveTo(P, 6); g.lineTo(P, c.height - P); g.lineTo(c.width - 6, c.height - P); g.stroke();
+  g.strokeStyle = "#d62728"; g.lineWidth = 2; g.beginPath(); v.forEach((q, i) => { const x = P + i / n * (c.width - P - 8), y = c.height - P - (q - lo) / ((hi - lo) || 1) * (c.height - P - 12); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+  g.fillStyle = "#000"; g.font = "18px Schibsted Grotesk"; g.fillText(expo(hi), 2, 20); g.fillText("Distance " + fmt(n * D.acq.cmPerPx, 2) + " cm", c.width / 2 - 60, c.height - 8); }
+function renderAcq() {
+  const a = $("#acq"); a.innerHTML = ""; const rf = radianceFactor();
+  [["Exposure", D.acq.exp + " s"], ["Binning", D.acq.bin], ["f/stop", D.acq.fnum], ["Field of view", D.acq.fov + " cm"], ["Pixel", fmt(D.acq.cmPerPx * 10, 3) + " mm"], ["Image type", D.acq.subtype], ["Photograph", D.photo ? D.photo.w + "×" + D.photo.h : "none"], ["Read bias", D.bias ? "available" : "none"], ["Radiance factor", rf ? rf.toExponential(3) : "not available (no camera calibration in ClickInfo)"]]
+    .forEach(([k, v]) => a.append(el("b", { text: k }), el("span", { text: v })));
+  const l = $("#lab"); l.innerHTML = ""; const ui = D.ci && (D.ci["User Input"] || D.ci["User Label Name Set"]) || {};
+  Object.entries(ui).filter(([k, v]) => v && k !== "_value").slice(0, 16).forEach(([k, v]) => l.append(el("b", { text: k }), el("span", { text: v })));
+  if (D.acq.date) l.append(el("b", { text: "Date" }), el("span", { text: D.acq.date }));
+}
+
+/* ---------------- wiring ---------------- */
+$("#bOpen").onclick = async () => openFiles(await BW.pickFiles(".txt,.tif,.tiff,.TIF", true));
+$("#bFolder").onclick = () => { const i = el("input", { type: "file", webkitdirectory: true, style: { display: "none" } }); i.onchange = () => openFiles(i.files); document.body.append(i); i.click(); };
+BW.onFileDrop(openFiles);
+["disp", "cmap", "log", "rev", "op", "pb", "pg"].forEach(id => $("#" + id).addEventListener("input", () => draw()));
+["cmin", "cmax"].forEach(id => $("#" + id).addEventListener("change", () => draw()));
+["cBias", "cCos", "smooth", "sbin"].forEach(id => $("#" + id).addEventListener("change", () => { if (!D.lum) return; recompute(); draw(); }));
+$("#units").onchange = () => { if (!D.lum) return; recompute(); autoScale(); D.rois.forEach(q => delete q.lastVal); measure(); draw(); };
+$("#bAuto").onclick = () => { if (D.lum) { autoScale(); draw(); } }; $("#bFull").onclick = () => { if (D.lum) { fullScale(); draw(); } };
+$$("#tools [data-tool]").forEach(b => b.onclick = () => { D.tool = b.dataset.tool; $$("#tools [data-tool]").forEach(x => x.classList.toggle("on", x === b)); });
+$("#bGrid").onclick = () => D.lum && gridRois(); $("#bAutoRoi").onclick = () => D.lum && autoRoi();
+$("#bMeas").onclick = () => D.lum && measure();
+$("#bDel").onclick = () => { if (D.sel >= 0) D.rois.splice(D.sel, 1); else D.rois = []; D.sel = -1; renderRois(); draw(false); };
+const csv = () => { const cols = [...new Set(D.results.flatMap(r => Object.keys(r)))]; return [cols].concat(D.results.map(r => cols.map(c => r[c] ?? ""))); };
+$("#bCsv").onclick = () => BW.saveText(BW.toCSV(csv()), (D.name || "invivo") + "_roi.csv", "text/csv");
+$("#bToGraph").onclick = () => { if (!D.results.length) return BW.toast("Measure ROIs first."); BW.store.set("graph-import", csv()); parent.postMessage({ bw: "go", to: "graph" }, "*"); };
+$("#bPng").onclick = () => { if (!D.lum) return; const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; const g = c.getContext("2d"); g.drawImage(cv, 0, 0); g.drawImage($("#cbar"), c.width - 160 * (devicePixelRatio || 1), 40 * (devicePixelRatio || 1)); BW.saveImage(c.toDataURL("image/png"), (D.name || "invivo") + ".png"); };
+new ResizeObserver(() => { if (D.lum) { fit(); draw(false); } }).observe($("#vw"));
+window.IV = D;
+})();
+
+</script>
+</body></html>

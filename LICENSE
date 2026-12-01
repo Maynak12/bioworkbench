@@ -1,0 +1,13 @@
+Copyright (c) 2026 Dr. Maynak Pal. All rights reserved.
+
+This software and its documentation are proprietary. No part of it may be copied,
+modified, distributed, sublicensed, or used to create derivative works without the
+prior written permission of the copyright holder.
+
+Third-party libraries loaded at run time (Plotly, jStat, SheetJS, Tailwind CSS) remain
+under their own licences.
+
+Third-party content:
+- apps/cw/ is the ChemWorkbench framework by the same author (© Dr. Maynak Pal).
+- apps/bio-library.b64 packs public graphics from Bioicons (https://bioicons.com, each icon under its own CC0 / CC-BY / CC-BY-SA / MIT licence, credited per item inside the Whiteboard) and NIAID NIH BioArt (https://bioart.niaid.nih.gov, public domain). Credits and licences stay with those works.
+- apps/cw/js/vendor/tiptap is MIT-licensed.

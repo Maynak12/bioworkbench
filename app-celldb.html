@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell Line Database — BioWorkbench</title>
+<style data-src="assets/bw.css">
+@import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* BioWorkbench — shared design system (Primer-inspired: grey panels, black text)
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+:root{
+  --bg:#ffffff; --panel:#f6f8fa; --panel-2:#eaeef2; --line:#d0d7de; --line-2:#afb8c1;
+  --ink:#000000; --ink-2:#1f2328; --muted:#3d444d;
+  --accent:#0969da; --accent-soft:#ddf4ff; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  --r:8px; --sh:0 1px 0 rgba(31,35,40,.04),0 1px 3px rgba(31,35,40,.08);
+  --font:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;color:var(--ink);font-weight:600}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:14px} h4{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+[hidden]{display:none!important}
+
+/* buttons & inputs */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;font:500 13px var(--font);
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(31,35,40,.04)}
+.btn:hover{background:var(--panel-2);border-color:var(--line-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#1f883d;border-color:rgba(31,35,40,.15);color:#fff}
+.btn.pri:hover{background:#1a7f37}
+.btn.blue{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:24px;padding:0 8px;font-size:12px}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:#0550ae}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--panel-2)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:13px var(--font);color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-height:30px}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:120px;resize:vertical;padding:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+input[type=range]{accent-color:var(--accent)}
+input[type=number]{width:90px}
+label{color:var(--ink)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* layout */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.topbar .title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.topbar .sp{flex:1}
+.work{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;min-height:0}
+.work.two{grid-template-columns:300px minmax(0,1fr)}
+.work.one{grid-template-columns:minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side.right{border-right:none;border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.box>h3{font-size:13px;display:flex;align-items:center;gap:6px}
+.box>h3 .r{margin-left:auto;display:flex;gap:4px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>.grow{flex:1}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scroll{overflow:auto;min-height:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* tabs (underline, GitHub style) */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;background:var(--panel);flex:none;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font:500 13px var(--font);color:var(--ink);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{background:var(--panel-2);border-radius:6px 6px 0 0}
+.tab.on{border-bottom-color:#fd8c73;font-weight:600}
+.pane{display:none;flex:1;min-height:0}
+.pane.on{display:flex}
+
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap;color:var(--ink)}
+table.t th{background:var(--panel);font-weight:600;position:sticky;top:0;z-index:1}
+table.t td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f6f8fa}
+
+/* label / counter pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;height:20px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pill.g{background:#dafbe1;border-color:#4ac26b66} .pill.r{background:#ffebe9;border-color:#ff818266}
+.pill.b{background:var(--accent-soft);border-color:#54aeff66} .pill.y{background:#fff8c5;border-color:#d4a72c66}
+.chip{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+/* canvas viewer */
+.viewer{flex:1;position:relative;background:#0d1117;overflow:hidden;min-height:0}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.viewer .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e6edf3;padding:24px}
+.viewer .empty b{font-size:16px;display:block;margin-bottom:6px}
+.statusbar{display:flex;gap:8px;align-items:center;padding:5px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;flex:none;flex-wrap:wrap}
+
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(31,35,40,.5);display:grid;place-items:center;z-index:100;padding:20px}
+.modal{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(140,149,159,.3);max-width:min(860px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+.modal header h2{font-size:15px;flex:1}
+.modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--panel)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:200;box-shadow:var(--sh)}
+.drop{position:fixed;inset:0;border:3px dashed var(--accent);background:rgba(221,244,255,.85);display:grid;place-items:center;font-size:20px;font-weight:600;color:#0550ae;z-index:150}
+
+.flash{padding:10px 14px;border:1px solid #54aeff66;background:var(--accent-soft);border-radius:6px;color:var(--ink)}
+.flash.warn{border-color:#d4a72c66;background:#fff8c5}
+.flash.err{border-color:#ff818266;background:#ffebe9}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px}
+.kv b{font-weight:600}
+.result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
+.big{font-size:22px;font-weight:600;font-family:var(--mono)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.calc h3{font-size:14px}
+.calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
+.copyright{font-size:11px;color:var(--muted)}
+@media (max-width:1000px){.work{grid-template-columns:1fr}.side{max-height:40vh}}
+@media print{.topbar,.side,.tabs,.statusbar{display:none!important}}
+
+/* motion: respond to user actions only */
+.mask{animation:bwFade .14s ease-out}
+.modal{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes bwFade{from{opacity:0}}
+@keyframes bwRise{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.btn{transition:background-color .12s,border-color .12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── likes, feedback and privacy (bw-engage.js) ── */
+.bwe-bar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 20px rgba(31,35,40,.18);font:600 13px var(--font);color:var(--ink)}
+.bwe-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;color:var(--ink);transition:background .12s}
+.bwe-bar button:hover{background:var(--panel-2)}
+.bwe-bar button:focus-visible,.bwe-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bwe-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.bwe-like.on{color:#cf222e}.bwe-like.on svg{fill:#cf222e;stroke:#cf222e}
+.bwe-like.pop svg{animation:bwePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bwePop{0%{transform:scale(.7)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+.bwe-rating{display:inline-flex;align-items:center;gap:4px;padding:0 8px;color:var(--ink)}
+.bwe-rating[hidden]{display:none}.bwe-rating svg{fill:#d4a72c;stroke:#d4a72c;width:15px;height:15px}.bwe-rating small{color:var(--muted);font-weight:500}
+.bwe-bar .bwe-fb{background:#1f2328;color:#fff}.bwe-bar .bwe-fb:hover{background:#000}
+@media (max-width:640px){.bwe-fb span{display:none}.bwe-bar{right:10px;bottom:10px}}
+@media print{.bwe-bar{display:none}}
+.bwe-back{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(31,35,40,.5);animation:bwFade .14s ease-out}
+.bwe-modal{position:relative;width:min(520px,100%);max-height:94vh;overflow:auto;padding:24px 24px 18px;border-radius:12px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 36px rgba(31,35,40,.3)}
+.bwe-modal h2{margin:0 0 4px;font-size:18px}.bwe-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.bwe-x{all:unset;position:absolute;top:12px;right:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:22px}.bwe-x:hover{background:var(--panel-2)}
+.bwe-stars{display:flex;gap:2px;margin-bottom:10px}
+.bwe-star{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:#d0d7de;transition:transform .12s,color .12s}.bwe-star svg{width:28px;height:28px;fill:currentColor}.bwe-star:hover{transform:scale(1.12)}.bwe-star.on{color:#d4a72c}
+.bwe-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bwe-cat{all:unset;cursor:pointer;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:#fff;color:var(--ink)}.bwe-cat.on{background:var(--panel-2);border-color:#000}
+.bwe-text,.bwe-contact{width:100%;margin-bottom:8px;padding:9px 11px;border-radius:6px;font:13px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);resize:vertical}
+.bwe-text:focus,.bwe-contact:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+.bwe-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.bwe-note{font-size:12px;color:var(--muted)}
+.bwe-err{margin:0 0 8px;padding:8px 10px;border-radius:6px;background:#ffebe9;border:1px solid #ff818266;font-size:12.5px}
+.bwe-send{all:unset;cursor:pointer;flex:none;padding:8px 18px;border-radius:6px;font-weight:600;font-size:13px;background:#1f883d;color:#fff}.bwe-send:hover{background:#1a7f37}.bwe-send[disabled]{opacity:.6;cursor:progress}
+.bwe-done{text-align:center;padding:14px 0 4px}.bwe-tick{width:54px;height:54px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;font-size:26px;color:#fff;background:#1a7f37}
+.bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
+
+</style>
+<style>
+ .work{grid-template-columns:250px minmax(0,1fr) 360px}
+ .facet{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto}
+ .facet label{display:flex;gap:6px;align-items:center;font-size:12.5px;padding:1px 2px}
+ .facet label span.c{margin-left:auto;font:11px var(--mono)}
+ tbody tr{cursor:pointer} tbody tr.sel td{background:var(--accent-soft)!important}
+ .detail h2{font-size:18px}
+ .sec{border-top:1px solid var(--line);padding-top:8px}
+</style></head>
+<body><div class="app">
+ <div class="topbar">
+  <div class="title">🧫 Cell Line Database</div>
+  <input id="q" type="search" placeholder="Search name, organ, disease, medium, target…" style="width:360px">
+  <span class="pill" id="count"></span>
+  <span class="sp"></span>
+  <button class="btn" id="bAdd">+ Add my cell line</button>
+  <button class="btn" id="bCsv">Export CSV</button>
+ </div>
+ <div class="work">
+  <aside class="side">
+   <div class="box"><h3>Category</h3><div class="facet" id="fCat"></div></div>
+   <div class="box"><h3>Species</h3><div class="facet" id="fSp"></div></div>
+   <div class="box"><h3>Growth</h3><div class="facet" id="fM"></div></div>
+   <div class="box"><h3>Organ / tissue</h3><div class="facet" id="fO"></div></div>
+   <button class="btn sm" id="bReset">Clear filters</button>
+  </aside>
+  <section class="center"><div class="scroll" style="flex:1"><table class="t" id="tbl"></table></div></section>
+  <aside class="side right"><div class="detail stack" id="det"><div class="hint">Select a cell line to see its culture details.</div></div></aside>
+ </div>
+ <div class="statusbar"><span class="copyright">© 2026 Dr. Maynak Pal · Always authenticate lines (STR profiling) and test for mycoplasma; check the supplier's datasheet before culture.</span></div>
+</div>
+<script data-src="assets/core.js">
+/* BioWorkbench core helpers — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function (G) {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function el(t, a = {}, kids = []) {
+    const n = document.createElement(t);
+    for (const k in a) {
+      const v = a[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of [].concat(kids)) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : String(c));
+    return n;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function fmt(v, d = 3) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    if (a !== 0 && (a >= 1e6 || a < 1e-3)) return v.toExponential(Math.max(1, d - 1));
+    return (+v.toFixed(d)).toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+  const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "<0.0001" : p.toFixed(4);
+  const stars = p => p < 1e-4 ? "****" : p < 1e-3 ? "***" : p < .01 ? "**" : p < .05 ? "*" : "ns";
+
+  function toast(msg, ms = 2200) {
+    const t = el("div", { class: "toast", text: msg }); document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function modal(title, body, actions = [], opts = {}) {
+    const m = el("div", { class: "mask" });
+    const close = () => { m.remove(); opts.onclose && opts.onclose(); };
+    m.addEventListener("mousedown", e => { if (e.target === m) close(); });
+    const box = el("div", { class: "modal", style: { width: opts.width || "auto" } }, [
+      el("header", {}, [el("h2", { text: title }), el("button", { class: "btn ghost sm", text: "✕", onclick: close, "aria-label": "Close" })]),
+      el("div", { class: "body" }, body),
+      el("footer", {}, actions.concat(el("button", { class: "btn", text: "Close", onclick: close })))
+    ]);
+    m.append(box); document.body.append(m);
+    m.close = close; return m;
+  }
+  /* sandboxed viewers block downloads: try a real download, and always offer copy / preview */
+  function saveText(text, filename, mime = "text/plain") {
+    const ta = el("textarea", { style: { minHeight: "260px" } }); ta.value = text;
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => tryDownload(new Blob([text], { type: mime }), filename) });
+    const cp = el("button", { class: "btn", text: "Copy", onclick: () => copyText(text, cp) });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "Download the file, or copy the text if downloads are blocked where this page is open." }), ta], [cp, dl], { width: "760px" });
+  }
+  function saveImage(dataUrl, filename) {
+    const img = el("img", { src: dataUrl, style: { maxWidth: "100%", maxHeight: "60vh", border: "1px solid var(--line)", background: "#fff" } });
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => fetch(dataUrl).then(r => r.blob()).then(b => tryDownload(b, filename)) });
+    const cp = el("button", { class: "btn", text: "Copy image", onclick: async () => {
+      try { const b = await (await fetch(dataUrl)).blob(); await navigator.clipboard.write([new ClipboardItem({ [b.type]: b })]); cp.textContent = "Copied"; }
+      catch (e) { toast("Copy blocked — right-click the image and choose Save image as…"); } } });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "If the download is blocked here, right-click the image → Save image as…" }), img], [cp, dl]);
+  }
+  function tryDownload(blob, filename) {
+    try {
+      const a = el("a", { href: URL.createObjectURL(blob), download: filename });
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { toast("Download blocked here — use Copy instead."); }
+  }
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "Copied"; else toast("Copied"); }
+    catch (e) { toast("Clipboard blocked — select the text and press Ctrl+C."); }
+  }
+
+  /* CSV / TSV */
+  function parseDelimited(text) {
+    text = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const first = text.split("\n")[0] || "";
+    const d = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && first.includes("\t") ? "\t"
+      : (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === d) { row.push(cur); cur = ""; }
+      else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+  const toCSV = rows => rows.map(r => r.map(c => { const s = String(c ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+
+  /* colour maps (shared by imaging modules) */
+  const CMAPS = {
+    Grays: ["#000000", "#ffffff"], Red: ["#000000", "#ff0000"], Green: ["#000000", "#00ff00"], Blue: ["#000000", "#0000ff"],
+    Cyan: ["#000000", "#00ffff"], Magenta: ["#000000", "#ff00ff"], Yellow: ["#000000", "#ffff00"],
+    Fire: ["#000000", "#2a0068", "#7b00a6", "#c3005c", "#f02c00", "#ff8a00", "#ffd400", "#ffffff"],
+    Ice: ["#000000", "#0b1b4a", "#1d4f9c", "#2aa0d8", "#8fe3f2", "#ffffff"],
+    "Yellow Hot": ["#000000", "#7a0000", "#e03c00", "#ffb000", "#ffff60", "#ffffff"],
+    Rainbow: ["#000080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff8000", "#ff0000"],
+    Turbo: ["#30123b", "#4145ab", "#4675ed", "#39a2fc", "#1bcfd4", "#24eca6", "#61fc6c", "#a4fc3b", "#d1e834", "#f3c53a", "#fe9b2d", "#f36315", "#d93806", "#b11901", "#7a0403"],
+    Viridis: ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"],
+    Magma: ["#000004", "#180f3d", "#440f76", "#721f81", "#9e2f7f", "#cd4071", "#f1605d", "#fd9668", "#feca8d", "#fcfdbf"],
+    Inferno: ["#000004", "#1b0c41", "#4a0c6b", "#781c6d", "#a52c60", "#cf4446", "#ed6925", "#fb9b06", "#f7d13d", "#fcffa4"],
+    Plasma: ["#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90", "#cc4778", "#e16462", "#f2844b", "#fca636", "#fcce25"],
+    Jet: ["#00007f", "#0000ff", "#007fff", "#00ffff", "#7fff7f", "#ffff00", "#ff7f00", "#ff0000", "#7f0000"],
+    Thermal: ["#000000", "#3b0f70", "#8c2981", "#de4968", "#fe9f6d", "#fcfdbf"],
+    "Green Fire Blue": ["#000000", "#002a6b", "#0068a8", "#00a3a0", "#3fd27a", "#d6f33b", "#ffffff"],
+    HiLo: "HILO", "Planet Earth": ["#000000", "#002060", "#0060c0", "#00a0a0", "#40c040", "#c0c040", "#c08040", "#ffffff"]
+  };
+  const lutCache = {};
+  function lut(name) {
+    if (lutCache[name]) return lutCache[name];
+    const out = new Uint8Array(256 * 3);
+    let stops = CMAPS[name] || CMAPS.Grays;
+    if (stops === "HILO") stops = CMAPS.Grays;
+    const rgb = stops.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (rgb.length - 1), k = Math.min(rgb.length - 2, Math.floor(t)), f = t - k;
+      for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[k][c] + (rgb[k + 1][c] - rgb[k][c]) * f);
+    }
+    if (CMAPS[name] === "HILO") { out[0] = 0; out[1] = 0; out[2] = 255; out[765] = 255; out[766] = 0; out[767] = 0; }
+    return lutCache[name] = out;
+  }
+  function lutFromHex(hex) {
+    const k = "hex:" + hex; if (lutCache[k]) return lutCache[k];
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const o = new Uint8Array(768); for (let i = 0; i < 256; i++) { o[i * 3] = r * i / 255; o[i * 3 + 1] = g * i / 255; o[i * 3 + 2] = b * i / 255; }
+    return lutCache[k] = o;
+  }
+  function lutGradientCSS(name) {
+    const L = lut(name), s = [];
+    for (let i = 0; i <= 8; i++) { const j = Math.round(i * 255 / 8) * 3; s.push(`rgb(${L[j]},${L[j + 1]},${L[j + 2]})`); }
+    return "linear-gradient(90deg," + s.join(",") + ")";
+  }
+
+  /* file drop helper */
+  function onFileDrop(handler, accept) {
+    let ui = null;
+    addEventListener("dragover", e => { e.preventDefault(); if (!ui) { ui = el("div", { class: "drop", text: "Drop files to open" }); document.body.append(ui); } });
+    addEventListener("dragleave", e => { if (e.relatedTarget === null && ui) { ui.remove(); ui = null; } });
+    addEventListener("drop", e => { e.preventDefault(); if (ui) { ui.remove(); ui = null; }
+      const fs = [...e.dataTransfer.files].filter(f => !accept || accept.test(f.name)); if (fs.length) handler(fs); });
+  }
+  function pickFiles(accept, multiple = true) {
+    return new Promise(res => {
+      const i = el("input", { type: "file", accept, multiple: multiple || null, style: { display: "none" } });
+      i.onchange = () => { res([...i.files]); i.remove(); };
+      document.body.append(i); i.click();
+    });
+  }
+
+  /* tabs: .tab[data-pane] + .pane#id ; location hash support for deep links */
+  function bindTabs(root = document, onChange) {
+    const tabs = $$(".tab[data-pane]", root);
+    const show = id => {
+      tabs.forEach(t => t.classList.toggle("on", t.dataset.pane === id));
+      $$(".pane", root).forEach(p => p.classList.toggle("on", p.id === id));
+      onChange && onChange(id);
+    };
+    tabs.forEach(t => t.addEventListener("click", () => { show(t.dataset.pane); try { history.replaceState(null, "", "#" + t.dataset.pane); } catch (e) {} }));
+    const h = (location.hash || "").slice(1);
+    show(tabs.some(t => t.dataset.pane === h) ? h : tabs[0] && tabs[0].dataset.pane);
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (tabs.some(t => t.dataset.pane === k)) show(k); });
+    return show;
+  }
+
+
+  /* light deterrent against casual copying of the interface; © 2026 Dr. Maynak Pal */
+  document.addEventListener("contextmenu", e => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bw:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  G.BW = { $, $$, el, esc, fmt, fmtP, stars, toast, modal, saveText, saveImage, tryDownload, copyText,
+    parseDelimited, toCSV, CMAPS, lut, lutFromHex, lutGradientCSS, onFileDrop, pickFiles, bindTabs, store,
+    COPY: "© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved" };
+})(window);
+
+</script>
+<script data-src="data/celllines.js">
+/* Cell line data — © 2026 Dr. Maynak Pal. All rights reserved. */
+window.CELL_LINES = [{"sp":"Human","n":"MCF-7","s":"Cancer (Adenocarcinoma)","o":"Breast","m":"Adherent","t":"MUC1 aptamer (MA3), ER-targeting","c":"EMEM + 10% FBS + Insulin","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"MDA-MB-231","s":"Cancer (Adenocarcinoma)","o":"Breast","m":"Adherent","t":"EGFR aptamer, CD44 aptamer","c":"L-15 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"SK-BR-3","s":"Cancer (Adenocarcinoma)","o":"Breast","m":"Adherent","t":"HER2 aptamer (HB5)","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"T-47D","s":"Cancer (Ductal Carcinoma)","o":"Breast","m":"Adherent","t":"MUC1 aptamer, PR-targeting","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"BT-474","s":"Cancer (Ductal Carcinoma)","o":"Breast","m":"Adherent","t":"HER2 aptamer","c":"Hybri-Care + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"MDA-MB-468","s":"Cancer (Adenocarcinoma)","o":"Breast","m":"Adherent","t":"EGFR aptamer","c":"L-15 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"MDA-MB-453","s":"Cancer (Carcinoma)","o":"Breast","m":"Adherent","t":"HER2 aptamer","c":"L-15 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HCC1937","s":"Cancer (Ductal Carcinoma)","o":"Breast","m":"Adherent","t":"BRCA1-deficient targeting","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"BT-20","s":"Cancer (Carcinoma)","o":"Breast","m":"Adherent","t":"EGFR aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"BT-549","s":"Cancer (Ductal Carcinoma)","o":"Breast","m":"Adherent","t":"CD44 aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"ZR-75-1","s":"Cancer (Ductal Carcinoma)","o":"Breast","m":"Adherent","t":"MUC1 aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"CAMA-1","s":"Cancer (Adenocarcinoma)","o":"Breast","m":"Adherent","t":"MUC1 aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"A549","s":"Cancer (Carcinoma)","o":"Lung","m":"Adherent","t":"EGFR aptamer, EpCAM","c":"F-12K + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"NCI-H460","s":"Cancer (Large Cell)","o":"Lung","m":"Adherent","t":"AS1411 (Nucleolin)","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"NCI-H1299","s":"Cancer (Carcinoma)","o":"Lung","m":"Adherent","t":"EGFR aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"NCI-H1975","s":"Cancer (Adenocarcinoma)","o":"Lung","m":"Adherent","t":"EGFR (T790M) aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"NCI-H226","s":"Cancer (Squamous Cell)","o":"Lung","m":"Adherent","t":"EGFR aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"NCI-H522","s":"Cancer (Adenocarcinoma)","o":"Lung","m":"Adherent","t":"AS1411 (Nucleolin)","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"NCI-H292","s":"Cancer (Mucoepidermoid)","o":"Lung","m":"Adherent","t":"EGFR aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"CALU-1","s":"Cancer (Squamous Cell)","o":"Lung","m":"Adherent","t":"EGFR aptamer","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"CALU-3","s":"Cancer (Adenocarcinoma)","o":"Lung","m":"Adherent","t":"MUC1 aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"CALU-6","s":"Cancer (Anaplastic)","o":"Lung","m":"Adherent","t":"AS1411 (Nucleolin)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"LL/2 (LLC1)","s":"Cancer (Carcinoma)","o":"Lung (Mouse)","m":"Adherent","t":"Nucleolin targeting","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HCT 116","s":"Cancer (Colorectal)","o":"Colon","m":"Adherent","t":"EpCAM aptamer (SYL3C)","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HT-29","s":"Cancer (Adenocarcinoma)","o":"Colon","m":"Adherent","t":"EpCAM aptamer","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Caco-2","s":"Cancer (Adenocarcinoma)","o":"Colon","m":"Adherent","t":"Transferrin Receptor","c":"EMEM + 20% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"SW480","s":"Cancer (Adenocarcinoma)","o":"Colon","m":"Adherent","t":"EpCAM aptamer","c":"L-15 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"SW620","s":"Cancer (Adenocarcinoma)","o":"Colon","m":"Adherent","t":"CD44 aptamer","c":"L-15 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"DLD-1","s":"Cancer (Adenocarcinoma)","o":"Colon","m":"Adherent","t":"EpCAM aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"RKO","s":"Cancer (Carcinoma)","o":"Colon","m":"Adherent","t":"EpCAM aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"LoVo","s":"Cancer (Adenocarcinoma)","o":"Colon","m":"Adherent","t":"EpCAM aptamer","c":"F-12K + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HCT-15","s":"Cancer (Adenocarcinoma)","o":"Colon","m":"Adherent","t":"P-glycoprotein targeting","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"CT26.WT","s":"Cancer (Carcinoma)","o":"Colon (Mouse)","m":"Adherent","t":"EGFR aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"PC-3","s":"Cancer (Adenocarcinoma)","o":"Prostate","m":"Adherent","t":"PSMA aptamer (A10)","c":"F-12K + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"LNCaP","s":"Cancer (Carcinoma)","o":"Prostate","m":"Adherent","t":"PSMA aptamer (A9g)","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"DU 145","s":"Cancer (Carcinoma)","o":"Prostate","m":"Adherent","t":"PSMA aptamer, AS1411","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"VCaP","s":"Cancer (Carcinoma)","o":"Prostate","m":"Adherent","t":"PSMA aptamer","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"22Rv1","s":"Cancer (Carcinoma)","o":"Prostate","m":"Adherent","t":"PSMA aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"MDA PCa 2b","s":"Cancer (Adenocarcinoma)","o":"Prostate","m":"Adherent","t":"PSMA aptamer","c":"BRFF-HPC1 + 20% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"U-87 MG","s":"Cancer (Glioblastoma)","o":"Brain","m":"Adherent","t":"GMT8 aptamer, EGFRvIII","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"LN-229","s":"Cancer (Glioblastoma)","o":"Brain","m":"Adherent","t":"AS1411 (Nucleolin)","c":"DMEM + 5% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"T98G","s":"Cancer (Glioblastoma)","o":"Brain","m":"Adherent","t":"AS1411 (Nucleolin)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"A-172","s":"Cancer (Glioblastoma)","o":"Brain","m":"Adherent","t":"EGFR aptamer","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"U-118 MG","s":"Cancer (Glioblastoma)","o":"Brain","m":"Adherent","t":"AS1411 (Nucleolin)","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"U-138 MG","s":"Cancer (Glioblastoma)","o":"Brain","m":"Adherent","t":"AS1411 (Nucleolin)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"M059K","s":"Cancer (Glioblastoma)","o":"Brain","m":"Adherent","t":"EGFR aptamer","c":"DMEM:F12 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"M059J","s":"Cancer (Glioblastoma)","o":"Brain","m":"Adherent","t":"EGFR aptamer","c":"DMEM:F12 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Rat","n":"C6","s":"Cancer (Glioma)","o":"Brain (Rat)","m":"Adherent","t":"EGFR aptamer","c":"F-12K + 15% HS + 2.5% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"Neuro-2a","s":"Cancer (Neuroblastoma)","o":"Brain (Mouse)","m":"Adherent","t":"GD2 aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"SH-SY5Y","s":"Cancer (Neuroblastoma)","o":"Brain","m":"Adherent","t":"GD2 aptamer","c":"EMEM:F12 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"IMR-32","s":"Cancer (Neuroblastoma)","o":"Brain","m":"Adherent","t":"GD2 aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Jurkat (E6-1)","s":"Cancer (T Cell Leukemia)","o":"Blood","m":"Suspension","t":"sgc8c aptamer (PTK7)","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"K-562","s":"Cancer (CML)","o":"Bone Marrow","m":"Suspension","t":"Transferrin Receptor","c":"IMDM + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"THP-1","s":"Cancer (Monocytic Leukemia)","o":"Blood","m":"Suspension","t":"CD33 aptamer, CD44","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"U-937","s":"Cancer (Lymphoma)","o":"Lymph","m":"Suspension","t":"CD44 aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"Raji","s":"Cancer (Burkitt's Lymphoma)","o":"Blood","m":"Suspension","t":"CD19 aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"Daudi","s":"Cancer (Burkitt's Lymphoma)","o":"Blood","m":"Suspension","t":"CD19 aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"Ramos","s":"Cancer (Burkitt's Lymphoma)","o":"Blood","m":"Suspension","t":"TD05 aptamer (IgM)","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"HL-60","s":"Cancer (Promyelocytic)","o":"Blood","m":"Suspension","t":"CD33 aptamer","c":"IMDM + 20% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"CCRF-CEM","s":"Cancer (ALL)","o":"Blood","m":"Suspension","t":"sgc8c aptamer (PTK7)","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"MOLT-4","s":"Cancer (ALL)","o":"Blood","m":"Suspension","t":"CD7 aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"KG-1","s":"Cancer (AML)","o":"Bone Marrow","m":"Suspension","t":"CD33 aptamer","c":"IMDM + 20% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"NK-92","s":"Cancer (NK Cell Lymphoma)","o":"Blood","m":"Suspension","t":"NKG2D targeting","c":"Alpha-MEM + 12.5% FBS + 12.5% HS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"SUP-B15","s":"Cancer (ALL)","o":"Bone Marrow","m":"Suspension","t":"CD19 aptamer","c":"IMDM + 20% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"NALM-6","s":"Cancer (ALL)","o":"Blood","m":"Suspension","t":"CD19 aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"Karpas-299","s":"Cancer (T Cell Lymphoma)","o":"Blood","m":"Suspension","t":"CD30 aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"SR","s":"Cancer (Large Cell Lymphoma)","o":"Blood","m":"Suspension","t":"CD30 aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"MV-4-11","s":"Cancer (Myelomonocytic)","o":"Blood","m":"Suspension","t":"FLT3 aptamer","c":"IMDM + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"RS4;11","s":"Cancer (ALL)","o":"Blood","m":"Suspension","t":"CD19 aptamer","c":"Alpha-MEM + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"ARH-77","s":"Cancer (Plasma Cell)","o":"Blood","m":"Suspension","t":"CD38 aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"U266B1","s":"Cancer (Multiple Myeloma)","o":"Blood","m":"Suspension","t":"BCMA aptamer","c":"RPMI-1640 + 15% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"RPMI 8226","s":"Cancer (Multiple Myeloma)","o":"Blood","m":"Suspension","t":"BCMA aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"KU812","s":"Cancer (Basophilic Leukemia)","o":"Blood","m":"Suspension","t":"CD33 aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"MEG-01","s":"Cancer (Megakaryoblastic)","o":"Blood","m":"Suspension","t":"CD41 aptamer","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS (Pellet wash)"},{"sp":"Human","n":"PANC-1","s":"Cancer (Epithelioid)","o":"Pancreas","m":"Adherent","t":"MUC1 aptamer, EGFR aptamer","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"BxPC-3","s":"Cancer (Adenocarcinoma)","o":"Pancreas","m":"Adherent","t":"EGFR aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"MIA PaCa-2","s":"Cancer (Carcinoma)","o":"Pancreas","m":"Adherent","t":"MUC1 aptamer","c":"DMEM + 10% FBS + 2.5% HS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"AsPC-1","s":"Cancer (Adenocarcinoma)","o":"Pancreas","m":"Adherent","t":"EGFR aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Capan-1","s":"Cancer (Adenocarcinoma)","o":"Pancreas","m":"Adherent","t":"MUC1 aptamer","c":"IMDM + 20% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Capan-2","s":"Cancer (Adenocarcinoma)","o":"Pancreas","m":"Adherent","t":"MUC1 aptamer","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"CFPAC-1","s":"Cancer (Adenocarcinoma)","o":"Pancreas","m":"Adherent","t":"CFTR targeting","c":"IMDM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"SK-OV-3","s":"Cancer (Adenocarcinoma)","o":"Ovary","m":"Adherent","t":"HER2 aptamer, Folate Receptor","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"OVCAR-3","s":"Cancer (Adenocarcinoma)","o":"Ovary","m":"Adherent","t":"MUC16 (CA125) targeting","c":"RPMI-1640 + 20% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"ES-2","s":"Cancer (Clear Cell)","o":"Ovary","m":"Adherent","t":"EGFR aptamer","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"PA-1","s":"Cancer (Teratocarcinoma)","o":"Ovary","m":"Adherent","t":"Folate Receptor","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"TOV-112D","s":"Cancer (Adenocarcinoma)","o":"Ovary","m":"Adherent","t":"MUC16 targeting","c":"MCDB 105:M199 + 15% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"TOV-21G","s":"Cancer (Adenocarcinoma)","o":"Ovary","m":"Adherent","t":"MUC16 targeting","c":"MCDB 105:M199 + 15% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Caov-3","s":"Cancer (Adenocarcinoma)","o":"Ovary","m":"Adherent","t":"Folate Receptor","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"OV-90","s":"Cancer (Adenocarcinoma)","o":"Ovary","m":"Adherent","t":"MUC16 targeting","c":"MCDB 105:M199 + 15% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"A375","s":"Cancer (Melanoma)","o":"Skin","m":"Adherent","t":"MC1R aptamer","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"A431","s":"Cancer (Epidermoid)","o":"Skin","m":"Adherent","t":"EGFR aptamer","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"SK-MEL-28","s":"Cancer (Melanoma)","o":"Skin","m":"Adherent","t":"MC1R aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"UACC-62","s":"Cancer (Melanoma)","o":"Skin","m":"Adherent","t":"MC1R aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"B16-F10","s":"Cancer (Melanoma)","o":"Skin (Mouse)","m":"Adherent","t":"MC1R aptamer","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"G-361","s":"Cancer (Melanoma)","o":"Skin","m":"Adherent","t":"MC1R aptamer","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"WM115","s":"Cancer (Melanoma)","o":"Skin","m":"Adherent","t":"MC1R aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"WM266-4","s":"Cancer (Melanoma)","o":"Skin","m":"Adherent","t":"MC1R aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"MeWo","s":"Cancer (Melanoma)","o":"Skin","m":"Adherent","t":"MC1R aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HepG2","s":"Cancer (Hepatocellular)","o":"Liver","m":"Adherent","t":"ASGPR (GalNAc targeting)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Hep3B","s":"Cancer (Hepatocellular)","o":"Liver","m":"Adherent","t":"ASGPR (GalNAc)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"SNU-182","s":"Cancer (Hepatocellular)","o":"Liver","m":"Adherent","t":"ASGPR (GalNAc)","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"PLC/PRF/5","s":"Cancer (Hepatoma)","o":"Liver","m":"Adherent","t":"ASGPR (GalNAc)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"SK-HEP-1","s":"Cancer (Adenocarcinoma)","o":"Liver","m":"Adherent","t":"CD44 aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"Hepa 1-6","s":"Cancer (Hepatoma)","o":"Liver (Mouse)","m":"Adherent","t":"ASGPR targeting","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HeLa","s":"Cancer (Adenocarcinoma)","o":"Cervix","m":"Adherent","t":"Folate Receptor, AS1411","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"SiHa","s":"Cancer (Squamous Cell)","o":"Cervix","m":"Adherent","t":"Folate Receptor","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"CaSki","s":"Cancer (Carcinoma)","o":"Cervix","m":"Adherent","t":"EGFR aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"C33A","s":"Cancer (Carcinoma)","o":"Cervix","m":"Adherent","t":"EGFR aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"786-O","s":"Cancer (Adenocarcinoma)","o":"Kidney","m":"Adherent","t":"CAIX aptamer","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Caki-1","s":"Cancer (Carcinoma)","o":"Kidney","m":"Adherent","t":"CAIX aptamer","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"ACHN","s":"Cancer (Adenocarcinoma)","o":"Kidney","m":"Adherent","t":"CAIX aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"T24","s":"Cancer (Transitional Cell)","o":"Bladder","m":"Adherent","t":"EGFR aptamer","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"RT4","s":"Cancer (Transitional Cell)","o":"Bladder","m":"Adherent","t":"EGFR aptamer","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"UM-UC-3","s":"Cancer (Transitional Cell)","o":"Bladder","m":"Adherent","t":"EGFR aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"MG-63","s":"Cancer (Osteosarcoma)","o":"Bone","m":"Adherent","t":"Osteocalcin targeting","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Saos-2","s":"Cancer (Osteosarcoma)","o":"Bone","m":"Adherent","t":"Osteocalcin targeting","c":"McCoy's 5a + 15% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"U-2 OS","s":"Cancer (Osteosarcoma)","o":"Bone","m":"Adherent","t":"CD44 aptamer","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HT-1080","s":"Cancer (Fibrosarcoma)","o":"Connective","m":"Adherent","t":"CD44 aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"KATO III","s":"Cancer (Carcinoma)","o":"Gastric","m":"Adherent","t":"HER2 aptamer","c":"IMDM + 20% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"AGS","s":"Cancer (Adenocarcinoma)","o":"Gastric","m":"Adherent","t":"MUC1 aptamer","c":"F-12K + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"FaDu","s":"Cancer (Squamous Cell)","o":"Head/Neck","m":"Adherent","t":"EGFR aptamer","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HEC-1-A","s":"Cancer (Adenocarcinoma)","o":"Endometrium","m":"Adherent","t":"Folate Receptor","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HEK-293","s":"Normal (Ad5 Transformed)","o":"Kidney","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HEK-293T","s":"Normal (SV40 Transformed)","o":"Kidney","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"MRC-5","s":"Normal (Fibroblast)","o":"Lung","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"WI-38","s":"Normal (Fibroblast)","o":"Lung","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"BEAS-2B","s":"Normal (Epithelial)","o":"Lung/Airway","m":"Adherent","t":"N/A (Control Line)","c":"BEGM Kit","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"ARPE-19","s":"Normal (Epithelial)","o":"Eye (Retina)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM:F12 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HK-2","s":"Normal (Proximal Tubule)","o":"Kidney","m":"Adherent","t":"N/A (Control Line)","c":"K-SFM + BPE + EGF","d":"0.05% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"CCD 841 CoN","s":"Normal (Epithelial)","o":"Colon","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"BJ","s":"Normal (Fibroblast)","o":"Skin","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Detroit 551","s":"Normal (Fibroblast)","o":"Skin","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"IMR-90","s":"Normal (Fibroblast)","o":"Lung","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Hs27","s":"Normal (Fibroblast)","o":"Skin","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"THLE-2","s":"Normal (Epithelial, SV40)","o":"Liver","m":"Adherent","t":"N/A (Control Line)","c":"BEGM Kit + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"THLE-3","s":"Normal (Epithelial, SV40)","o":"Liver","m":"Adherent","t":"N/A (Control Line)","c":"BEGM Kit + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"RWPE-1","s":"Normal (Epithelial, HPV)","o":"Prostate","m":"Adherent","t":"N/A (Control Line)","c":"K-SFM + BPE + EGF","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"hTERT RPE-1","s":"Normal (Retinal, hTERT)","o":"Eye","m":"Adherent","t":"N/A (Control Line)","c":"DMEM:F12 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"MCF 10A","s":"Normal (Fibrocystic)","o":"Breast","m":"Adherent","t":"N/A (Control Line)","c":"MEBM Base + MEGM Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"MCF-12A","s":"Normal (Fibrocystic)","o":"Breast","m":"Adherent","t":"N/A (Control Line)","c":"DMEM:F12 + 5% HS + EGF","d":"0.05% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"hTERT-HME1","s":"Normal (hTERT)","o":"Breast","m":"Adherent","t":"N/A (Control Line)","c":"MEBM Base + MEGM Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"hTERT-HPNE","s":"Normal (hTERT)","o":"Pancreas","m":"Adherent","t":"N/A (Control Line)","c":"M3 Base Medium + 5% FBS","d":"0.05% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"hTERT-BJ-5ta","s":"Normal (hTERT)","o":"Skin (Foreskin)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM:M199 + 10% FBS","d":"0.05% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HBL-100","s":"Normal (SV40)","o":"Breast","m":"Adherent","t":"N/A (Control Line)","c":"McCoy's 5a + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"Hs 578Bst","s":"Normal (Fibroblast)","o":"Breast","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% FBS + EGF","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"CCD-18Co","s":"Normal (Fibroblast)","o":"Colon","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Human","n":"HUVEC (PCS-100-010)","s":"Normal (Primary Endothelial)","o":"Umbilical Vein","m":"Adherent","t":"N/A (Control Line)","c":"Vascular Basal + Endothelial Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS / HEPES"},{"sp":"Human","n":"Primary Hepatocytes","s":"Normal (Primary Epithelial)","o":"Liver","m":"Adherent","t":"N/A (Control Line)","c":"Hepatocyte Basal + Growth Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Bronchial Epi","s":"Normal (Primary Epithelial)","o":"Lung/Airway","m":"Adherent","t":"N/A (Control Line)","c":"Airway Basal Medium + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS / HEPES"},{"sp":"Human","n":"Primary Astrocytes","s":"Normal (Primary Glial)","o":"Brain","m":"Adherent","t":"N/A (Control Line)","c":"Astrocyte Basal + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Dermal Fibros","s":"Normal (Primary Fibroblast)","o":"Skin","m":"Adherent","t":"N/A (Control Line)","c":"Fibroblast Basal + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Melanocytes","s":"Normal (Primary)","o":"Skin","m":"Adherent","t":"N/A (Control Line)","c":"Dermal Cell Basal + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Osteoblasts","s":"Normal (Primary)","o":"Bone","m":"Adherent","t":"N/A (Control Line)","c":"Osteocyte Basal + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Corneal Epi","s":"Normal (Primary)","o":"Eye","m":"Adherent","t":"N/A (Control Line)","c":"Corneal Basal + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Renal Proximal","s":"Normal (Primary)","o":"Kidney","m":"Adherent","t":"N/A (Control Line)","c":"Renal Epithelial Basal + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Mammary Epi","s":"Normal (Primary)","o":"Breast","m":"Adherent","t":"N/A (Control Line)","c":"Mammary Epithelial Basal + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Prostate Epi","s":"Normal (Primary)","o":"Prostate","m":"Adherent","t":"N/A (Control Line)","c":"Prostate Epithelial Basal + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Skeletal Myo","s":"Normal (Primary)","o":"Muscle","m":"Adherent","t":"N/A (Control Line)","c":"Skeletal Muscle Basal + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Cardiomyocytes","s":"Normal (Primary)","o":"Heart","m":"Adherent","t":"N/A (Control Line)","c":"Cardiomyocyte Maintenance Medium","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Keratinocytes","s":"Normal (Primary)","o":"Skin","m":"Adherent","t":"N/A (Control Line)","c":"Keratinocyte Basal + Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Aortic Endo","s":"Normal (Primary)","o":"Aorta","m":"Adherent","t":"N/A (Control Line)","c":"Vascular Basal + Endothelial Kit","d":"0.05% Trypsin-EDTA","w":"1X D-PBS"},{"sp":"Human","n":"Primary Macrophages","s":"Normal (Primary)","o":"Blood","m":"Adherent","t":"N/A (Control Line)","c":"Macrophage Base Medium","d":"Cell Scraper","w":"1X D-PBS"},{"sp":"Human","n":"Primary T-Cells (CD4+)","s":"Normal (Primary)","o":"Blood","m":"Suspension","t":"N/A (Control Line)","c":"RPMI-1640 + 10% FBS + IL-2","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Human","n":"Primary B-Cells","s":"Normal (Primary)","o":"Blood","m":"Suspension","t":"N/A (Control Line)","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Human","n":"Primary NK Cells","s":"Normal (Primary)","o":"Blood","m":"Suspension","t":"N/A (Control Line)","c":"RPMI-1640 + 10% FBS + IL-2","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Human","n":"BM-MSCs","s":"Normal (Primary Stem)","o":"Bone Marrow","m":"Adherent","t":"N/A (Control Line)","c":"Mesenchymal Stem Cell Basal + Kit","d":"Accutase","w":"1X D-PBS"},{"sp":"Human","n":"Adipose-MSCs","s":"Normal (Primary Stem)","o":"Adipose","m":"Adherent","t":"N/A (Control Line)","c":"Mesenchymal Stem Cell Basal + Kit","d":"Accutase","w":"1X D-PBS"},{"sp":"Human","n":"Umbilical-MSCs","s":"Normal (Primary Stem)","o":"Umbilical Cord","m":"Adherent","t":"N/A (Control Line)","c":"Mesenchymal Stem Cell Basal + Kit","d":"Accutase","w":"1X D-PBS"},{"sp":"Human","n":"Neural Stem Cells","s":"Normal (Primary Stem)","o":"Brain","m":"Adherent","t":"N/A (Control Line)","c":"NSC Basal Medium + Proliferation Kit","d":"Accutase","w":"1X D-PBS"},{"sp":"Human","n":"Human iPSCs","s":"Normal (Stem Cell)","o":"Skin (Reprogrammed)","m":"Adherent","t":"N/A (Control Line)","c":"mTeSR1 / Pluripotent Medium","d":"Accutase / EDTA alone","w":"1X D-PBS"},{"sp":"Human","n":"H9 (ESCs)","s":"Normal (Embryonic Stem)","o":"Embryo","m":"Adherent","t":"N/A (Control Line)","c":"mTeSR1 / Pluripotent Medium","d":"Accutase / EDTA alone","w":"1X D-PBS"},{"sp":"Human","n":"H1 (ESCs)","s":"Normal (Embryonic Stem)","o":"Embryo","m":"Adherent","t":"N/A (Control Line)","c":"mTeSR1 / Pluripotent Medium","d":"Accutase / EDTA alone","w":"1X D-PBS"},{"sp":"Mouse","n":"NIH/3T3","s":"Normal (Fibroblast)","o":"Embryo (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% Calf Serum","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"3T3-Swiss albino","s":"Normal (Fibroblast)","o":"Embryo (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% Bovine Calf Serum","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Hamster","n":"BHK-21","s":"Normal (Fibroblast)","o":"Kidney (Hamster)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Monkey","n":"Vero","s":"Normal (Epithelial)","o":"Kidney (Monkey)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Hamster","n":"CHO-K1","s":"Normal (Epithelial)","o":"Ovary (Hamster)","m":"Adherent","t":"N/A (Control Line)","c":"F-12K + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"C2C12","s":"Normal (Myoblast)","o":"Muscle (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"L-929","s":"Normal (Fibroblast)","o":"Connective (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% Horse Serum","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"3T3-L1","s":"Normal (Preadipocyte)","o":"Embryo (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% Bovine Calf Serum","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Dog","n":"MDCK","s":"Normal (Epithelial)","o":"Kidney (Dog)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Monkey","n":"COS-7","s":"Normal (SV40)","o":"Kidney (Monkey)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Monkey","n":"COS-1","s":"Normal (SV40)","o":"Kidney (Monkey)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Rat","n":"H9c2(2-1)","s":"Normal (Myoblast)","o":"Heart (Rat)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Rat","n":"NRK-52E","s":"Normal (Epithelial)","o":"Kidney (Rat)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 5% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Rat","n":"NRK-49F","s":"Normal (Fibroblast)","o":"Kidney (Rat)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 5% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Bovine","n":"MDBK (NBL-1)","s":"Normal (Epithelial)","o":"Kidney (Bovine)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% Horse Serum","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Feline","n":"CRFK","s":"Normal (Epithelial)","o":"Kidney (Feline)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% Horse Serum","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Pig","n":"LLC-PK1","s":"Normal (Epithelial)","o":"Kidney (Pig)","m":"Adherent","t":"N/A (Control Line)","c":"Medium 199 + 3% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Pig","n":"PK-15","s":"Normal (Epithelial)","o":"Kidney (Pig)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"TM3","s":"Normal (Leydig)","o":"Testis (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM:F12 + 5% HS + 5% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"TM4","s":"Normal (Sertoli)","o":"Testis (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM:F12 + 5% HS + 5% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"Primary MEF","s":"Normal (Primary)","o":"Embryo (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 15% FBS","d":"0.05% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Rat","n":"Primary Rat Astro","s":"Normal (Primary)","o":"Brain (Rat)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% FBS","d":"0.05% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Rat","n":"Primary Rat Neuron","s":"Normal (Primary)","o":"Brain (Rat)","m":"Adherent","t":"N/A (Control Line)","c":"Neurobasal + B-27","d":"N/A (Do not passage)","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"Primary Mouse Hep","s":"Normal (Primary)","o":"Liver (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"Williams' Medium E","d":"0.05% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Rabbit","n":"RK13","s":"Normal (Epithelial)","o":"Kidney (Rabbit)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"McCoy","s":"Normal (Fibroblast)","o":"Synovial (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Potoroo","n":"PtK1","s":"Normal (Epithelial)","o":"Kidney (Potoroo)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Potoroo","n":"PtK2","s":"Normal (Epithelial)","o":"Kidney (Potoroo)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Pig","n":"ST","s":"Normal (Testis)","o":"Testis (Pig)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Bovine","n":"EBTr","s":"Normal (Trachea)","o":"Trachea (Bovine)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mink","n":"Mv1Lu","s":"Normal (Epithelial)","o":"Lung (Mink)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Monkey","n":"BGMK","s":"Normal (Epithelial)","o":"Kidney (Monkey)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Monkey","n":"LLC-MK2","s":"Normal (Epithelial)","o":"Kidney (Monkey)","m":"Adherent","t":"N/A (Control Line)","c":"Medium 199 + 1% Horse Serum","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Monkey","n":"CV-1","s":"Normal (Fibroblast)","o":"Kidney (Monkey)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Monkey","n":"BS-C-1","s":"Normal (Epithelial)","o":"Kidney (Monkey)","m":"Adherent","t":"N/A (Control Line)","c":"EMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Hamster","n":"V79-4","s":"Normal (Fibroblast)","o":"Lung (Hamster)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Hamster","n":"CHO-S","s":"Normal (Epithelial)","o":"Ovary (Hamster)","m":"Suspension","t":"N/A (Control Line)","c":"CD CHO Medium","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Hamster","n":"CHO-DG44","s":"Normal (Epithelial)","o":"Ovary (Hamster)","m":"Suspension","t":"N/A (Control Line)","c":"CD DG44 Medium","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Mouse","n":"YAC-1","s":"Normal (Lymphoma)","o":"Blood (Mouse)","m":"Suspension","t":"N/A (Control Line)","c":"RPMI-1640 + 10% FBS","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Mouse","n":"WEHI-231","s":"Normal (B Cell)","o":"Blood (Mouse)","m":"Suspension","t":"N/A (Control Line)","c":"RPMI-1640 + 10% FBS + 0.05 mM 2-ME","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Mouse","n":"Ba/F3","s":"Normal (Pro-B Cell)","o":"Blood (Mouse)","m":"Suspension","t":"N/A (Control Line)","c":"RPMI-1640 + 10% FBS + IL-3","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Mouse","n":"32D clone 3","s":"Normal (Myeloblast)","o":"Bone Marrow (Mouse)","m":"Suspension","t":"N/A (Control Line)","c":"RPMI-1640 + 10% FBS + IL-3","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Mouse","n":"FDCP-1","s":"Normal (Myeloid)","o":"Bone Marrow (Mouse)","m":"Suspension","t":"N/A (Control Line)","c":"DMEM + 10% FBS + IL-3","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Mouse","n":"CTLL-2","s":"Normal (T Cell)","o":"Blood (Mouse)","m":"Suspension","t":"N/A (Control Line)","c":"RPMI-1640 + 10% FBS + IL-2","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Mouse","n":"HT-2","s":"Normal (T Cell)","o":"Blood (Mouse)","m":"Suspension","t":"N/A (Control Line)","c":"RPMI-1640 + 10% FBS + IL-2","d":"Centrifugation","w":"1X D-PBS"},{"sp":"Mouse","n":"OP9","s":"Normal (Stromal)","o":"Bone Marrow (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"Alpha-MEM + 20% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"ST2","s":"Normal (Stromal)","o":"Bone Marrow (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"RPMI-1640 + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"},{"sp":"Mouse","n":"PA317","s":"Normal (Fibroblast)","o":"Embryo (Mouse)","m":"Adherent","t":"N/A (Control Line)","c":"DMEM + 10% FBS","d":"0.25% Trypsin-EDTA","w":"1X D-PBS (w/o Ca/Mg)"}];
+
+</script>
+<script>
+"use strict";
+const { el, $, $$ } = BW;
+const mine = () => BW.store.get("celldb-mine", []);
+const cat = x => /cancer|tumou?r|carcinoma|sarcoma|leuk|lymphoma|melanoma|myeloma|blastoma/i.test(x.s) ? "Cancer" : /primary/i.test(x.s) ? "Primary / normal" : /stem|ips|esc/i.test(x.s) ? "Stem cells" : "Normal / immortalised";
+let DATA = [], F = { Category: new Set(), Species: new Set(), Growth: new Set(), Organ: new Set() }, sortK = "n", asc = true, cur = null;
+function load() {
+  DATA = (window.CELL_LINES || []).concat(mine().map(x => Object.assign({ user: true }, x)));
+  DATA.forEach(x => { x.cat = cat(x); x.organ = x.o.replace(/\s*\([^)]*\)\s*$/, ""); x.grow = /susp/i.test(x.m) ? "Suspension" : /adher/i.test(x.m) ? "Adherent" : x.m; });
+}
+const keyOf = { Category: "cat", Species: "sp", Growth: "grow", Organ: "organ" };
+function facets() {
+  for (const [id, k] of [["fCat", "Category"], ["fSp", "Species"], ["fM", "Growth"], ["fO", "Organ"]]) {
+    const box = $("#" + id); box.innerHTML = "";
+    const counts = {}; DATA.forEach(x => counts[x[keyOf[k]]] = (counts[x[keyOf[k]]] || 0) + 1);
+    Object.keys(counts).sort((a, b) => counts[b] - counts[a]).forEach(v => {
+      const c = el("input", { type: "checkbox", checked: F[k].has(v) || null, onchange: e => { e.target.checked ? F[k].add(v) : F[k].delete(v); render(); } });
+      box.append(el("label", {}, [c, el("span", { text: v }), el("span", { class: "c", text: counts[v] })]));
+    });
+  }
+}
+function filtered() {
+  const q = $("#q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return DATA.filter(x => {
+    for (const k in F) if (F[k].size && !F[k].has(x[keyOf[k]])) return false;
+    const hay = [x.n, x.s, x.o, x.sp, x.m, x.t, x.c, x.d, x.w, x.notes].join(" ").toLowerCase();
+    return q.every(w => hay.includes(w));
+  }).sort((a, b) => (a[sortK] || "").localeCompare(b[sortK] || "", undefined, { numeric: true }) * (asc ? 1 : -1));
+}
+const COLS = [["n", "Cell line"], ["s", "Type"], ["o", "Organ"], ["sp", "Species"], ["m", "Growth"], ["c", "Medium"]];
+function render() {
+  const rows = filtered(); $("#count").textContent = rows.length + " / " + DATA.length + " lines";
+  const t = $("#tbl"); t.innerHTML = "";
+  t.append(el("thead", {}, el("tr", {}, COLS.map(([k, l]) => el("th", { style: { cursor: "pointer" }, text: l + (sortK === k ? (asc ? " ▲" : " ▼") : ""), onclick: () => { asc = sortK === k ? !asc : true; sortK = k; render(); } })))));
+  const tb = el("tbody");
+  rows.forEach(x => tb.append(el("tr", { class: cur === x ? "sel" : "", onclick: () => { cur = x; show(x); render(); } }, [
+    el("td", {}, [el("b", { text: x.n }), x.user ? el("span", { class: "pill y", style: { marginLeft: "6px" }, text: "mine" }) : null]),
+    el("td", {}, el("span", { class: "pill " + (x.cat === "Cancer" ? "r" : "g"), text: x.s })),
+    el("td", { text: x.o }), el("td", { text: x.sp }), el("td", { text: x.m }), el("td", { text: x.c })])));
+  t.append(tb);
+}
+function show(x) {
+  const d = $("#det"); d.innerHTML = "";
+  const kv = (k, v) => [el("b", { text: k }), el("span", { text: v || "—" })];
+  d.append(el("h2", { text: x.n }), el("div", { class: "row" }, [el("span", { class: "pill " + (x.cat === "Cancer" ? "r" : "g"), text: x.cat }), el("span", { class: "pill", text: x.sp }), el("span", { class: "pill b", text: x.grow })]),
+    el("div", { class: "kv" }, [].concat(kv("Type", x.s), kv("Organ / tissue", x.o), kv("Species", x.sp), kv("Growth", x.m), kv("Targets / use", x.t))),
+    el("div", { class: "sec stack" }, [el("h3", { text: "Culture" }), el("div", { class: "kv" }, [].concat(kv("Medium", x.c), kv("Detachment", x.d), kv("Wash", x.w)))]),
+    el("div", { class: "sec stack" }, [el("h3", { text: "Routine passaging" }), el("ol", { style: { margin: 0, paddingLeft: "18px", fontSize: "13px" } },
+      (/susp/i.test(x.m) ? ["Count cells and check viability (trypan blue).", "Spin 300 × g, 5 min; resuspend in fresh pre-warmed " + x.c + ".", "Re-seed within the supplier's recommended density range.", "Incubate 37 °C, 5 % CO₂ unless the medium is CO₂-independent (e.g. L-15)."]
+      : ["Aspirate medium; rinse with " + x.w + ".", "Add " + x.d + " and incubate at 37 °C until cells round up (check every 2–3 min).", "Neutralise with serum-containing medium, collect, spin 300 × g, 5 min.", "Resuspend in " + x.c + ", count, and seed at the split ratio on the datasheet."]).map(s => el("li", { text: s })))]),
+    x.notes ? el("div", { class: "flash", text: x.notes }) : null,
+    el("div", { class: "sec row" }, [
+      el("a", { class: "btn sm", href: "https://www.cellosaurus.org/search?input=" + encodeURIComponent(x.n), target: "_blank", rel: "noopener", text: "Cellosaurus ↗" }),
+      el("a", { class: "btn sm", href: "https://www.atcc.org/search#q=" + encodeURIComponent(x.n), target: "_blank", rel: "noopener", text: "ATCC ↗" }),
+      el("button", { class: "btn sm", text: "Use in counting calculator", onclick: () => parent.postMessage({ bw: "go", to: "culture-counting" }, "*") }),
+      x.user ? el("button", { class: "btn sm danger", text: "Delete", onclick: () => { BW.store.set("celldb-mine", mine().filter(m => m.n !== x.n)); load(); facets(); cur = null; $("#det").innerHTML = ""; render(); } }) : null
+    ]));
+}
+$("#q").addEventListener("input", render);
+$("#bReset").onclick = () => { for (const k in F) F[k].clear(); $("#q").value = ""; facets(); render(); };
+$("#bCsv").onclick = () => BW.saveText(BW.toCSV([["Cell line", "Type", "Organ", "Species", "Growth", "Targets/use", "Medium", "Detachment", "Wash"]].concat(filtered().map(x => [x.n, x.s, x.o, x.sp, x.m, x.t, x.c, x.d, x.w]))), "cell_lines.csv", "text/csv");
+$("#bAdd").onclick = () => {
+  const f = {}; const fields = [["n", "Name"], ["s", "Type (e.g. Cancer (Carcinoma) / Normal (Epithelial))"], ["o", "Organ / tissue"], ["sp", "Species"], ["m", "Growth (Adherent / Suspension)"], ["t", "Targets / use"], ["c", "Medium"], ["d", "Detachment"], ["w", "Wash buffer"], ["notes", "Notes"]];
+  const g = el("div", { class: "grid2" }); fields.forEach(([k, l]) => { f[k] = el("input", { type: "text" }); g.append(el("label", { class: "lbl", text: l }), f[k]); });
+  const m = BW.modal("Add a cell line", [el("div", { class: "hint", text: "Saved in this browser only. Export CSV to keep a copy." }), g], [el("button", { class: "btn pri", text: "Save", onclick: () => {
+    const o = {}; for (const k in f) o[k] = f[k].value.trim(); if (!o.n) return BW.toast("Name is required");
+    o.sp = o.sp || "Human"; o.m = o.m || "Adherent"; ["s", "o", "t", "c", "d", "w"].forEach(k => o[k] = o[k] || "—");
+    BW.store.set("celldb-mine", mine().concat(o)); load(); facets(); render(); m.close(); } })], { width: "560px" });
+};
+addEventListener("message", e => { if (e.data && e.data.bw === "find") { $("#q").value = e.data.q; render(); const x = DATA.find(d => d.n === e.data.q); if (x) { cur = x; show(x); render(); } } });
+load(); facets();
+const pre = BW.store.get("celldb-q", ""); if (pre) { $("#q").value = pre; BW.store.set("celldb-q", ""); }
+render();
+const first = filtered()[0]; if (pre && first) { cur = first; show(first); render(); }
+</script></body></html>

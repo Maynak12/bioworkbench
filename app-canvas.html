@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BioCanvas — BioWorkbench</title>
+<style data-src="assets/bw.css">
+@import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* BioWorkbench — shared design system (Primer-inspired: grey panels, black text)
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+:root{
+  --bg:#ffffff; --panel:#f6f8fa; --panel-2:#eaeef2; --line:#d0d7de; --line-2:#afb8c1;
+  --ink:#000000; --ink-2:#1f2328; --muted:#3d444d;
+  --accent:#0969da; --accent-soft:#ddf4ff; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  --r:8px; --sh:0 1px 0 rgba(31,35,40,.04),0 1px 3px rgba(31,35,40,.08);
+  --font:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;color:var(--ink);font-weight:600}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:14px} h4{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+[hidden]{display:none!important}
+
+/* buttons & inputs */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;font:500 13px var(--font);
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(31,35,40,.04)}
+.btn:hover{background:var(--panel-2);border-color:var(--line-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#1f883d;border-color:rgba(31,35,40,.15);color:#fff}
+.btn.pri:hover{background:#1a7f37}
+.btn.blue{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:24px;padding:0 8px;font-size:12px}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:#0550ae}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--panel-2)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:13px var(--font);color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-height:30px}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:120px;resize:vertical;padding:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+input[type=range]{accent-color:var(--accent)}
+input[type=number]{width:90px}
+label{color:var(--ink)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* layout */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.topbar .title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.topbar .sp{flex:1}
+.work{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;min-height:0}
+.work.two{grid-template-columns:300px minmax(0,1fr)}
+.work.one{grid-template-columns:minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side.right{border-right:none;border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.box>h3{font-size:13px;display:flex;align-items:center;gap:6px}
+.box>h3 .r{margin-left:auto;display:flex;gap:4px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>.grow{flex:1}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scroll{overflow:auto;min-height:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* tabs (underline, GitHub style) */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;background:var(--panel);flex:none;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font:500 13px var(--font);color:var(--ink);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{background:var(--panel-2);border-radius:6px 6px 0 0}
+.tab.on{border-bottom-color:#fd8c73;font-weight:600}
+.pane{display:none;flex:1;min-height:0}
+.pane.on{display:flex}
+
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap;color:var(--ink)}
+table.t th{background:var(--panel);font-weight:600;position:sticky;top:0;z-index:1}
+table.t td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f6f8fa}
+
+/* label / counter pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;height:20px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pill.g{background:#dafbe1;border-color:#4ac26b66} .pill.r{background:#ffebe9;border-color:#ff818266}
+.pill.b{background:var(--accent-soft);border-color:#54aeff66} .pill.y{background:#fff8c5;border-color:#d4a72c66}
+.chip{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+/* canvas viewer */
+.viewer{flex:1;position:relative;background:#0d1117;overflow:hidden;min-height:0}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.viewer .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e6edf3;padding:24px}
+.viewer .empty b{font-size:16px;display:block;margin-bottom:6px}
+.statusbar{display:flex;gap:8px;align-items:center;padding:5px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;flex:none;flex-wrap:wrap}
+
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(31,35,40,.5);display:grid;place-items:center;z-index:100;padding:20px}
+.modal{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(140,149,159,.3);max-width:min(860px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+.modal header h2{font-size:15px;flex:1}
+.modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--panel)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:200;box-shadow:var(--sh)}
+.drop{position:fixed;inset:0;border:3px dashed var(--accent);background:rgba(221,244,255,.85);display:grid;place-items:center;font-size:20px;font-weight:600;color:#0550ae;z-index:150}
+
+.flash{padding:10px 14px;border:1px solid #54aeff66;background:var(--accent-soft);border-radius:6px;color:var(--ink)}
+.flash.warn{border-color:#d4a72c66;background:#fff8c5}
+.flash.err{border-color:#ff818266;background:#ffebe9}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px}
+.kv b{font-weight:600}
+.result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
+.big{font-size:22px;font-weight:600;font-family:var(--mono)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.calc h3{font-size:14px}
+.calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
+.copyright{font-size:11px;color:var(--muted)}
+@media (max-width:1000px){.work{grid-template-columns:1fr}.side{max-height:40vh}}
+@media print{.topbar,.side,.tabs,.statusbar{display:none!important}}
+
+/* motion: respond to user actions only */
+.mask{animation:bwFade .14s ease-out}
+.modal{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes bwFade{from{opacity:0}}
+@keyframes bwRise{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.btn{transition:background-color .12s,border-color .12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── likes, feedback and privacy (bw-engage.js) ── */
+.bwe-bar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 20px rgba(31,35,40,.18);font:600 13px var(--font);color:var(--ink)}
+.bwe-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;color:var(--ink);transition:background .12s}
+.bwe-bar button:hover{background:var(--panel-2)}
+.bwe-bar button:focus-visible,.bwe-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bwe-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.bwe-like.on{color:#cf222e}.bwe-like.on svg{fill:#cf222e;stroke:#cf222e}
+.bwe-like.pop svg{animation:bwePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bwePop{0%{transform:scale(.7)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+.bwe-rating{display:inline-flex;align-items:center;gap:4px;padding:0 8px;color:var(--ink)}
+.bwe-rating[hidden]{display:none}.bwe-rating svg{fill:#d4a72c;stroke:#d4a72c;width:15px;height:15px}.bwe-rating small{color:var(--muted);font-weight:500}
+.bwe-bar .bwe-fb{background:#1f2328;color:#fff}.bwe-bar .bwe-fb:hover{background:#000}
+@media (max-width:640px){.bwe-fb span{display:none}.bwe-bar{right:10px;bottom:10px}}
+@media print{.bwe-bar{display:none}}
+.bwe-back{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(31,35,40,.5);animation:bwFade .14s ease-out}
+.bwe-modal{position:relative;width:min(520px,100%);max-height:94vh;overflow:auto;padding:24px 24px 18px;border-radius:12px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 36px rgba(31,35,40,.3)}
+.bwe-modal h2{margin:0 0 4px;font-size:18px}.bwe-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.bwe-x{all:unset;position:absolute;top:12px;right:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:22px}.bwe-x:hover{background:var(--panel-2)}
+.bwe-stars{display:flex;gap:2px;margin-bottom:10px}
+.bwe-star{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:#d0d7de;transition:transform .12s,color .12s}.bwe-star svg{width:28px;height:28px;fill:currentColor}.bwe-star:hover{transform:scale(1.12)}.bwe-star.on{color:#d4a72c}
+.bwe-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bwe-cat{all:unset;cursor:pointer;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:#fff;color:var(--ink)}.bwe-cat.on{background:var(--panel-2);border-color:#000}
+.bwe-text,.bwe-contact{width:100%;margin-bottom:8px;padding:9px 11px;border-radius:6px;font:13px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);resize:vertical}
+.bwe-text:focus,.bwe-contact:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+.bwe-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.bwe-note{font-size:12px;color:var(--muted)}
+.bwe-err{margin:0 0 8px;padding:8px 10px;border-radius:6px;background:#ffebe9;border:1px solid #ff818266;font-size:12.5px}
+.bwe-send{all:unset;cursor:pointer;flex:none;padding:8px 18px;border-radius:6px;font-weight:600;font-size:13px;background:#1f883d;color:#fff}.bwe-send:hover{background:#1a7f37}.bwe-send[disabled]{opacity:.6;cursor:progress}
+.bwe-done{text-align:center;padding:14px 0 4px}.bwe-tick{width:54px;height:54px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;font-size:26px;color:#fff;background:#1a7f37}
+.bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
+
+</style>
+<style>
+ html,body{height:100%} body{display:flex;flex-direction:column;overflow:hidden}
+ .work{grid-template-columns:270px minmax(0,1fr) 250px;flex:1;min-height:0}
+ #board{width:100%;height:100%;background:#fff;touch-action:none;display:block}
+ .stage{position:relative;flex:1;min-height:0;background:#eef0f3;background-image:radial-gradient(#cfd4da 1px,transparent 1px);background-size:20px 20px}
+ .tool{display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+ .lib{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:auto;padding:2px;align-content:start}
+ .li{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:#fff;padding:4px;cursor:grab;text-align:center;font-size:10.5px;line-height:1.2;color:#000}
+ .li:hover{border-color:var(--accent);background:var(--accent-soft)} .li svg{width:100%;height:50px;display:block;margin-bottom:2px}
+ .cats{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+ .side .box{display:flex;flex-direction:column;min-height:0}
+ #libbox{flex:1;overflow:hidden} .sw{width:26px;height:26px;border-radius:5px;border:1px solid #888;cursor:pointer;padding:0}
+ .swr{display:flex;flex-wrap:wrap;gap:4px} .pr{display:grid;grid-template-columns:70px 1fr;gap:6px;align-items:center;font-size:12.5px}
+ .pr input[type=color]{width:100%;height:26px;padding:0;border:1px solid var(--line);border-radius:5px}
+ .hintbar{position:absolute;left:10px;bottom:8px;font-size:11.5px;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px;border:1px solid var(--line);pointer-events:none}
+</style></head>
+<body>
+<div class="topbar"><div class="title">🎨 BioCanvas</div>
+ <input id="docName" value="Untitled figure" style="width:180px">
+ <button class="btn" id="bUndo" title="Ctrl+Z">Undo</button><button class="btn" id="bRedo" title="Ctrl+Y">Redo</button>
+ <button class="btn" id="bFit">Fit</button><span class="chip" id="zoomL">100 %</span>
+ <label class="row" style="gap:4px"><input type="checkbox" id="snap" checked> Snap</label><label class="row" style="gap:4px"><input type="checkbox" id="gridOn" checked> Grid</label>
+ <span class="sp"></span><button class="btn" id="bTpl">Templates</button><button class="btn" id="bOpen">Open</button><button class="btn" id="bSave">Save (JSON)</button><button class="btn" id="bSvg">Export SVG</button><button class="btn pri" id="bPng">Export PNG</button><button class="btn danger" id="bClear">Clear</button></div>
+<div class="work">
+ <aside class="side"><div class="box" id="libbox"><h3>Biology library <span class="r hint" id="libN"></span></h3>
+  <input id="libQ" placeholder="Search cells, tubes, DNA, mouse…" style="width:100%"><div class="cats" id="cats"></div><div class="lib" id="lib"></div>
+  <div class="row" style="margin-top:6px"><button class="btn sm" id="bImg">Add your own images</button><span class="hint">or drop image files on the board</span></div></div></aside>
+ <section class="center" style="display:flex;flex-direction:column;min-height:0">
+  <div class="tool" id="tools"><button class="btn sm on" data-t="select">Select</button><button class="btn sm" data-t="hand">Hand</button><button class="btn sm" data-t="rect">Rectangle</button><button class="btn sm" data-t="ellipse">Ellipse</button><button class="btn sm" data-t="line">Line</button><button class="btn sm" data-t="arrow">Arrow</button><button class="btn sm" data-t="inhib">Inhibit ⊣</button><button class="btn sm" data-t="text">Text</button><button class="btn sm" data-t="sticky">Sticky note</button><button class="btn sm" data-t="pen">Pen</button></div>
+  <div class="stage"><svg id="board"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><g id="vp"><g id="gridG"></g><g id="objs"></g><g id="sel"></g></g></svg><div class="hintbar" id="hb">Drag library items onto the board · Space + drag to pan · Wheel to zoom · Double-click to edit text</div></div></section>
+ <aside class="side right"><div class="box"><h3>Properties</h3><div id="props"><div class="hint">Select an object.</div></div></div>
+  <div class="box"><h3>Arrange</h3><div class="row" style="flex-wrap:wrap"><button class="btn sm" data-a="front">To front</button><button class="btn sm" data-a="back">To back</button><button class="btn sm" data-a="fwd">Forward</button><button class="btn sm" data-a="bwd">Backward</button><button class="btn sm" data-a="dup">Duplicate</button><button class="btn sm" data-a="flip">Flip H</button><button class="btn sm" data-a="lock">Lock / unlock</button><button class="btn sm danger" data-a="del">Delete</button></div>
+   <div class="row" style="flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-a="al">Align left</button><button class="btn sm" data-a="ac">Centre</button><button class="btn sm" data-a="ar">Right</button><button class="btn sm" data-a="at">Top</button><button class="btn sm" data-a="am">Middle</button><button class="btn sm" data-a="ab">Bottom</button><button class="btn sm" data-a="dh">Distribute H</button><button class="btn sm" data-a="dv">Distribute V</button></div></div></aside>
+</div>
+<script data-src="assets/core.js">
+/* BioWorkbench core helpers — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function (G) {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function el(t, a = {}, kids = []) {
+    const n = document.createElement(t);
+    for (const k in a) {
+      const v = a[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of [].concat(kids)) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : String(c));
+    return n;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function fmt(v, d = 3) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    if (a !== 0 && (a >= 1e6 || a < 1e-3)) return v.toExponential(Math.max(1, d - 1));
+    return (+v.toFixed(d)).toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+  const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "<0.0001" : p.toFixed(4);
+  const stars = p => p < 1e-4 ? "****" : p < 1e-3 ? "***" : p < .01 ? "**" : p < .05 ? "*" : "ns";
+
+  function toast(msg, ms = 2200) {
+    const t = el("div", { class: "toast", text: msg }); document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function modal(title, body, actions = [], opts = {}) {
+    const m = el("div", { class: "mask" });
+    const close = () => { m.remove(); opts.onclose && opts.onclose(); };
+    m.addEventListener("mousedown", e => { if (e.target === m) close(); });
+    const box = el("div", { class: "modal", style: { width: opts.width || "auto" } }, [
+      el("header", {}, [el("h2", { text: title }), el("button", { class: "btn ghost sm", text: "✕", onclick: close, "aria-label": "Close" })]),
+      el("div", { class: "body" }, body),
+      el("footer", {}, actions.concat(el("button", { class: "btn", text: "Close", onclick: close })))
+    ]);
+    m.append(box); document.body.append(m);
+    m.close = close; return m;
+  }
+  /* sandboxed viewers block downloads: try a real download, and always offer copy / preview */
+  function saveText(text, filename, mime = "text/plain") {
+    const ta = el("textarea", { style: { minHeight: "260px" } }); ta.value = text;
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => tryDownload(new Blob([text], { type: mime }), filename) });
+    const cp = el("button", { class: "btn", text: "Copy", onclick: () => copyText(text, cp) });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "Download the file, or copy the text if downloads are blocked where this page is open." }), ta], [cp, dl], { width: "760px" });
+  }
+  function saveImage(dataUrl, filename) {
+    const img = el("img", { src: dataUrl, style: { maxWidth: "100%", maxHeight: "60vh", border: "1px solid var(--line)", background: "#fff" } });
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => fetch(dataUrl).then(r => r.blob()).then(b => tryDownload(b, filename)) });
+    const cp = el("button", { class: "btn", text: "Copy image", onclick: async () => {
+      try { const b = await (await fetch(dataUrl)).blob(); await navigator.clipboard.write([new ClipboardItem({ [b.type]: b })]); cp.textContent = "Copied"; }
+      catch (e) { toast("Copy blocked — right-click the image and choose Save image as…"); } } });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "If the download is blocked here, right-click the image → Save image as…" }), img], [cp, dl]);
+  }
+  function tryDownload(blob, filename) {
+    try {
+      const a = el("a", { href: URL.createObjectURL(blob), download: filename });
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { toast("Download blocked here — use Copy instead."); }
+  }
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "Copied"; else toast("Copied"); }
+    catch (e) { toast("Clipboard blocked — select the text and press Ctrl+C."); }
+  }
+
+  /* CSV / TSV */
+  function parseDelimited(text) {
+    text = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const first = text.split("\n")[0] || "";
+    const d = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && first.includes("\t") ? "\t"
+      : (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === d) { row.push(cur); cur = ""; }
+      else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+  const toCSV = rows => rows.map(r => r.map(c => { const s = String(c ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+
+  /* colour maps (shared by imaging modules) */
+  const CMAPS = {
+    Grays: ["#000000", "#ffffff"], Red: ["#000000", "#ff0000"], Green: ["#000000", "#00ff00"], Blue: ["#000000", "#0000ff"],
+    Cyan: ["#000000", "#00ffff"], Magenta: ["#000000", "#ff00ff"], Yellow: ["#000000", "#ffff00"],
+    Fire: ["#000000", "#2a0068", "#7b00a6", "#c3005c", "#f02c00", "#ff8a00", "#ffd400", "#ffffff"],
+    Ice: ["#000000", "#0b1b4a", "#1d4f9c", "#2aa0d8", "#8fe3f2", "#ffffff"],
+    "Yellow Hot": ["#000000", "#7a0000", "#e03c00", "#ffb000", "#ffff60", "#ffffff"],
+    Rainbow: ["#000080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff8000", "#ff0000"],
+    Turbo: ["#30123b", "#4145ab", "#4675ed", "#39a2fc", "#1bcfd4", "#24eca6", "#61fc6c", "#a4fc3b", "#d1e834", "#f3c53a", "#fe9b2d", "#f36315", "#d93806", "#b11901", "#7a0403"],
+    Viridis: ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"],
+    Magma: ["#000004", "#180f3d", "#440f76", "#721f81", "#9e2f7f", "#cd4071", "#f1605d", "#fd9668", "#feca8d", "#fcfdbf"],
+    Inferno: ["#000004", "#1b0c41", "#4a0c6b", "#781c6d", "#a52c60", "#cf4446", "#ed6925", "#fb9b06", "#f7d13d", "#fcffa4"],
+    Plasma: ["#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90", "#cc4778", "#e16462", "#f2844b", "#fca636", "#fcce25"],
+    Jet: ["#00007f", "#0000ff", "#007fff", "#00ffff", "#7fff7f", "#ffff00", "#ff7f00", "#ff0000", "#7f0000"],
+    Thermal: ["#000000", "#3b0f70", "#8c2981", "#de4968", "#fe9f6d", "#fcfdbf"],
+    "Green Fire Blue": ["#000000", "#002a6b", "#0068a8", "#00a3a0", "#3fd27a", "#d6f33b", "#ffffff"],
+    HiLo: "HILO", "Planet Earth": ["#000000", "#002060", "#0060c0", "#00a0a0", "#40c040", "#c0c040", "#c08040", "#ffffff"]
+  };
+  const lutCache = {};
+  function lut(name) {
+    if (lutCache[name]) return lutCache[name];
+    const out = new Uint8Array(256 * 3);
+    let stops = CMAPS[name] || CMAPS.Grays;
+    if (stops === "HILO") stops = CMAPS.Grays;
+    const rgb = stops.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (rgb.length - 1), k = Math.min(rgb.length - 2, Math.floor(t)), f = t - k;
+      for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[k][c] + (rgb[k + 1][c] - rgb[k][c]) * f);
+    }
+    if (CMAPS[name] === "HILO") { out[0] = 0; out[1] = 0; out[2] = 255; out[765] = 255; out[766] = 0; out[767] = 0; }
+    return lutCache[name] = out;
+  }
+  function lutFromHex(hex) {
+    const k = "hex:" + hex; if (lutCache[k]) return lutCache[k];
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const o = new Uint8Array(768); for (let i = 0; i < 256; i++) { o[i * 3] = r * i / 255; o[i * 3 + 1] = g * i / 255; o[i * 3 + 2] = b * i / 255; }
+    return lutCache[k] = o;
+  }
+  function lutGradientCSS(name) {
+    const L = lut(name), s = [];
+    for (let i = 0; i <= 8; i++) { const j = Math.round(i * 255 / 8) * 3; s.push(`rgb(${L[j]},${L[j + 1]},${L[j + 2]})`); }
+    return "linear-gradient(90deg," + s.join(",") + ")";
+  }
+
+  /* file drop helper */
+  function onFileDrop(handler, accept) {
+    let ui = null;
+    addEventListener("dragover", e => { e.preventDefault(); if (!ui) { ui = el("div", { class: "drop", text: "Drop files to open" }); document.body.append(ui); } });
+    addEventListener("dragleave", e => { if (e.relatedTarget === null && ui) { ui.remove(); ui = null; } });
+    addEventListener("drop", e => { e.preventDefault(); if (ui) { ui.remove(); ui = null; }
+      const fs = [...e.dataTransfer.files].filter(f => !accept || accept.test(f.name)); if (fs.length) handler(fs); });
+  }
+  function pickFiles(accept, multiple = true) {
+    return new Promise(res => {
+      const i = el("input", { type: "file", accept, multiple: multiple || null, style: { display: "none" } });
+      i.onchange = () => { res([...i.files]); i.remove(); };
+      document.body.append(i); i.click();
+    });
+  }
+
+  /* tabs: .tab[data-pane] + .pane#id ; location hash support for deep links */
+  function bindTabs(root = document, onChange) {
+    const tabs = $$(".tab[data-pane]", root);
+    const show = id => {
+      tabs.forEach(t => t.classList.toggle("on", t.dataset.pane === id));
+      $$(".pane", root).forEach(p => p.classList.toggle("on", p.id === id));
+      onChange && onChange(id);
+    };
+    tabs.forEach(t => t.addEventListener("click", () => { show(t.dataset.pane); try { history.replaceState(null, "", "#" + t.dataset.pane); } catch (e) {} }));
+    const h = (location.hash || "").slice(1);
+    show(tabs.some(t => t.dataset.pane === h) ? h : tabs[0] && tabs[0].dataset.pane);
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (tabs.some(t => t.dataset.pane === k)) show(k); });
+    return show;
+  }
+
+
+  /* light deterrent against casual copying of the interface; © 2026 Dr. Maynak Pal */
+  document.addEventListener("contextmenu", e => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bw:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  G.BW = { $, $$, el, esc, fmt, fmtP, stars, toast, modal, saveText, saveImage, tryDownload, copyText,
+    parseDelimited, toCSV, CMAPS, lut, lutFromHex, lutGradientCSS, onFileDrop, pickFiles, bindTabs, store,
+    COPY: "© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved" };
+})(window);
+
+</script><script data-src="assets/biolib.js">
+/* BioCanvas graphics library — original vector drawings.
+   © 2026 Dr. Maynak Pal. All rights reserved. Tokens: {F} fill, {S} stroke, {L} light tint of fill. */
+window.BIOLIB = (function () {
+  const L = [];
+  const add = (cat, id, name, w, h, f, svg) => L.push({ cat, id, name, w, h, f, svg });
+  /* ---- Cells ---- */
+  add("Cells", "animal", "Animal cell", 120, 100, "#f6d6c8", `<ellipse cx="60" cy="50" rx="56" ry="46" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="58" cy="48" r="17" fill="{L}" stroke="{S}" stroke-width="2"/><circle cx="62" cy="44" r="5" fill="{S}"/><ellipse cx="92" cy="68" rx="9" ry="5" fill="{L}" stroke="{S}" stroke-width="1.5"/><ellipse cx="26" cy="64" rx="8" ry="4.5" fill="{L}" stroke="{S}" stroke-width="1.5"/>`);
+  add("Cells", "plant", "Plant cell", 120, 100, "#d7ecc8", `<rect x="4" y="4" width="112" height="92" rx="14" fill="none" stroke="{S}" stroke-width="5"/><rect x="10" y="10" width="100" height="80" rx="10" fill="{F}" stroke="{S}" stroke-width="1.5"/><rect x="32" y="26" width="56" height="46" rx="18" fill="#ffffff" stroke="{S}" stroke-width="2"/><circle cx="20" cy="22" r="6" fill="{S}"/><circle cx="98" cy="76" r="6" fill="{S}"/>`);
+  add("Cells", "bacillus", "Bacterium (rod)", 130, 56, "#c9dcf7", `<rect x="4" y="8" width="122" height="40" rx="20" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M26 28c10-8 18 8 28 0s18 8 28 0" fill="none" stroke="{S}" stroke-width="2"/><path d="M126 28c14 2 8 14 0 12" fill="none" stroke="{S}" stroke-width="1.5"/>`);
+  add("Cells", "coccus", "Bacterium (coccus)", 70, 70, "#c9dcf7", `<circle cx="35" cy="35" r="30" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="28" cy="30" r="8" fill="{L}" stroke="{S}" stroke-width="1.5"/><circle cx="42" cy="44" r="5" fill="{L}" stroke="{S}" stroke-width="1.5"/>`);
+  add("Cells", "rbc", "Red blood cell", 80, 80, "#e24b4b", `<circle cx="40" cy="40" r="34" fill="{F}" stroke="{S}" stroke-width="2.5"/><ellipse cx="40" cy="40" rx="15" ry="12" fill="{L}" opacity=".7"/>`);
+  add("Cells", "wbc", "White blood cell", 90, 90, "#e6dff5", `<path d="M45 6c14-2 22 8 30 14 12 6 14 20 10 32-2 14-14 24-28 28-16 4-30-4-36-18-8-14-6-30 6-42 6-8 12-12 18-14z" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M30 34c8-8 14 2 18-4s14 4 12 12-12 4-14 12-12 6-16-2-6-10 0-18z" fill="#8f7ac8" stroke="{S}" stroke-width="1.5"/>`);
+  add("Cells", "tcell", "T cell / lymphocyte", 80, 80, "#dfe8f7", `<circle cx="40" cy="40" r="36" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="40" cy="40" r="25" fill="#5b7bbd" stroke="{S}" stroke-width="1.5"/><g stroke="{S}" stroke-width="2" fill="none"><path d="M40 4v-4M40 80v-0M4 40h-4M80 40h0"/></g><g fill="{S}"><rect x="38" y="-2" width="4" height="9"/><rect x="73" y="38" width="9" height="4"/><rect x="-2" y="38" width="9" height="4"/></g>`);
+  add("Cells", "cancer", "Tumour cell", 100, 90, "#f2c7e0", `<path d="M20 20c10-14 36-16 52-8 18 2 28 18 24 36 4 18-10 34-28 34-12 8-34 4-44-8C8 66 6 50 12 38c-2-8 0-14 8-18z" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M38 34c10-8 28-4 28 10s-14 20-26 14-10-16-2-24z" fill="#7a2a63" stroke="{S}" stroke-width="2"/><circle cx="52" cy="46" r="5" fill="#e8b0d0"/>`);
+  add("Cells", "neuron", "Neuron", 170, 110, "#dbe6c9", `<g stroke="{S}" stroke-width="3" fill="none" stroke-linecap="round"><path d="M34 38L10 14M34 36L6 40M36 46L14 74M42 30L36 6M30 50L22 84"/><path d="M50 56C84 60 100 70 120 70S150 62 160 64"/><path d="M160 64l8-14M160 64l10 6M160 64l4 14"/></g><circle cx="42" cy="46" r="22" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="42" cy="46" r="9" fill="{L}" stroke="{S}" stroke-width="2"/><g fill="#f0f0f0" stroke="{S}" stroke-width="1.5"><rect x="76" y="62" width="14" height="16" rx="7"/><rect x="100" y="62" width="14" height="16" rx="7"/><rect x="124" y="60" width="14" height="16" rx="7"/></g>`);
+  add("Cells", "yeast", "Yeast (budding)", 100, 80, "#f5e8b8", `<ellipse cx="38" cy="46" rx="32" ry="30" fill="{F}" stroke="{S}" stroke-width="2.5"/><ellipse cx="78" cy="26" rx="18" ry="16" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="36" cy="46" r="10" fill="{L}" stroke="{S}" stroke-width="1.5"/><ellipse cx="22" cy="58" rx="9" ry="6" fill="#fff" stroke="{S}" stroke-width="1.5"/>`);
+  add("Cells", "egg", "Oocyte / embryo", 90, 90, "#fff1c4", `<circle cx="45" cy="45" r="40" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="45" cy="45" r="30" fill="none" stroke="{S}" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="45" cy="45" r="12" fill="{L}" stroke="{S}" stroke-width="2"/>`);
+  add("Cells", "sperm", "Sperm", 130, 50, "#f2f2f2", `<ellipse cx="22" cy="25" rx="18" ry="12" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M40 25c14 0 18 12 34 0s22 12 48 0" fill="none" stroke="{S}" stroke-width="3" stroke-linecap="round"/>`);
+  add("Cells", "colony", "Colony cluster", 110, 90, "#fbe9b0", `<g fill="{F}" stroke="{S}" stroke-width="2"><circle cx="30" cy="30" r="20"/><circle cx="68" cy="26" r="16"/><circle cx="52" cy="62" r="24"/><circle cx="90" cy="62" r="14"/><circle cx="16" cy="64" r="11"/></g>`);
+  /* ---- Organelles ---- */
+  add("Organelles", "nucleus", "Nucleus", 90, 90, "#c9b8ea", `<circle cx="45" cy="45" r="40" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="45" cy="45" r="40" fill="none" stroke="{S}" stroke-width="1" stroke-dasharray="2 6" transform="rotate(10 45 45)"/><circle cx="52" cy="40" r="11" fill="#7a5fb8" stroke="{S}" stroke-width="1.5"/><path d="M20 56c8-8 14 4 22-2" fill="none" stroke="#7a5fb8" stroke-width="2.5"/><path d="M58 62c6 6 12 0 14-8" fill="none" stroke="#7a5fb8" stroke-width="2.5"/>`);
+  add("Organelles", "mito", "Mitochondrion", 120, 70, "#f6c9a4", `<ellipse cx="60" cy="35" rx="56" ry="30" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M22 20c10 4 6 20 14 22M44 8c8 6 2 22 10 26M72 62c-6-8 2-18-4-26M96 52c-8-4-4-18-12-22" fill="none" stroke="{S}" stroke-width="2.5" stroke-linecap="round"/>`);
+  add("Organelles", "er", "Rough ER", 130, 80, "#cfe3f2", `<g fill="none" stroke="{S}" stroke-width="3"><path d="M8 20c30-14 60 14 100 0M8 34c30-14 60 14 100 0M8 48c30-14 60 14 100 0M8 62c30-14 60 14 100 0"/></g><g fill="{S}"><circle cx="20" cy="14" r="3"/><circle cx="48" cy="22" r="3"/><circle cx="80" cy="18" r="3"/><circle cx="34" cy="42" r="3"/><circle cx="68" cy="50" r="3"/><circle cx="96" cy="44" r="3"/><circle cx="26" cy="66" r="3"/><circle cx="60" cy="72" r="3"/></g>`);
+  add("Organelles", "golgi", "Golgi apparatus", 120, 80, "#f3e1a0", `<g fill="{F}" stroke="{S}" stroke-width="2.5"><path d="M14 56c24 14 68 14 92 0 2-6-2-8-4-8-22 10-62 10-84 0-2 0-6 2-4 8z"/><path d="M18 42c22 12 62 12 84 0 2-6-2-8-4-8-20 8-56 8-76 0-2 0-6 2-4 8z"/><path d="M24 28c20 10 52 10 72 0 2-6-2-8-4-8-16 6-44 6-60 0-2 0-6 2-4 8z"/></g><g fill="{L}" stroke="{S}" stroke-width="1.5"><circle cx="106" cy="20" r="6"/><circle cx="12" cy="70" r="5"/><circle cx="96" cy="8" r="4"/></g>`);
+  add("Organelles", "lyso", "Lysosome / vesicle", 60, 60, "#f0c2c2", `<circle cx="30" cy="30" r="26" fill="{F}" stroke="{S}" stroke-width="2.5"/><g fill="{S}"><circle cx="22" cy="24" r="3"/><circle cx="38" cy="20" r="2.5"/><circle cx="32" cy="38" r="3.5"/><circle cx="20" cy="40" r="2"/><circle cx="42" cy="36" r="2"/></g>`);
+  add("Organelles", "chloro", "Chloroplast", 120, 70, "#a6d68a", `<ellipse cx="60" cy="35" rx="56" ry="30" fill="{F}" stroke="{S}" stroke-width="2.5"/><g fill="#4f9a3a" stroke="{S}" stroke-width="1.5"><ellipse cx="38" cy="32" rx="12" ry="5"/><ellipse cx="38" cy="42" rx="12" ry="5"/><ellipse cx="38" cy="22" rx="12" ry="5"/><ellipse cx="78" cy="30" rx="12" ry="5"/><ellipse cx="78" cy="40" rx="12" ry="5"/></g>`);
+  add("Organelles", "ribo", "Ribosome", 50, 50, "#9bb4d6", `<ellipse cx="25" cy="34" rx="20" ry="12" fill="{F}" stroke="{S}" stroke-width="2"/><ellipse cx="25" cy="16" rx="13" ry="9" fill="{L}" stroke="{S}" stroke-width="2"/>`);
+  add("Organelles", "membrane", "Lipid bilayer", 190, 60, "#f0d9a8", `<g stroke="{S}" stroke-width="1.5"><g fill="{F}"><circle cx="12" cy="10" r="8"/><circle cx="36" cy="10" r="8"/><circle cx="60" cy="10" r="8"/><circle cx="84" cy="10" r="8"/><circle cx="108" cy="10" r="8"/><circle cx="132" cy="10" r="8"/><circle cx="156" cy="10" r="8"/><circle cx="180" cy="10" r="8"/><circle cx="12" cy="50" r="8"/><circle cx="36" cy="50" r="8"/><circle cx="60" cy="50" r="8"/><circle cx="84" cy="50" r="8"/><circle cx="108" cy="50" r="8"/><circle cx="132" cy="50" r="8"/><circle cx="156" cy="50" r="8"/><circle cx="180" cy="50" r="8"/></g><g fill="none"><path d="M10 18v10M14 18v10M34 18v10M38 18v10M58 18v10M62 18v10M82 18v10M86 18v10M106 18v10M110 18v10M130 18v10M134 18v10M154 18v10M158 18v10M178 18v10M182 18v10"/><path d="M10 42V32M14 42V32M34 42V32M38 42V32M58 42V32M62 42V32M82 42V32M86 42V32M106 42V32M110 42V32M130 42V32M134 42V32M154 42V32M158 42V32M178 42V32M182 42V32"/></g></g>`);
+  return { L, add, tint: (hex, p = .55) => { const n = parseInt(hex.slice(1), 16), c = i => Math.round(((n >> i) & 255) * (1 - p) + 255 * p); return "#" + [16, 8, 0].map(i => c(i).toString(16).padStart(2, "0")).join(""); } };
+})();
+
+</script><script data-src="assets/biolib2.js">
+/* BioCanvas graphics library, part 2: molecules, pathogens, lab equipment, animals. Original drawings.
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+(function () {
+  const add = BIOLIB.add;
+  /* ---- Molecules ---- */
+  add("Molecules", "dna", "DNA double helix", 70, 150, "#3b6fd1", (() => { let s = ""; for (let i = 0; i < 7; i++) { const y = 10 + i * 20; s += `<line x1="${i % 2 ? 22 : 18}" y1="${y}" x2="${i % 2 ? 48 : 52}" y2="${y}" stroke="#d6573a" stroke-width="3"/>`; } return `<path d="M16 4C60 30 10 50 54 76S10 120 54 146" fill="none" stroke="{F}" stroke-width="5" stroke-linecap="round"/><path d="M54 4C10 30 60 50 16 76S60 120 16 146" fill="none" stroke="{S}" stroke-width="5" stroke-linecap="round"/>` + s; })());
+  add("Molecules", "rna", "RNA strand", 150, 50, "#3aa07a", `<path d="M6 25c10-20 20-20 30 0s20 20 30 0 20-20 30 0 20 20 30 0" fill="none" stroke="{F}" stroke-width="5" stroke-linecap="round"/><g fill="{S}"><circle cx="21" cy="12" r="4"/><circle cx="51" cy="38" r="4"/><circle cx="81" cy="12" r="4"/><circle cx="111" cy="38" r="4"/></g>`);
+  add("Molecules", "plasmid", "Plasmid", 100, 100, "#7a5fb8", `<circle cx="50" cy="50" r="38" fill="none" stroke="{F}" stroke-width="7"/><path d="M80 24a38 38 0 0 1 4 30" fill="none" stroke="#d6573a" stroke-width="7"/><path d="M20 70a38 38 0 0 1-4-30" fill="none" stroke="#2c9a62" stroke-width="7"/><path d="M40 12l12 -4v10z" fill="#d6573a"/>`);
+  add("Molecules", "antibody", "Antibody (IgG)", 100, 110, "#3b6fd1", `<g stroke="{S}" stroke-width="2"><path d="M44 60h12v46H44z" fill="{F}"/><path d="M46 62L12 20l12-10 32 44z" fill="{F}"/><path d="M54 62L88 20 76 10 44 54z" fill="{F}"/></g><g fill="#e8a73a" stroke="{S}" stroke-width="1.5"><path d="M6 14l10-8 8 10-10 8z"/><path d="M94 14L84 6l-8 10 10 8z"/></g>`);
+  add("Molecules", "protein", "Globular protein", 80, 80, "#d68a3b", `<path d="M40 8c14-4 26 4 30 16 8 8 6 22 0 30 2 14-8 22-20 22-6 6-18 6-24 0C10 72 6 60 10 50 2 40 4 26 14 20 18 12 28 6 40 8z" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M24 30c8-6 14 4 22 0M22 48c8 6 16-6 26 2M34 62c8-2 12-8 18-6" fill="none" stroke="{S}" stroke-width="2.2" stroke-linecap="round"/>`);
+  add("Molecules", "receptor", "Receptor (membrane)", 60, 120, "#3aa07a", `<path d="M30 6c-14 0-14 14 0 14s14 14 0 14-14 14 0 14 14 14 0 14M30 6c14 0 14 14 0 14" fill="none" stroke="{F}" stroke-width="6"/><rect x="14" y="48" width="32" height="30" rx="8" fill="{F}" stroke="{S}" stroke-width="2"/><path d="M30 78v36" stroke="{S}" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="112" r="6" fill="{S}"/>`);
+  add("Molecules", "channel", "Ion channel", 70, 90, "#8a6fd0", `<rect x="4" y="6" width="26" height="78" rx="10" fill="{F}" stroke="{S}" stroke-width="2.5"/><rect x="40" y="6" width="26" height="78" rx="10" fill="{F}" stroke="{S}" stroke-width="2.5"/><g fill="#e8a73a" stroke="{S}" stroke-width="1"><circle cx="35" cy="22" r="4"/><circle cx="35" cy="44" r="4"/><circle cx="35" cy="66" r="4"/></g>`);
+  add("Molecules", "ligand", "Ligand / small molecule", 40, 40, "#e8a73a", `<circle cx="20" cy="20" r="16" fill="{F}" stroke="{S}" stroke-width="2.2"/><circle cx="14" cy="15" r="4" fill="{L}"/>`);
+  add("Molecules", "enzyme", "Enzyme + substrate", 110, 80, "#d65a8a", `<path d="M10 66V30c0-10 10-20 24-20h32c14 0 24 8 24 20v36c0 6-4 8-8 4l-14-14c-6-6-10-6-16 0L28 70c-6 6-18 4-18-4z" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M44 36l8 12 8-12-8-6z" fill="#e8c33a" stroke="{S}" stroke-width="1.8"/>`);
+  add("Molecules", "atp", "ATP", 90, 50, "#e8a73a", `<rect x="4" y="12" width="82" height="26" rx="13" fill="{F}" stroke="{S}" stroke-width="2.2"/><g fill="#d6573a" stroke="{S}" stroke-width="1.5"><circle cx="18" cy="25" r="8"/><circle cx="40" cy="25" r="8"/><circle cx="62" cy="25" r="8"/></g>`);
+  add("Molecules", "tf", "Transcription complex", 120, 80, "#5b7bbd", `<path d="M6 60h108" stroke="{S}" stroke-width="5"/><ellipse cx="60" cy="40" rx="34" ry="22" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="40" cy="42" r="9" fill="{L}" stroke="{S}" stroke-width="1.5"/><circle cx="80" cy="42" r="9" fill="{L}" stroke="{S}" stroke-width="1.5"/><path d="M60 62V76" stroke="{S}" stroke-width="3"/>`);
+  /* ---- Pathogens ---- */
+  add("Pathogens", "virus", "Icosahedral virus", 90, 90, "#d65a5a", `<polygon points="45,4 82,25 82,65 45,86 8,65 8,25" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M45 4V86M8 25l74 40M82 25L8 65" stroke="{S}" stroke-width="1.5" fill="none"/>`);
+  add("Pathogens", "envvirus", "Enveloped virus", 100, 100, "#e58a3a", `<g stroke="{S}" stroke-width="3" stroke-linecap="round"><path d="M50 4v14M50 82v14M4 50h14M82 50h14M18 18l10 10M72 72l10 10M82 18L72 28M28 72L18 82"/></g><g fill="{S}"><circle cx="50" cy="4" r="4"/><circle cx="50" cy="96" r="4"/><circle cx="4" cy="50" r="4"/><circle cx="96" cy="50" r="4"/><circle cx="18" cy="18" r="4"/><circle cx="82" cy="82" r="4"/><circle cx="82" cy="18" r="4"/><circle cx="18" cy="82" r="4"/></g><circle cx="50" cy="50" r="32" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="50" cy="50" r="16" fill="{L}" stroke="{S}" stroke-width="1.5"/>`);
+  add("Pathogens", "phage", "Bacteriophage", 80, 130, "#6a8ad6", `<polygon points="40,4 68,18 68,44 40,58 12,44 12,18" fill="{F}" stroke="{S}" stroke-width="2.5"/><rect x="34" y="58" width="12" height="36" fill="{L}" stroke="{S}" stroke-width="2"/><path d="M40 94L14 124M40 94L26 126M40 94L54 126M40 94L66 124" stroke="{S}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
+  add("Pathogens", "parasite", "Protozoan (flagellate)", 130, 70, "#9ac28a", `<ellipse cx="46" cy="38" rx="38" ry="22" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="40" cy="38" r="9" fill="{L}" stroke="{S}" stroke-width="1.5"/><path d="M84 38c14-12 22 12 38 0" fill="none" stroke="{S}" stroke-width="2.5" stroke-linecap="round"/>`);
+  /* ---- Lab equipment ---- */
+  add("Lab", "petri", "Petri dish", 110, 110, "#cfe8d8", `<circle cx="55" cy="55" r="48" fill="{F}" stroke="{S}" stroke-width="3"/><circle cx="55" cy="55" r="40" fill="none" stroke="{S}" stroke-width="1.2"/><g fill="#f0cf6a" stroke="{S}" stroke-width="1"><circle cx="40" cy="42" r="5"/><circle cx="64" cy="36" r="4"/><circle cx="70" cy="62" r="6"/><circle cx="46" cy="70" r="4"/><circle cx="34" cy="60" r="3"/></g>`);
+  add("Lab", "plate96", "96-well plate", 160, 108, "#e9eef5", `<rect x="3" y="3" width="154" height="102" rx="8" fill="{F}" stroke="{S}" stroke-width="2.5"/>` + (() => { let s = ""; for (let r = 0; r < 8; r++)for (let c = 0; c < 12; c++) s += `<circle cx="${18 + c * 11.7}" cy="${17 + r * 10.6}" r="4.3" fill="#fff" stroke="{S}" stroke-width="1"/>`; return s; })());
+  add("Lab", "tube15", "Conical tube", 40, 130, "#d8ecf8", `<path d="M6 4h28v6l-2 78-12 36-12-36L4 10z" fill="{F}" stroke="{S}" stroke-width="2.5"/><rect x="4" y="2" width="32" height="10" rx="3" fill="#5b7bbd" stroke="{S}" stroke-width="2"/><path d="M8 70h24" stroke="{S}" stroke-width="1.5"/>`);
+  add("Lab", "eppendorf", "Microcentrifuge tube", 44, 80, "#e2eef7", `<path d="M6 14h32l-2 34-14 26-14-26z" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M4 14c0-8 6-12 12-12h12c6 0 12 4 12 12" fill="#fff" stroke="{S}" stroke-width="2.5"/><path d="M8 42h28" stroke="{S}" stroke-width="1.5"/>`);
+  add("Lab", "flask", "Erlenmeyer flask", 90, 110, "#d9efe3", `<path d="M34 6h22v32l32 56c4 8 0 12-8 12H10c-8 0-12-4-8-12l32-56z" fill="none" stroke="{S}" stroke-width="3"/><path d="M12 80l-8 22c-2 4 0 6 6 6h70c6 0 8-2 6-6l-8-22z" fill="{F}" opacity=".85" stroke="{S}" stroke-width="2"/>`);
+  add("Lab", "beaker", "Beaker", 80, 100, "#dbe8f5", `<path d="M8 6v84c0 4 2 6 6 6h52c4 0 6-2 6-6V6" fill="none" stroke="{S}" stroke-width="3"/><path d="M12 44v46c0 3 2 4 4 4h48c2 0 4-1 4-4V44z" fill="{F}" opacity=".8"/><path d="M8 22h12M8 38h12M8 54h12M8 70h12" stroke="{S}" stroke-width="2"/>`);
+  add("Lab", "pipette", "Micropipette", 44, 180, "#4f7ac8", `<rect x="14" y="2" width="16" height="14" rx="4" fill="{S}"/><rect x="8" y="16" width="28" height="64" rx="10" fill="{F}" stroke="{S}" stroke-width="2.5"/><rect x="12" y="30" width="20" height="14" rx="3" fill="#fff" stroke="{S}" stroke-width="1.5"/><path d="M14 80h16l-3 28H17z" fill="{L}" stroke="{S}" stroke-width="2"/><path d="M19 108h6l-1 66h-4z" fill="#e8f0f8" stroke="{S}" stroke-width="2"/>`);
+  add("Lab", "syringe", "Syringe", 140, 40, "#e6edf5", `<rect x="30" y="10" width="76" height="20" rx="3" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M106 20h30M30 20H6M6 8v24" stroke="{S}" stroke-width="3" stroke-linecap="round"/><rect x="40" y="13" width="40" height="14" fill="#5b9bd6" opacity=".7"/><path d="M106 20h30" stroke="{S}" stroke-width="2"/><path d="M50 10v6M60 10v6M70 10v6M80 10v6M90 10v6" stroke="{S}" stroke-width="1.5"/>`);
+  add("Lab", "microscope", "Microscope", 110, 140, "#6c7a8f", `<rect x="10" y="124" width="90" height="10" rx="4" fill="{F}" stroke="{S}" stroke-width="2"/><path d="M26 124c-10-40 4-84 40-84v14c-22 0-28 36-20 70z" fill="{F}" stroke="{S}" stroke-width="2"/><rect x="52" y="8" width="18" height="48" rx="4" fill="{F}" stroke="{S}" stroke-width="2" transform="rotate(-18 61 32)"/><rect x="40" y="92" width="48" height="6" fill="{S}"/><rect x="62" y="64" width="10" height="26" rx="3" fill="{L}" stroke="{S}" stroke-width="2"/>`);
+  add("Lab", "gel", "Agarose / SDS gel", 140, 110, "#f4f1e0", `<rect x="4" y="4" width="132" height="102" rx="6" fill="{F}" stroke="{S}" stroke-width="2.5"/><g fill="#2a2a2a">` + [0, 1, 2, 3, 4, 5].map(i => `<rect x="${14 + i * 20}" y="12" width="14" height="6"/>`).join("") + `</g><g fill="{S}" opacity=".85">` + [0, 1, 2, 3, 4, 5].map(i => `<rect x="${14 + i * 20}" y="${36 + (i % 3) * 10}" width="14" height="5"/><rect x="${14 + i * 20}" y="${70 - (i % 2) * 8}" width="14" height="5"/>`).join("") + `</g>`);
+  add("Lab", "blot", "Western blot strip", 150, 50, "#f2f2f2", `<rect x="4" y="6" width="142" height="38" rx="3" fill="{F}" stroke="{S}" stroke-width="2"/>` + [0, 1, 2, 3, 4, 5].map(i => `<rect x="${12 + i * 22}" y="${20}" width="16" height="${5 + (i % 3) * 3}" rx="2" fill="#222" opacity="${.35 + i * .12}"/>`).join(""));
+  add("Lab", "centrifuge", "Centrifuge", 110, 90, "#dfe5ed", `<rect x="4" y="30" width="102" height="56" rx="8" fill="{F}" stroke="{S}" stroke-width="2.5"/><ellipse cx="55" cy="30" rx="48" ry="14" fill="{L}" stroke="{S}" stroke-width="2.5"/><ellipse cx="55" cy="30" rx="30" ry="8" fill="none" stroke="{S}" stroke-width="1.5"/><circle cx="90" cy="64" r="6" fill="{S}"/><rect x="14" y="58" width="40" height="10" rx="3" fill="#fff" stroke="{S}" stroke-width="1.5"/>`);
+  add("Lab", "incubator", "Incubator (CO₂)", 100, 120, "#cdd8e6", `<rect x="4" y="4" width="92" height="112" rx="6" fill="{F}" stroke="{S}" stroke-width="2.5"/><rect x="12" y="12" width="76" height="86" rx="3" fill="#fff" stroke="{S}" stroke-width="1.8"/><path d="M12 38h76M12 64h76" stroke="{S}" stroke-width="1.5"/><rect x="30" y="102" width="40" height="8" rx="2" fill="#1c7a54"/>`);
+  add("Lab", "flowcyt", "Flow cytometer", 130, 90, "#cbd6e4", `<rect x="4" y="30" width="122" height="56" rx="7" fill="{F}" stroke="{S}" stroke-width="2.5"/><path d="M20 30V12h18v18M92 30V8h18v22" fill="none" stroke="{S}" stroke-width="2.5"/><circle cx="64" cy="58" r="14" fill="#fff" stroke="{S}" stroke-width="2"/><path d="M14 58h36M78 58h36" stroke="#1c7a54" stroke-width="3"/>`);
+  add("Lab", "slide", "Slide + coverslip", 140, 50, "#e6f1fb", `<rect x="4" y="12" width="132" height="30" rx="2" fill="{F}" stroke="{S}" stroke-width="2.2"/><rect x="48" y="18" width="40" height="18" fill="#fff" opacity=".8" stroke="{S}" stroke-width="1.2"/><rect x="8" y="16" width="26" height="22" fill="#f4eac2" stroke="{S}" stroke-width="1"/>`);
+  /* ---- Animals & tissue ---- */
+  add("Animals", "mouse", "Mouse", 140, 80, "#d8d0c8", `<path d="M110 52c14 4 22-2 28-12" fill="none" stroke="{S}" stroke-width="3" stroke-linecap="round"/><ellipse cx="68" cy="50" rx="52" ry="26" fill="{F}" stroke="{S}" stroke-width="2.5"/><ellipse cx="22" cy="46" rx="18" ry="14" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="26" cy="26" r="11" fill="#f2b6b6" stroke="{S}" stroke-width="2"/><circle cx="8" cy="46" r="3" fill="{S}"/><circle cx="26" cy="40" r="3" fill="{S}"/><path d="M40 72l-6 8M70 74l-4 8M96 70l6 8" stroke="{S}" stroke-width="3" stroke-linecap="round"/>`);
+  add("Animals", "zebrafish", "Zebrafish", 130, 60, "#b8d4ea", `<path d="M6 30c26-24 72-24 94-2l24-16v36l-24-14c-22 22-68 22-94-4z" fill="{F}" stroke="{S}" stroke-width="2.5"/><g stroke="#3b5fa8" stroke-width="2.5"><path d="M30 28c20-4 46-4 66 0M32 36c20 4 44 4 64 0"/></g><circle cx="20" cy="28" r="3" fill="{S}"/>`);
+  add("Animals", "fly", "Drosophila", 110, 90, "#c0a276", `<ellipse cx="56" cy="60" rx="20" ry="26" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="56" cy="30" r="14" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="48" cy="28" r="5" fill="#c33"/><circle cx="64" cy="28" r="5" fill="#c33"/><path d="M72 52c20-26 36-24 30-2s-18 22-30 18z" fill="#e6f0fa" stroke="{S}" stroke-width="1.8"/><path d="M40 52c-20-26-36-24-30-2s18 22 30 18z" fill="#e6f0fa" stroke="{S}" stroke-width="1.8"/>`);
+  add("Animals", "worm", "C. elegans", 130, 50, "#e8dcc0", `<path d="M10 34c24-30 44 22 66-6s30 6 44-8" fill="none" stroke="{S}" stroke-width="12" stroke-linecap="round"/><path d="M10 34c24-30 44 22 66-6s30 6 44-8" fill="none" stroke="{F}" stroke-width="8" stroke-linecap="round"/>`);
+  add("Animals", "tumor", "Tumour (xenograft)", 90, 70, "#e8a0b8", `<path d="M10 52C6 30 24 10 46 12c22-4 40 14 34 34-2 12-16 20-34 18-18 2-34-2-36-12z" fill="{F}" stroke="{S}" stroke-width="2.5"/><g fill="#a03a68" opacity=".6"><circle cx="34" cy="30" r="7"/><circle cx="56" cy="34" r="9"/><circle cx="44" cy="48" r="6"/></g>`);
+  add("Animals", "tissue", "Epithelial layer", 190, 60, "#f1d9c8", (() => { let s = ""; for (let i = 0; i < 8; i++) s += `<rect x="${4 + i * 23}" y="8" width="21" height="44" rx="6" fill="{F}" stroke="{S}" stroke-width="2"/><circle cx="${14.5 + i * 23}" cy="30" r="6" fill="#8f6fb0" stroke="{S}" stroke-width="1.2"/>`; return s; })());
+  add("Animals", "vessel", "Blood vessel", 190, 60, "#e87a7a", `<path d="M4 8h182M4 52h182" stroke="{S}" stroke-width="5"/><rect x="4" y="8" width="182" height="44" fill="{F}" opacity=".35"/><g fill="#d33" stroke="{S}" stroke-width="1.5"><ellipse cx="30" cy="30" rx="9" ry="6"/><ellipse cx="76" cy="24" rx="9" ry="6"/><ellipse cx="116" cy="38" rx="9" ry="6"/><ellipse cx="160" cy="28" rx="9" ry="6"/></g>`);
+  /* ---- Symbols (arrows, stops, ± ) ---- */
+  add("Symbols", "inhibit", "Inhibition (⊣)", 90, 36, "#c0392b", `<path d="M4 18h66" stroke="{F}" stroke-width="5" stroke-linecap="round"/><path d="M70 4v28" stroke="{F}" stroke-width="6" stroke-linecap="round"/>`);
+  add("Symbols", "activate", "Activation (→)", 90, 36, "#1a7f37", `<path d="M4 18h66" stroke="{F}" stroke-width="5" stroke-linecap="round"/><path d="M66 6l18 12-18 12z" fill="{F}"/>`);
+  add("Symbols", "phospho", "Phosphate (P)", 40, 40, "#e8a73a", `<circle cx="20" cy="20" r="16" fill="{F}" stroke="{S}" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-family="Arial" font-weight="700" font-size="20" fill="{S}">P</text>`);
+  add("Symbols", "ub", "Ubiquitin (Ub)", 46, 40, "#c06ad6", `<ellipse cx="23" cy="20" rx="20" ry="16" fill="{F}" stroke="{S}" stroke-width="2"/><text x="23" y="25" text-anchor="middle" font-family="Arial" font-weight="700" font-size="13" fill="#fff">Ub</text>`);
+  add("Symbols", "scissors", "CRISPR Cas9 + guide", 120, 90, "#5b7bbd", `<path d="M10 80h100" stroke="#2c2c2c" stroke-width="4"/><path d="M10 86h100" stroke="#2c2c2c" stroke-width="4"/><path d="M60 72V40" stroke="#d6573a" stroke-width="4"/><path d="M26 40c0-26 68-26 68 0 0 14-14 24-34 24S26 54 26 40z" fill="{F}" stroke="{S}" stroke-width="2.5"/><circle cx="60" cy="38" r="8" fill="{L}" stroke="{S}" stroke-width="1.5"/>`);
+})();
+
+</script><script data-src="assets/canvas.js">
+/* BioCanvas whiteboard — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function () {
+const { el, $, $$, esc } = BW; const NS = "http://www.w3.org/2000/svg";
+const svg = $("#board"), VP = $("#vp"), OBJ = $("#objs"), SEL = $("#sel");
+const uid = () => Math.random().toString(36).slice(2, 9);
+let doc = { objs: [] }, view = { x: 40, y: 40, k: 1 }, tool = "select", sel = [], hist = [], hi = -1, clip = [];
+const KEY = "canvas-v1";
+const get = id => doc.objs.find(o => o.id === id);
+const D = { rect: { fill: "#ffffff", stroke: "#000000", sw: 2 }, ellipse: { fill: "#ffffff", stroke: "#000000", sw: 2 }, line: { stroke: "#000000", sw: 3 }, arrow: { stroke: "#000000", sw: 3 }, inhib: { stroke: "#c0392b", sw: 3 }, pen: { stroke: "#1f6fd1", sw: 3 }, text: { fill: "#000000", fs: 20 }, sticky: { fill: "#fff2a8", stroke: "#c9b24a", sw: 1.5, fs: 15 } };
+
+/* ---------- history & persistence ---------- */
+const snap = () => JSON.stringify(doc);
+function commit() { hist = hist.slice(0, hi + 1); hist.push(snap()); if (hist.length > 80) hist.shift(); hi = hist.length - 1; try { BW.store.set(KEY, { doc, name: $("#docName").value }); } catch (e) {} }
+function undo() { if (hi > 0) { hi--; doc = JSON.parse(hist[hi]); sel = sel.filter(id => get(id)); render(); } }
+function redo() { if (hi < hist.length - 1) { hi++; doc = JSON.parse(hist[hi]); sel = sel.filter(id => get(id)); render(); } }
+
+/* ---------- rendering ---------- */
+function libSvg(o) { const it = BIOLIB.L.find(x => x.id === o.lib); if (!it) return ""; const f = o.fill || it.f, s = o.stroke || "#1b1b1b", l = BIOLIB.tint(f, .55); return it.svg.replace(/\{F\}/g, f).replace(/\{S\}/g, s).replace(/\{L\}/g, l); }
+function wrap(text, w, fs) { const cpl = Math.max(4, Math.floor(w / (fs * .55))), out = []; String(text || "").split("\n").forEach(p => { let line = ""; p.split(/\s+/).forEach(wd => { if ((line + " " + wd).trim().length > cpl && line) { out.push(line); line = wd; } else line = (line + " " + wd).trim(); }); out.push(line); }); return out; }
+function textEl(o, cx, cy, w, anchor = "middle", color) { const fs = o.fs || 18, lines = wrap(o.text, w, fs), x = anchor === "start" ? 0 : cx; return `<text x="${x}" y="${cy - (lines.length - 1) * fs * .6 + fs * .35}" text-anchor="${anchor}" font-family="Arial,Helvetica,sans-serif" font-size="${fs}" font-weight="${o.bold ? 700 : 400}" fill="${color || o.tcolor || "#000"}">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? fs * 1.2 : 0}">${esc(l)}</tspan>`).join("")}</text>`; }
+function body(o) {
+  const dash = o.dash ? ` stroke-dasharray="${o.dash}"` : "";
+  switch (o.k) {
+    case "rect": return `<rect width="${o.w}" height="${o.h}" rx="${o.r || 0}" fill="${o.fill}" stroke="${o.stroke}" stroke-width="${o.sw}"${dash}/>` + (o.text ? textEl(o, o.w / 2, o.h / 2, o.w - 10) : "");
+    case "ellipse": return `<ellipse cx="${o.w / 2}" cy="${o.h / 2}" rx="${o.w / 2}" ry="${o.h / 2}" fill="${o.fill}" stroke="${o.stroke}" stroke-width="${o.sw}"${dash}/>` + (o.text ? textEl(o, o.w / 2, o.h / 2, o.w - 20) : "");
+    case "sticky": return `<rect width="${o.w}" height="${o.h}" fill="${o.fill}" stroke="${o.stroke}" stroke-width="${o.sw}" filter="none"/><rect x="2" y="${o.h}" width="${o.w}" height="3" fill="#000" opacity=".08"/>` + textEl(o, 10, 20 + (o.fs || 15) * .4, o.w - 20, "start");
+    case "text": return textEl(o, 0, (o.fs || 20) * .8, o.w || 400, "start", o.fill);
+    case "lib": return `<svg width="${o.w}" height="${o.h}" viewBox="0 0 ${BIOLIB.L.find(x => x.id === o.lib).w} ${BIOLIB.L.find(x => x.id === o.lib).h}" preserveAspectRatio="none" overflow="visible">${libSvg(o)}</svg>` + (o.text ? textEl(o, o.w / 2, o.h + (o.fs || 14) + 4, Math.max(o.w, 120)) : "");
+    case "img": return `<image href="${o.url}" width="${o.w}" height="${o.h}" preserveAspectRatio="xMidYMid meet"/>`;
+    case "pen": return `<path d="${o.pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join("")}" fill="none" stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case "line": case "arrow": case "inhib": { const [a, b] = o.pts, ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = 10 + o.sw * 2.2; let h = "";
+      if (o.k === "arrow") h = `<path d="M${b[0]} ${b[1]}L${b[0] - L * Math.cos(ang - .4)} ${b[1] - L * Math.sin(ang - .4)}L${b[0] - L * Math.cos(ang + .4)} ${b[1] - L * Math.sin(ang + .4)}z" fill="${o.stroke}" stroke="none"/>`;
+      if (o.k === "inhib") h = `<path d="M${b[0] - L * .8 * Math.sin(ang)} ${b[1] + L * .8 * Math.cos(ang)}L${b[0] + L * .8 * Math.sin(ang)} ${b[1] - L * .8 * Math.cos(ang)}" stroke="${o.stroke}" stroke-width="${o.sw * 1.4}" stroke-linecap="round"/>`;
+      return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0] - (o.k === "arrow" ? L * .6 * Math.cos(ang) : 0)}" y2="${b[1] - (o.k === "arrow" ? L * .6 * Math.sin(ang) : 0)}" stroke="${o.stroke}" stroke-width="${o.sw}" stroke-linecap="round"${dash}/>` + h + (o.text ? `<g transform="translate(${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2 - 8})">${textEl(o, 0, 0, 160, "middle")}</g>` : ""); }
+  }
+  return "";
+}
+const isLine = o => o.k === "line" || o.k === "arrow" || o.k === "inhib" || o.k === "pen";
+function tf(o) { if (isLine(o)) return ""; const fl = o.flip ? ` translate(${o.w},0) scale(-1,1)` : ""; return `translate(${o.x},${o.y})` + (o.rot ? ` rotate(${o.rot} ${o.w / 2} ${o.h / 2})` : ""); }
+function render() {
+  OBJ.innerHTML = doc.objs.map(o => `<g data-id="${o.id}" transform="${tf(o)}" opacity="${o.op ?? 1}">${o.flip && !isLine(o) ? `<g transform="translate(${o.w},0) scale(-1,1)">${body(o)}</g>` : body(o)}</g>`).join("");
+  drawSel(); drawGrid(); $("#zoomL").textContent = Math.round(view.k * 100) + " %"; VP.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`); props();
+}
+function drawGrid() { const g = $("#gridG"); if (!$("#gridOn").checked) { g.innerHTML = ""; return; } const r = svg.getBoundingClientRect(), x0 = -view.x / view.k, y0 = -view.y / view.k, x1 = x0 + r.width / view.k, y1 = y0 + r.height / view.k, st = view.k < .4 ? 100 : 20; let s = ""; for (let x = Math.floor(x0 / st) * st; x < x1; x += st) s += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"/>`; for (let y = Math.floor(y0 / st) * st; y < y1; y += st) s += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/>`; g.innerHTML = `<g stroke="#e8eaee" stroke-width="${1 / view.k}">${s}</g>`; }
+function bbox(o) { if (isLine(o)) { const xs = o.pts.map(p => p[0]), ys = o.pts.map(p => p[1]); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; } return { x: o.x, y: o.y, w: o.w, h: o.h }; }
+function drawSel() { let s = ""; const hs = 9 / view.k;
+  sel.forEach(id => { const o = get(id); if (!o) return; const b = bbox(o); s += `<rect x="${b.x - 3}" y="${b.y - 3}" width="${b.w + 6}" height="${b.h + 6}" fill="none" stroke="#0969da" stroke-width="${1.5 / view.k}" stroke-dasharray="${5 / view.k}" ${o.rot && !isLine(o) ? `transform="rotate(${o.rot} ${o.x + o.w / 2} ${o.y + o.h / 2})"` : ""}/>`; });
+  if (sel.length === 1) { const o = get(sel[0]); if (o && !o.lock) { if (o.k === "line" || o.k === "arrow" || o.k === "inhib") o.pts.forEach((p, i) => s += `<circle data-h="p${i}" cx="${p[0]}" cy="${p[1]}" r="${hs * .7}" fill="#fff" stroke="#0969da" stroke-width="${2 / view.k}" style="cursor:move"/>`);
+    else if (o.k !== "pen") { const rot = o.rot || 0, c = [o.x + o.w / 2, o.y + o.h / 2], R = (px, py) => { const a = rot * Math.PI / 180, dx = px - c[0], dy = py - c[1]; return [c[0] + dx * Math.cos(a) - dy * Math.sin(a), c[1] + dx * Math.sin(a) + dy * Math.cos(a)]; };
+      [["nw", o.x, o.y], ["ne", o.x + o.w, o.y], ["sw", o.x, o.y + o.h], ["se", o.x + o.w, o.y + o.h]].forEach(([n, px, py]) => { const [x, y] = R(px, py); s += `<rect data-h="${n}" x="${x - hs / 2}" y="${y - hs / 2}" width="${hs}" height="${hs}" fill="#fff" stroke="#0969da" stroke-width="${2 / view.k}" style="cursor:nwse-resize"/>`; });
+      const [rx, ry] = R(o.x + o.w / 2, o.y - 24 / view.k); const [tx, ty] = R(o.x + o.w / 2, o.y); s += `<line x1="${tx}" y1="${ty}" x2="${rx}" y2="${ry}" stroke="#0969da" stroke-width="${1.2 / view.k}"/><circle data-h="rot" cx="${rx}" cy="${ry}" r="${hs * .6}" fill="#0969da" style="cursor:grab"/>`; } } }
+  if (marq) s += `<rect x="${Math.min(marq.x0, marq.x1)}" y="${Math.min(marq.y0, marq.y1)}" width="${Math.abs(marq.x1 - marq.x0)}" height="${Math.abs(marq.y1 - marq.y0)}" fill="rgba(9,105,218,.08)" stroke="#0969da" stroke-width="${1 / view.k}"/>`;
+  SEL.innerHTML = s; }
+let marq = null;
+
+/* ---------- library panel ---------- */
+let cat = "All";
+function renderLib() { const q = $("#libQ").value.toLowerCase(), cats = ["All", ...new Set(BIOLIB.L.map(i => i.cat))]; $("#cats").innerHTML = ""; cats.forEach(c => $("#cats").append(el("button", { class: "btn sm" + (c === cat ? " on" : ""), text: c, onclick: () => { cat = c; renderLib(); } })));
+  const box = $("#lib"); box.innerHTML = ""; const items = BIOLIB.L.filter(i => (cat === "All" || i.cat === cat) && (!q || (i.name + i.cat + i.id).toLowerCase().includes(q))); $("#libN").textContent = items.length + " graphics";
+  items.forEach(it => { const d = el("div", { class: "li", draggable: "true", title: it.name + " (click to add, drag to place)" }); d.innerHTML = `<svg viewBox="0 0 ${it.w} ${it.h}" preserveAspectRatio="xMidYMid meet" overflow="visible">${it.svg.replace(/\{F\}/g, it.f).replace(/\{S\}/g, "#1b1b1b").replace(/\{L\}/g, BIOLIB.tint(it.f, .55))}</svg>${it.name}`;
+    d.addEventListener("click", () => addLib(it)); d.addEventListener("dragstart", e => e.dataTransfer.setData("text/bio", it.id)); box.append(d); }); }
+function centerPt() { const r = svg.getBoundingClientRect(); return [(r.width / 2 - view.x) / view.k, (r.height / 2 - view.y) / view.k]; }
+function addLib(it, at) { const [cx, cy] = at || centerPt(), sc = Math.min(1.2, 130 / Math.max(it.w, it.h) * 1.1), w = Math.round(it.w * sc), h = Math.round(it.h * sc); const o = { id: uid(), k: "lib", lib: it.id, x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h, rot: 0, fill: it.f, stroke: "#1b1b1b", fs: 14, text: "" }; doc.objs.push(o); sel = [o.id]; commit(); render(); }
+svg.addEventListener("dragover", e => e.preventDefault());
+svg.addEventListener("drop", e => { e.preventDefault(); const id = e.dataTransfer.getData("text/bio"); const p = toDoc(e); if (id) addLib(BIOLIB.L.find(i => i.id === id), [p.x, p.y]); else if (e.dataTransfer.files.length) addImages([...e.dataTransfer.files], p); });
+function addImages(files, p) { files.filter(f => /^image\//.test(f.type)).forEach(f => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 360 / Math.max(im.width, im.height)), w = Math.round(im.width * k), h = Math.round(im.height * k), c = p ? [p.x, p.y] : centerPt(); const o = { id: uid(), k: "img", url: fr.result, x: Math.round(c[0] - w / 2), y: Math.round(c[1] - h / 2), w, h, rot: 0, name: f.name }; doc.objs.push(o); sel = [o.id]; commit(); render(); }; im.src = fr.result; }; fr.readAsDataURL(f); }); }
+$("#bImg").onclick = async () => addImages(await BW.pickFiles("image/*", true));
+$("#libQ").oninput = renderLib;
+
+/* ---------- coordinates & interaction ---------- */
+function toDoc(e) { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left - view.x) / view.k, y: (e.clientY - r.top - view.y) / view.k, sx: e.clientX - r.left, sy: e.clientY - r.top }; }
+const snapV = v => $("#snap").checked ? Math.round(v / 10) * 10 : v;
+let drag = null, space = false;
+const idAt = e => { const g = e.target.closest && e.target.closest("g[data-id]"); return g ? g.dataset.id : null; };
+svg.addEventListener("pointerdown", e => {
+  svg.setPointerCapture(e.pointerId); const p = toDoc(e), h = e.target.dataset && e.target.dataset.h;
+  if (e.button === 1 || space || tool === "hand") { drag = { t: "pan", sx: p.sx, sy: p.sy, vx: view.x, vy: view.y }; return; }
+  if (tool === "select") {
+    if (h) { const o = get(sel[0]); drag = { t: "h", h, o, x: p.x, y: p.y, o0: JSON.parse(JSON.stringify(o)) }; return; }
+    const id = idAt(e);
+    if (id) { const o = get(id); if (e.shiftKey) sel = sel.includes(id) ? sel.filter(x => x !== id) : sel.concat(id); else if (!sel.includes(id)) sel = [id]; if (sel.includes(id) && !o.lock) drag = { t: "move", x: p.x, y: p.y, orig: sel.map(i => JSON.parse(JSON.stringify(get(i)))), moved: false }; render(); }
+    else { if (!e.shiftKey) sel = []; marq = { x0: p.x, y0: p.y, x1: p.x, y1: p.y }; drag = { t: "marq" }; render(); }
+    return; }
+  const x = snapV(p.x), y = snapV(p.y), d = D[tool] || {};
+  if (tool === "text") { const o = { id: uid(), k: "text", x, y, w: 400, h: 28, text: "Text", fs: d.fs, fill: d.fill, rot: 0 }; doc.objs.push(o); sel = [o.id]; commit(); render(); editText(o); setTool("select"); return; }
+  if (tool === "sticky") { const o = { id: uid(), k: "sticky", x, y, w: 180, h: 130, text: "Note", rot: 0, ...d }; doc.objs.push(o); sel = [o.id]; commit(); render(); editText(o); setTool("select"); return; }
+  let o; if (tool === "rect" || tool === "ellipse") o = { id: uid(), k: tool, x, y, w: 1, h: 1, rot: 0, text: "", fs: 18, r: 0, ...d }; else if (tool === "pen") o = { id: uid(), k: "pen", pts: [[p.x, p.y]], ...d }; else o = { id: uid(), k: tool, pts: [[x, y], [x, y]], ...d };
+  doc.objs.push(o); sel = [o.id]; drag = { t: "new", o, x, y }; render(); });
+svg.addEventListener("pointermove", e => { if (!drag) return; const p = toDoc(e);
+  if (drag.t === "pan") { view.x = drag.vx + p.sx - drag.sx; view.y = drag.vy + p.sy - drag.sy; return render(); }
+  if (drag.t === "marq") { marq.x1 = p.x; marq.y1 = p.y; return drawSel(); }
+  if (drag.t === "move") { const dx = p.x - drag.x, dy = p.y - drag.y; if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true; sel.forEach((id, i) => { const o = get(id), s = drag.orig[i]; if (o.lock) return; if (isLine(o)) o.pts = s.pts.map(q => [q[0] + dx, q[1] + dy]); else { o.x = snapV(s.x + dx); o.y = snapV(s.y + dy); } }); return render(); }
+  if (drag.t === "new") { const o = drag.o; if (o.k === "pen") o.pts.push([p.x, p.y]); else if (isLine(o)) { let x = snapV(p.x), y = snapV(p.y); if (e.shiftKey) { const dx = x - o.pts[0][0], dy = y - o.pts[0][1]; if (Math.abs(dx) > Math.abs(dy)) y = o.pts[0][1]; else x = o.pts[0][0]; } o.pts[1] = [x, y]; } else { const x = snapV(p.x), y = snapV(p.y); o.x = Math.min(drag.x, x); o.y = Math.min(drag.y, y); o.w = Math.abs(x - drag.x) || 1; o.h = e.shiftKey ? o.w : Math.abs(y - drag.y) || 1; } return render(); }
+  if (drag.t === "h") { const o = drag.o, s = drag.o0;
+    if (drag.h[0] === "p") { const i = +drag.h[1]; o.pts[i] = [snapV(p.x), snapV(p.y)]; }
+    else if (drag.h === "rot") { const cx = s.x + s.w / 2, cy = s.y + s.h / 2; let a = Math.atan2(p.y - cy, p.x - cx) * 180 / Math.PI + 90; if (e.shiftKey || $("#snap").checked) a = Math.round(a / 15) * 15; o.rot = (a + 360) % 360; }
+    else { const a = -(s.rot || 0) * Math.PI / 180, cx = s.x + s.w / 2, cy = s.y + s.h / 2, dx = p.x - cx, dy = p.y - cy, lx = cx + dx * Math.cos(a) - dy * Math.sin(a), ly = cy + dx * Math.sin(a) + dy * Math.cos(a); let x0 = s.x, y0 = s.y, x1 = s.x + s.w, y1 = s.y + s.h;
+      if (drag.h.includes("w")) x0 = lx; else x1 = lx; if (drag.h.includes("n")) y0 = ly; else y1 = ly; let w = Math.max(8, Math.abs(x1 - x0)), h = Math.max(8, Math.abs(y1 - y0)); if (e.shiftKey || o.k === "lib" || o.k === "img") { const r = s.w / s.h; if (w / h > r) w = h * r; else h = w / r; }
+      o.w = Math.round(w); o.h = Math.round(h); o.x = drag.h.includes("w") ? Math.round(s.x + s.w - o.w) : s.x; o.y = drag.h.includes("n") ? Math.round(s.y + s.h - o.h) : s.y; }
+    return render(); } });
+svg.addEventListener("pointerup", e => { if (!drag) return; const d = drag; drag = null;
+  if (d.t === "marq") { const x0 = Math.min(marq.x0, marq.x1), x1 = Math.max(marq.x0, marq.x1), y0 = Math.min(marq.y0, marq.y1), y1 = Math.max(marq.y0, marq.y1); doc.objs.forEach(o => { const b = bbox(o); if (b.x >= x0 && b.y >= y0 && b.x + b.w <= x1 && b.y + b.h <= y1 && !sel.includes(o.id)) sel.push(o.id); }); marq = null; render(); return; }
+  if (d.t === "new") { const o = d.o; if ((o.k === "rect" || o.k === "ellipse") && o.w < 4 && o.h < 4) { o.w = 120; o.h = 80; } if (isLine(o) && o.k !== "pen" && Math.hypot(o.pts[1][0] - o.pts[0][0], o.pts[1][1] - o.pts[0][1]) < 4) doc.objs.pop(), sel = []; if (o.k === "pen" && o.pts.length < 2) doc.objs.pop(); }
+  if (d.t === "pan") return; if (d.t === "move" && !d.moved) return render(); commit(); render(); if (d.t === "new") setTool("select"); });
+svg.addEventListener("dblclick", e => { const id = idAt(e); if (id) editText(get(id)); });
+svg.addEventListener("wheel", e => { e.preventDefault(); const p = toDoc(e), k = Math.max(.1, Math.min(5, view.k * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); view.x = p.sx - p.x * k; view.y = p.sy - p.y * k; view.k = k; render(); }, { passive: false });
+function editText(o) { if (!o || o.k === "pen" || o.k === "img") return; const ta = el("textarea", { style: { width: "100%", minHeight: "110px", font: "15px Arial" }, value: o.text || "" }); const m = BW.modal("Edit text", [ta], [el("button", { class: "btn pri", text: "Done", onclick: () => { o.text = ta.value; commit(); render(); m.close(); } })]); setTimeout(() => ta.focus(), 50); }
+function setTool(t) { tool = t; $$("#tools [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t)); svg.style.cursor = t === "select" ? "default" : t === "hand" ? "grab" : "crosshair"; }
+$$("#tools [data-t]").forEach(b => b.onclick = () => setTool(b.dataset.t));
+
+/* ---------- properties ---------- */
+function props() { const box = $("#props"); if (!sel.length) { box.innerHTML = '<div class="hint">Select an object to change colour, line, text and opacity. Drag from the library to add biology graphics.</div>'; return; } const o = get(sel[0]); if (!o) return; box.innerHTML = ""; const g = el("div", { class: "pr" });
+  const row = (label, node) => g.append(el("span", { text: label }), node), set = (k, v, c = true) => { sel.forEach(id => { const q = get(id); if (q) q[k] = v; }); render(); if (c) commit(); };
+  const col = (k, label) => row(label, el("input", { type: "color", value: /^#[0-9a-f]{6}$/i.test(o[k] || "") ? o[k] : "#000000", oninput: e => set(k, e.target.value, false), onchange: () => commit() }));
+  const rng = (k, label, mn, mx, st = 1, def) => row(label, el("input", { type: "range", min: mn, max: mx, step: st, value: o[k] ?? def, oninput: e => set(k, +e.target.value, false), onchange: () => commit() }));
+  if (o.k !== "img" && o.k !== "text" && o.k !== "pen") col("fill", o.k === "lib" ? "Colour" : "Fill"); if (o.k !== "text" && o.k !== "img") col("stroke", o.k === "lib" ? "Outline" : "Line"); if (o.k === "text") col("fill", "Text colour");
+  if (!["lib", "img", "text", "sticky"].includes(o.k)) rng("sw", "Line width", 0, 16, .5, 2); if (o.k === "rect") rng("r", "Corner radius", 0, 60, 1, 0);
+  if (isLine(o) && o.k !== "pen") row("Dashed", el("input", { type: "checkbox", checked: o.dash || null, onchange: e => set("dash", e.target.checked ? "8 6" : "") }));
+  if (!["pen", "img"].includes(o.k)) { rng("fs", "Font size", 8, 72, 1, 18); row("Bold", el("input", { type: "checkbox", checked: o.bold || null, onchange: e => set("bold", e.target.checked) })); row("Label", el("button", { class: "btn sm", text: "Edit text…", onclick: () => editText(o) })); }
+  rng("op", "Opacity", .1, 1, .05, 1); if (!isLine(o) && o.k !== "pen") rng("rot", "Rotation", 0, 359, 1, 0);
+  if (o.k === "lib" || o.k === "img") g.append(el("span", { class: "hint", style: { gridColumn: "1/3" }, text: o.k === "lib" ? (BIOLIB.L.find(x => x.id === o.lib) || {}).name : o.name || "image" }));
+  box.append(g, el("div", { class: "swr", style: { marginTop: "8px" } }, ["#ffffff", "#000000", "#1f6fd1", "#d62728", "#1a7f37", "#e8a73a", "#8250df", "#6e7781", "#f6d6c8", "#c9dcf7", "#d7ecc8", "#fff2a8"].map(c => el("button", { class: "sw", style: { background: c }, title: c, onclick: () => set(o.k === "text" ? "fill" : o.k === "pen" || isLine(o) ? "stroke" : "fill", c) })))); }
+
+/* ---------- arrange ---------- */
+function arrange(a) { const S = sel.map(get).filter(Boolean); if (!S.length) return; const B = S.map(bbox);
+  const idx = o => doc.objs.indexOf(o);
+  if (a === "del") { doc.objs = doc.objs.filter(o => !sel.includes(o.id)); sel = []; }
+  else if (a === "dup") { const ns = S.map(o => { const c = JSON.parse(JSON.stringify(o)); c.id = uid(); if (isLine(c)) c.pts = c.pts.map(p => [p[0] + 20, p[1] + 20]); else { c.x += 20; c.y += 20; } doc.objs.push(c); return c.id; }); sel = ns; }
+  else if (a === "front") { S.forEach(o => { doc.objs.splice(idx(o), 1); doc.objs.push(o); }); } else if (a === "back") { S.slice().reverse().forEach(o => { doc.objs.splice(idx(o), 1); doc.objs.unshift(o); }); }
+  else if (a === "fwd") { S.forEach(o => { const i = idx(o); if (i < doc.objs.length - 1) [doc.objs[i], doc.objs[i + 1]] = [doc.objs[i + 1], doc.objs[i]]; }); } else if (a === "bwd") { S.forEach(o => { const i = idx(o); if (i > 0) [doc.objs[i], doc.objs[i - 1]] = [doc.objs[i - 1], doc.objs[i]]; }); }
+  else if (a === "flip") S.forEach(o => { if (!isLine(o)) o.flip = !o.flip; }); else if (a === "lock") { const l = !S[0].lock; S.forEach(o => o.lock = l); BW.toast(l ? "Locked" : "Unlocked"); }
+  else { const mv = (o, dx, dy) => { if (isLine(o)) o.pts = o.pts.map(p => [p[0] + dx, p[1] + dy]); else { o.x += dx; o.y += dy; } }, L = Math.min(...B.map(b => b.x)), T = Math.min(...B.map(b => b.y)), R = Math.max(...B.map(b => b.x + b.w)), Bt = Math.max(...B.map(b => b.y + b.h));
+    if (a === "al") S.forEach((o, i) => mv(o, L - B[i].x, 0)); if (a === "ar") S.forEach((o, i) => mv(o, R - B[i].x - B[i].w, 0)); if (a === "ac") S.forEach((o, i) => mv(o, (L + R) / 2 - B[i].x - B[i].w / 2, 0)); if (a === "at") S.forEach((o, i) => mv(o, 0, T - B[i].y)); if (a === "ab") S.forEach((o, i) => mv(o, 0, Bt - B[i].y - B[i].h)); if (a === "am") S.forEach((o, i) => mv(o, 0, (T + Bt) / 2 - B[i].y - B[i].h / 2));
+    if ((a === "dh" || a === "dv") && S.length > 2) { const hz = a === "dh", ord = S.map((o, i) => [o, B[i]]).sort((p, q) => hz ? p[1].x - q[1].x : p[1].y - q[1].y), tot = ord.reduce((s, [, b]) => s + (hz ? b.w : b.h), 0), span = hz ? R - L : Bt - T, gap = (span - tot) / (ord.length - 1); let pos = hz ? L : T; ord.forEach(([o, b]) => { mv(o, hz ? pos - b.x : 0, hz ? 0 : pos - b.y); pos += (hz ? b.w : b.h) + gap; }); } }
+  commit(); render(); }
+$$("[data-a]").forEach(b => b.onclick = () => arrange(b.dataset.a));
+addEventListener("keydown", e => { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (e.code === "Space") { space = true; svg.style.cursor = "grab"; e.preventDefault(); } if (mod && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); } else if (mod && k === "y") { e.preventDefault(); redo(); } else if (mod && k === "d") { e.preventDefault(); arrange("dup"); }
+  else if (mod && k === "a") { e.preventDefault(); sel = doc.objs.map(o => o.id); render(); } else if (mod && k === "c") clip = sel.map(id => JSON.parse(JSON.stringify(get(id)))); else if (mod && k === "v" && clip.length) { sel = clip.map(c => { const o = JSON.parse(JSON.stringify(c)); o.id = uid(); if (isLine(o)) o.pts = o.pts.map(p => [p[0] + 24, p[1] + 24]); else { o.x += 24; o.y += 24; } doc.objs.push(o); return o.id; }); commit(); render(); }
+  else if (k === "delete" || k === "backspace") arrange("del"); else if (k === "escape") { sel = []; setTool("select"); render(); } else if (k.startsWith("arrow") && sel.length) { e.preventDefault(); const s = e.shiftKey ? 10 : 1, dx = k === "arrowleft" ? -s : k === "arrowright" ? s : 0, dy = k === "arrowup" ? -s : k === "arrowdown" ? s : 0; sel.forEach(id => { const o = get(id); if (isLine(o)) o.pts = o.pts.map(p => [p[0] + dx, p[1] + dy]); else { o.x += dx; o.y += dy; } }); render(); }
+  else if (!mod) { const m = { v: "select", h: "hand", r: "rect", e: "ellipse", l: "line", a: "arrow", t: "text", n: "sticky", p: "pen" }[k]; if (m) setTool(m); } });
+addEventListener("keyup", e => { if (e.code === "Space") { space = false; setTool(tool); } });
+
+/* ---------- export / files ---------- */
+function extent() { if (!doc.objs.length) return { x: 0, y: 0, w: 800, h: 600 }; const B = doc.objs.map(bbox), x0 = Math.min(...B.map(b => b.x)) - 30, y0 = Math.min(...B.map(b => b.y)) - 30, x1 = Math.max(...B.map(b => b.x + b.w)) + 30, y1 = Math.max(...B.map(b => b.y + b.h + 30)) + 30; return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
+function svgString(bg = true) { const b = extent(), objs = doc.objs.map(o => `<g transform="${tf(o)}" opacity="${o.op ?? 1}">${o.flip && !isLine(o) ? `<g transform="translate(${o.w},0) scale(-1,1)">${body(o)}</g>` : body(o)}</g>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${Math.round(b.w)}" height="${Math.round(b.h)}" viewBox="${b.x} ${b.y} ${b.w} ${b.h}">${bg ? `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#fff"/>` : ""}${objs}</svg>`; }
+$("#bSvg").onclick = () => BW.saveText(svgString(), ($("#docName").value || "figure") + ".svg", "image/svg+xml");
+$("#bPng").onclick = () => { const b = extent(), sc = Math.min(4, 4000 / Math.max(b.w, b.h)), im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = Math.round(b.w * sc); c.height = Math.round(b.h * sc); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); BW.saveImage(c.toDataURL("image/png"), ($("#docName").value || "figure") + ".png"); }; im.onerror = () => BW.toast("Could not render the PNG. Try SVG export."); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString()); };
+$("#bSave").onclick = () => BW.saveText(JSON.stringify({ app: "BioCanvas", version: 1, name: $("#docName").value, doc }), ($("#docName").value || "figure") + ".biocanvas.json", "application/json");
+$("#bOpen").onclick = async () => { const [f] = await BW.pickFiles(".json", false); if (!f) return; try { const j = JSON.parse(await f.text()); doc = j.doc || j; if (!doc.objs) throw 0; $("#docName").value = j.name || f.name.replace(/\..*$/, ""); sel = []; commit(); fit(); } catch (e) { BW.toast("Not a BioCanvas file."); } };
+$("#bClear").onclick = () => { if (!doc.objs.length) return; BW.modal("Clear the board?", [el("div", { text: "Everything on the board is removed. Undo (Ctrl+Z) brings it back." })], [el("button", { class: "btn danger", text: "Clear", onclick: e => { doc.objs = []; sel = []; commit(); render(); e.target.closest(".mask").remove(); } })]); };
+$("#bUndo").onclick = undo; $("#bRedo").onclick = redo; $("#gridOn").onchange = render;
+function fit() { const r = svg.getBoundingClientRect(), b = extent(), k = Math.min(1.5, r.width / b.w, r.height / b.h) * .95; view.k = k; view.x = (r.width - b.w * k) / 2 - b.x * k; view.y = (r.height - b.h * k) / 2 - b.y * k; render(); }
+$("#bFit").onclick = fit;
+BW.onFileDrop(files => addImages(files, null), /\.(png|jpe?g|gif|webp|svg)$/i);
+
+/* ---------- templates ---------- */
+const T = (k, x, y, w, h, extra) => ({ id: uid(), k, x, y, w, h, rot: 0, ...extra });
+const LB = (lib, x, y, w, text) => { const it = BIOLIB.L.find(i => i.id === lib); return { id: uid(), k: "lib", lib, x, y, w, h: Math.round(w * it.h / it.w), rot: 0, fill: it.f, stroke: "#1b1b1b", fs: 14, text: text || "" }; };
+const AR = (x1, y1, x2, y2, text, k = "arrow") => ({ id: uid(), k, pts: [[x1, y1], [x2, y2]], stroke: k === "inhib" ? "#c0392b" : "#000", sw: 3, text: text || "", fs: 14 });
+const TEMPLATES = {
+  "Signalling pathway": () => [T("rect", 40, 150, 700, 14, { fill: "#f0d9a8", stroke: "#1b1b1b", sw: 2 }), LB("ligand", 90, 60, 44, "Ligand"), LB("receptor", 180, 90, 50, "Receptor"), AR(112, 108, 176, 130), T("sticky", 600, 40, 150, 80, { fill: "#fff2a8", stroke: "#c9b24a", sw: 1.5, text: "Edit me: describe the pathway", fs: 14 }), LB("phospho", 220, 240, 36, "P"), LB("protein", 300, 220, 80, ""), AR(256, 255, 296, 255, "", "arrow"), LB("protein", 440, 220, 80, ""), AR(380, 260, 436, 260, "", "inhib"), LB("nucleus", 330, 380, 130, "Nucleus"), AR(340, 290, 380, 376, "Translocation")],
+  "Experimental workflow": () => { const o = []; ["Seed cells", "Treat", "Incubate", "Harvest", "Analyse"].forEach((t, i) => { o.push(T("rect", 40 + i * 190, 80, 150, 70, { fill: ["#c9dcf7", "#f6d6c8", "#d7ecc8", "#e6dff5", "#fff2a8"][i], stroke: "#000", sw: 2, r: 12, text: t, fs: 18, bold: true })); if (i < 4) o.push(AR(194 + i * 190, 115, 226 + i * 190, 115)); }); o.push(LB("plate96", 50, 190, 110, "96-well plate"), LB("eppendorf", 450, 190, 40, "Lysate"), LB("microscope", 640, 190, 80, "Imaging"), LB("gel", 230, 190, 110, "Western blot")); return o; },
+  "Figure panel (A–D)": () => { const o = []; ["A", "B", "C", "D"].forEach((t, i) => { const x = 40 + (i % 2) * 380, y = 40 + Math.floor(i / 2) * 300; o.push(T("rect", x, y, 340, 260, { fill: "#ffffff", stroke: "#000", sw: 1.5 }), T("text", x + 8, y + 6, 40, 30, { text: t, fs: 26, bold: true, fill: "#000" })); }); return o; },
+  "Cell biology scene": () => [LB("animal", 60, 60, 360, ""), LB("nucleus", 160, 120, 110, "Nucleus"), LB("mito", 300, 190, 90, "Mitochondrion"), LB("golgi", 120, 270, 110, "Golgi"), LB("er", 270, 80, 100, "ER"), LB("lyso", 330, 150, 44, "Lysosome")]
+};
+$("#bTpl").onclick = () => { const m = BW.modal("Templates", [el("div", { class: "card-grid" }, Object.keys(TEMPLATES).map(k => el("button", { class: "btn", style: { height: "auto", padding: "12px", textAlign: "left" }, onclick: () => { doc.objs = doc.objs.concat(TEMPLATES[k]()); sel = []; commit(); fit(); m.close(); } }, [el("b", { text: k })])))], []); };
+
+/* ---------- boot ---------- */
+const saved = BW.store.get(KEY); if (saved && saved.doc && saved.doc.objs) { doc = saved.doc; if (saved.name) $("#docName").value = saved.name; }
+renderLib(); setTool("select"); commit(); doc.objs.length ? fit() : render();
+new ResizeObserver(() => drawGrid()).observe(svg);
+window.addEventListener("beforeunload", () => { try { BW.store.set(KEY, { doc, name: $("#docName").value }); } catch (e) {} });
+$("#docName").addEventListener("input", () => { try { BW.store.set(KEY, { doc, name: $("#docName").value }); } catch (e) {} });
+})();
+
+</script>
+</body></html>

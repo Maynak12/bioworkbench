@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph Studio — BioWorkbench</title>
+<style data-src="assets/bw.css">
+@import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* BioWorkbench — shared design system (Primer-inspired: grey panels, black text)
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+:root{
+  --bg:#ffffff; --panel:#f6f8fa; --panel-2:#eaeef2; --line:#d0d7de; --line-2:#afb8c1;
+  --ink:#000000; --ink-2:#1f2328; --muted:#3d444d;
+  --accent:#0969da; --accent-soft:#ddf4ff; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  --r:8px; --sh:0 1px 0 rgba(31,35,40,.04),0 1px 3px rgba(31,35,40,.08);
+  --font:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;color:var(--ink);font-weight:600}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:14px} h4{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+[hidden]{display:none!important}
+
+/* buttons & inputs */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;font:500 13px var(--font);
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(31,35,40,.04)}
+.btn:hover{background:var(--panel-2);border-color:var(--line-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#1f883d;border-color:rgba(31,35,40,.15);color:#fff}
+.btn.pri:hover{background:#1a7f37}
+.btn.blue{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:24px;padding:0 8px;font-size:12px}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:#0550ae}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--panel-2)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:13px var(--font);color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-height:30px}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:120px;resize:vertical;padding:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+input[type=range]{accent-color:var(--accent)}
+input[type=number]{width:90px}
+label{color:var(--ink)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* layout */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.topbar .title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.topbar .sp{flex:1}
+.work{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;min-height:0}
+.work.two{grid-template-columns:300px minmax(0,1fr)}
+.work.one{grid-template-columns:minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side.right{border-right:none;border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.box>h3{font-size:13px;display:flex;align-items:center;gap:6px}
+.box>h3 .r{margin-left:auto;display:flex;gap:4px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>.grow{flex:1}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scroll{overflow:auto;min-height:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* tabs (underline, GitHub style) */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;background:var(--panel);flex:none;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font:500 13px var(--font);color:var(--ink);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{background:var(--panel-2);border-radius:6px 6px 0 0}
+.tab.on{border-bottom-color:#fd8c73;font-weight:600}
+.pane{display:none;flex:1;min-height:0}
+.pane.on{display:flex}
+
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap;color:var(--ink)}
+table.t th{background:var(--panel);font-weight:600;position:sticky;top:0;z-index:1}
+table.t td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f6f8fa}
+
+/* label / counter pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;height:20px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pill.g{background:#dafbe1;border-color:#4ac26b66} .pill.r{background:#ffebe9;border-color:#ff818266}
+.pill.b{background:var(--accent-soft);border-color:#54aeff66} .pill.y{background:#fff8c5;border-color:#d4a72c66}
+.chip{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+/* canvas viewer */
+.viewer{flex:1;position:relative;background:#0d1117;overflow:hidden;min-height:0}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.viewer .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e6edf3;padding:24px}
+.viewer .empty b{font-size:16px;display:block;margin-bottom:6px}
+.statusbar{display:flex;gap:8px;align-items:center;padding:5px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;flex:none;flex-wrap:wrap}
+
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(31,35,40,.5);display:grid;place-items:center;z-index:100;padding:20px}
+.modal{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(140,149,159,.3);max-width:min(860px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+.modal header h2{font-size:15px;flex:1}
+.modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--panel)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:200;box-shadow:var(--sh)}
+.drop{position:fixed;inset:0;border:3px dashed var(--accent);background:rgba(221,244,255,.85);display:grid;place-items:center;font-size:20px;font-weight:600;color:#0550ae;z-index:150}
+
+.flash{padding:10px 14px;border:1px solid #54aeff66;background:var(--accent-soft);border-radius:6px;color:var(--ink)}
+.flash.warn{border-color:#d4a72c66;background:#fff8c5}
+.flash.err{border-color:#ff818266;background:#ffebe9}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px}
+.kv b{font-weight:600}
+.result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
+.big{font-size:22px;font-weight:600;font-family:var(--mono)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.calc h3{font-size:14px}
+.calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
+.copyright{font-size:11px;color:var(--muted)}
+@media (max-width:1000px){.work{grid-template-columns:1fr}.side{max-height:40vh}}
+@media print{.topbar,.side,.tabs,.statusbar{display:none!important}}
+
+/* motion: respond to user actions only */
+.mask{animation:bwFade .14s ease-out}
+.modal{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes bwFade{from{opacity:0}}
+@keyframes bwRise{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.btn{transition:background-color .12s,border-color .12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── likes, feedback and privacy (bw-engage.js) ── */
+.bwe-bar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 20px rgba(31,35,40,.18);font:600 13px var(--font);color:var(--ink)}
+.bwe-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;color:var(--ink);transition:background .12s}
+.bwe-bar button:hover{background:var(--panel-2)}
+.bwe-bar button:focus-visible,.bwe-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bwe-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.bwe-like.on{color:#cf222e}.bwe-like.on svg{fill:#cf222e;stroke:#cf222e}
+.bwe-like.pop svg{animation:bwePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bwePop{0%{transform:scale(.7)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+.bwe-rating{display:inline-flex;align-items:center;gap:4px;padding:0 8px;color:var(--ink)}
+.bwe-rating[hidden]{display:none}.bwe-rating svg{fill:#d4a72c;stroke:#d4a72c;width:15px;height:15px}.bwe-rating small{color:var(--muted);font-weight:500}
+.bwe-bar .bwe-fb{background:#1f2328;color:#fff}.bwe-bar .bwe-fb:hover{background:#000}
+@media (max-width:640px){.bwe-fb span{display:none}.bwe-bar{right:10px;bottom:10px}}
+@media print{.bwe-bar{display:none}}
+.bwe-back{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(31,35,40,.5);animation:bwFade .14s ease-out}
+.bwe-modal{position:relative;width:min(520px,100%);max-height:94vh;overflow:auto;padding:24px 24px 18px;border-radius:12px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 36px rgba(31,35,40,.3)}
+.bwe-modal h2{margin:0 0 4px;font-size:18px}.bwe-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.bwe-x{all:unset;position:absolute;top:12px;right:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:22px}.bwe-x:hover{background:var(--panel-2)}
+.bwe-stars{display:flex;gap:2px;margin-bottom:10px}
+.bwe-star{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:#d0d7de;transition:transform .12s,color .12s}.bwe-star svg{width:28px;height:28px;fill:currentColor}.bwe-star:hover{transform:scale(1.12)}.bwe-star.on{color:#d4a72c}
+.bwe-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bwe-cat{all:unset;cursor:pointer;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:#fff;color:var(--ink)}.bwe-cat.on{background:var(--panel-2);border-color:#000}
+.bwe-text,.bwe-contact{width:100%;margin-bottom:8px;padding:9px 11px;border-radius:6px;font:13px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);resize:vertical}
+.bwe-text:focus,.bwe-contact:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+.bwe-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.bwe-note{font-size:12px;color:var(--muted)}
+.bwe-err{margin:0 0 8px;padding:8px 10px;border-radius:6px;background:#ffebe9;border:1px solid #ff818266;font-size:12.5px}
+.bwe-send{all:unset;cursor:pointer;flex:none;padding:8px 18px;border-radius:6px;font-weight:600;font-size:13px;background:#1f883d;color:#fff}.bwe-send:hover{background:#1a7f37}.bwe-send[disabled]{opacity:.6;cursor:progress}
+.bwe-done{text-align:center;padding:14px 0 4px}.bwe-tick{width:54px;height:54px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;font-size:26px;color:#fff;background:#1a7f37}
+.bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
+
+</style>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jstat/1.9.6/jstat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+ .work{grid-template-columns:minmax(360px,38%) minmax(0,1fr) 330px}
+ .sheet{flex:1;overflow:auto;background:#fff}
+ .sheet table{border-collapse:collapse;font-size:12.5px}
+ .sheet th,.sheet td{border:1px solid var(--line);padding:0;min-width:86px}
+ .sheet th{background:var(--panel);position:sticky;top:0;z-index:2}
+ .sheet th input{width:100%;border:none;background:transparent;font-weight:600;text-align:center;padding:3px;min-height:24px}
+ .sheet th select{width:100%;border:none;border-top:1px solid var(--line);background:#fff;font-size:11px;min-height:22px;border-radius:0;padding:0 2px}
+ .sheet td input{width:100%;border:none;padding:3px 6px;font:12.5px var(--mono);min-height:24px;border-radius:0;text-align:right}
+ .sheet td input:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+ .sheet td.rn,.sheet th.rn{min-width:36px;background:var(--panel);text-align:center;font-size:11px;color:var(--ink)}
+ #plot{flex:1;min-height:0}
+ .ptype{display:grid;grid-template-columns:1fr 1fr;gap:3px;max-height:250px;overflow:auto}
+ .ptype .btn{justify-content:flex-start;height:26px;font-size:12px}
+#ptypes{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px}#ptypes .btn{white-space:normal;text-align:left;height:auto;min-height:28px;padding:4px 8px;line-height:1.25}
+</style></head>
+<body><div class="app">
+ <div class="topbar">
+  <div class="title">📈 Graph Studio</div>
+  <button class="btn" id="bImport">Import CSV / Excel</button>
+  <select id="ex"><option value="">Load example…</option><option value="dose">Dose–response (IC₅₀)</option><option value="groups">Treatment groups</option><option value="time">Time course</option><option value="kin">Enzyme kinetics</option><option value="surv">Survival</option><option value="volcano">Volcano (fold change, p)</option><option value="paired">Paired before/after</option></select>
+  <button class="btn" id="bAddCol">+ Column</button><button class="btn" id="bAddRow">+ 10 rows</button><button class="btn danger" id="bClr">Clear sheet</button>
+  <span class="sp"></span>
+  <label class="lbl">Theme</label><select id="theme"><option>Prism</option><option>Nature</option><option>Origin</option><option>Minimal</option><option>Presentation</option></select>
+  <label class="lbl">Colours</label><select id="pal"><option>Okabe–Ito (colour-blind safe)</option><option>Prism</option><option>Nature NPG</option><option>Tableau 10</option><option>Viridis</option><option>Grays</option></select>
+  <button class="btn" id="bSvg">Export SVG</button><button class="btn pri" id="bPng">Export PNG</button>
+ </div>
+ <div class="work">
+  <section class="center" style="border-right:1px solid var(--line)"><div class="sheet" id="sheet"></div>
+   <div class="statusbar"><span class="hint">Paste from Excel into any cell. Column roles: X, Y, Error, Group, Label. Formula columns: start the header with “=”, e.g. <code>=log10(A)</code>.</span></div></section>
+  <section class="center"><div id="plot"></div>
+   <div class="statusbar"><label class="lbl">Title</label><input type="text" id="ttl" style="width:180px"><label class="lbl">X axis</label><input type="text" id="xl" style="width:130px"><label class="lbl">Y axis</label><input type="text" id="yl" style="width:130px">
+    <label class="row" style="gap:4px"><input type="checkbox" id="xlog"> log X</label><label class="row" style="gap:4px"><input type="checkbox" id="ylog"> log Y</label>
+    <label class="lbl">Error</label><select id="err"><option>SD</option><option>SEM</option><option>95% CI</option><option>None</option></select></div></section>
+  <aside class="side right">
+   <div class="tabs" style="padding:0;margin:-10px -10px 0"><button class="tab" data-pane="pP">Plot</button><button class="tab" data-pane="pS">Statistics</button><button class="tab" data-pane="pF">Curve fit</button></div>
+   <div class="pane stack" id="pP" style="flex-direction:column">
+    <div class="box"><h3>Plot type</h3><input type="search" id="pq" placeholder="Filter plot types"><div class="ptype" id="ptypes"></div></div>
+    <div class="box"><h3>Options</h3>
+     <label class="row" style="gap:4px"><input type="checkbox" id="pts" checked> Show individual points</label>
+     <label class="row" style="gap:4px"><input type="checkbox" id="sig" checked> Significance brackets (from last test)</label>
+     <label class="row" style="gap:4px"><input type="checkbox" id="leg" checked> Legend</label>
+     <div class="grid2"><span class="lbl">Marker size</span><input type="number" id="msz" value="7"><span class="lbl">Line width</span><input type="number" id="lw" value="2" step=".5"><span class="lbl">Font size</span><input type="number" id="fs" value="14"></div>
+    </div>
+   </div>
+   <div class="pane stack" id="pS" style="flex-direction:column">
+    <div class="box"><h3>Test</h3>
+     <select id="test">
+      <optgroup label="Describe"><option value="desc">Descriptive statistics</option><option value="norm">Normality (Shapiro–Wilk)</option></optgroup>
+      <optgroup label="Two groups"><option value="tt">Unpaired t-test</option><option value="welch">Welch's t-test</option><option value="pt">Paired t-test</option><option value="mw">Mann–Whitney U</option><option value="wsr">Wilcoxon signed-rank</option><option value="ost">One-sample t-test (vs 0)</option><option value="ftest">F-test for variances</option></optgroup>
+      <optgroup label="Three or more"><option value="anova">One-way ANOVA + Tukey</option><option value="anovab">One-way ANOVA + Bonferroni</option><option value="anovad">One-way ANOVA + Dunnett (vs first)</option><option value="welchA">Welch ANOVA</option><option value="kw">Kruskal–Wallis + Dunn</option><option value="anova2">Two-way ANOVA (Y ~ Group × Group2)</option></optgroup>
+      <optgroup label="Relationships"><option value="pear">Pearson correlation</option><option value="spear">Spearman correlation</option><option value="lin">Linear regression</option><option value="corrm">Correlation matrix</option></optgroup>
+      <optgroup label="Counts & survival"><option value="chi">Chi-square / Fisher (2×2) from first two columns</option><option value="km">Kaplan–Meier + log-rank</option></optgroup>
+      <optgroup label="Design"><option value="power">Sample size (two-group t-test)</option></optgroup>
+     </select>
+     <div class="hint" id="testHint"></div>
+     <button class="btn pri" id="bRun">Run</button>
+    </div>
+    <div class="box"><h3>Result <span class="r"><button class="btn sm" id="bCopyRes">Copy</button></span></h3><div class="result" id="out">Choose a test and press Run.</div></div>
+   </div>
+   <div class="pane stack" id="pF" style="flex-direction:column">
+    <div class="box"><h3>Model</h3><select id="eq"></select><div class="mono hint" id="eqf"></div>
+     <label class="row" style="gap:4px"><input type="checkbox" id="fitAll" checked> Fit every Y column</label>
+     <button class="btn pri" id="bFit">Fit curve</button></div>
+    <div class="box"><h3>Fit results <span class="r"><button class="btn sm" id="bCopyFit">Copy</button></span></h3><div class="result" id="fout">Pick a model and press Fit.</div></div>
+   </div>
+  </aside>
+ </div>
+</div>
+<script data-src="assets/core.js">
+/* BioWorkbench core helpers — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function (G) {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function el(t, a = {}, kids = []) {
+    const n = document.createElement(t);
+    for (const k in a) {
+      const v = a[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of [].concat(kids)) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : String(c));
+    return n;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function fmt(v, d = 3) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    if (a !== 0 && (a >= 1e6 || a < 1e-3)) return v.toExponential(Math.max(1, d - 1));
+    return (+v.toFixed(d)).toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+  const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "<0.0001" : p.toFixed(4);
+  const stars = p => p < 1e-4 ? "****" : p < 1e-3 ? "***" : p < .01 ? "**" : p < .05 ? "*" : "ns";
+
+  function toast(msg, ms = 2200) {
+    const t = el("div", { class: "toast", text: msg }); document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function modal(title, body, actions = [], opts = {}) {
+    const m = el("div", { class: "mask" });
+    const close = () => { m.remove(); opts.onclose && opts.onclose(); };
+    m.addEventListener("mousedown", e => { if (e.target === m) close(); });
+    const box = el("div", { class: "modal", style: { width: opts.width || "auto" } }, [
+      el("header", {}, [el("h2", { text: title }), el("button", { class: "btn ghost sm", text: "✕", onclick: close, "aria-label": "Close" })]),
+      el("div", { class: "body" }, body),
+      el("footer", {}, actions.concat(el("button", { class: "btn", text: "Close", onclick: close })))
+    ]);
+    m.append(box); document.body.append(m);
+    m.close = close; return m;
+  }
+  /* sandboxed viewers block downloads: try a real download, and always offer copy / preview */
+  function saveText(text, filename, mime = "text/plain") {
+    const ta = el("textarea", { style: { minHeight: "260px" } }); ta.value = text;
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => tryDownload(new Blob([text], { type: mime }), filename) });
+    const cp = el("button", { class: "btn", text: "Copy", onclick: () => copyText(text, cp) });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "Download the file, or copy the text if downloads are blocked where this page is open." }), ta], [cp, dl], { width: "760px" });
+  }
+  function saveImage(dataUrl, filename) {
+    const img = el("img", { src: dataUrl, style: { maxWidth: "100%", maxHeight: "60vh", border: "1px solid var(--line)", background: "#fff" } });
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => fetch(dataUrl).then(r => r.blob()).then(b => tryDownload(b, filename)) });
+    const cp = el("button", { class: "btn", text: "Copy image", onclick: async () => {
+      try { const b = await (await fetch(dataUrl)).blob(); await navigator.clipboard.write([new ClipboardItem({ [b.type]: b })]); cp.textContent = "Copied"; }
+      catch (e) { toast("Copy blocked — right-click the image and choose Save image as…"); } } });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "If the download is blocked here, right-click the image → Save image as…" }), img], [cp, dl]);
+  }
+  function tryDownload(blob, filename) {
+    try {
+      const a = el("a", { href: URL.createObjectURL(blob), download: filename });
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { toast("Download blocked here — use Copy instead."); }
+  }
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "Copied"; else toast("Copied"); }
+    catch (e) { toast("Clipboard blocked — select the text and press Ctrl+C."); }
+  }
+
+  /* CSV / TSV */
+  function parseDelimited(text) {
+    text = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const first = text.split("\n")[0] || "";
+    const d = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && first.includes("\t") ? "\t"
+      : (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === d) { row.push(cur); cur = ""; }
+      else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+  const toCSV = rows => rows.map(r => r.map(c => { const s = String(c ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+
+  /* colour maps (shared by imaging modules) */
+  const CMAPS = {
+    Grays: ["#000000", "#ffffff"], Red: ["#000000", "#ff0000"], Green: ["#000000", "#00ff00"], Blue: ["#000000", "#0000ff"],
+    Cyan: ["#000000", "#00ffff"], Magenta: ["#000000", "#ff00ff"], Yellow: ["#000000", "#ffff00"],
+    Fire: ["#000000", "#2a0068", "#7b00a6", "#c3005c", "#f02c00", "#ff8a00", "#ffd400", "#ffffff"],
+    Ice: ["#000000", "#0b1b4a", "#1d4f9c", "#2aa0d8", "#8fe3f2", "#ffffff"],
+    "Yellow Hot": ["#000000", "#7a0000", "#e03c00", "#ffb000", "#ffff60", "#ffffff"],
+    Rainbow: ["#000080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff8000", "#ff0000"],
+    Turbo: ["#30123b", "#4145ab", "#4675ed", "#39a2fc", "#1bcfd4", "#24eca6", "#61fc6c", "#a4fc3b", "#d1e834", "#f3c53a", "#fe9b2d", "#f36315", "#d93806", "#b11901", "#7a0403"],
+    Viridis: ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"],
+    Magma: ["#000004", "#180f3d", "#440f76", "#721f81", "#9e2f7f", "#cd4071", "#f1605d", "#fd9668", "#feca8d", "#fcfdbf"],
+    Inferno: ["#000004", "#1b0c41", "#4a0c6b", "#781c6d", "#a52c60", "#cf4446", "#ed6925", "#fb9b06", "#f7d13d", "#fcffa4"],
+    Plasma: ["#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90", "#cc4778", "#e16462", "#f2844b", "#fca636", "#fcce25"],
+    Jet: ["#00007f", "#0000ff", "#007fff", "#00ffff", "#7fff7f", "#ffff00", "#ff7f00", "#ff0000", "#7f0000"],
+    Thermal: ["#000000", "#3b0f70", "#8c2981", "#de4968", "#fe9f6d", "#fcfdbf"],
+    "Green Fire Blue": ["#000000", "#002a6b", "#0068a8", "#00a3a0", "#3fd27a", "#d6f33b", "#ffffff"],
+    HiLo: "HILO", "Planet Earth": ["#000000", "#002060", "#0060c0", "#00a0a0", "#40c040", "#c0c040", "#c08040", "#ffffff"]
+  };
+  const lutCache = {};
+  function lut(name) {
+    if (lutCache[name]) return lutCache[name];
+    const out = new Uint8Array(256 * 3);
+    let stops = CMAPS[name] || CMAPS.Grays;
+    if (stops === "HILO") stops = CMAPS.Grays;
+    const rgb = stops.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (rgb.length - 1), k = Math.min(rgb.length - 2, Math.floor(t)), f = t - k;
+      for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[k][c] + (rgb[k + 1][c] - rgb[k][c]) * f);
+    }
+    if (CMAPS[name] === "HILO") { out[0] = 0; out[1] = 0; out[2] = 255; out[765] = 255; out[766] = 0; out[767] = 0; }
+    return lutCache[name] = out;
+  }
+  function lutFromHex(hex) {
+    const k = "hex:" + hex; if (lutCache[k]) return lutCache[k];
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const o = new Uint8Array(768); for (let i = 0; i < 256; i++) { o[i * 3] = r * i / 255; o[i * 3 + 1] = g * i / 255; o[i * 3 + 2] = b * i / 255; }
+    return lutCache[k] = o;
+  }
+  function lutGradientCSS(name) {
+    const L = lut(name), s = [];
+    for (let i = 0; i <= 8; i++) { const j = Math.round(i * 255 / 8) * 3; s.push(`rgb(${L[j]},${L[j + 1]},${L[j + 2]})`); }
+    return "linear-gradient(90deg," + s.join(",") + ")";
+  }
+
+  /* file drop helper */
+  function onFileDrop(handler, accept) {
+    let ui = null;
+    addEventListener("dragover", e => { e.preventDefault(); if (!ui) { ui = el("div", { class: "drop", text: "Drop files to open" }); document.body.append(ui); } });
+    addEventListener("dragleave", e => { if (e.relatedTarget === null && ui) { ui.remove(); ui = null; } });
+    addEventListener("drop", e => { e.preventDefault(); if (ui) { ui.remove(); ui = null; }
+      const fs = [...e.dataTransfer.files].filter(f => !accept || accept.test(f.name)); if (fs.length) handler(fs); });
+  }
+  function pickFiles(accept, multiple = true) {
+    return new Promise(res => {
+      const i = el("input", { type: "file", accept, multiple: multiple || null, style: { display: "none" } });
+      i.onchange = () => { res([...i.files]); i.remove(); };
+      document.body.append(i); i.click();
+    });
+  }
+
+  /* tabs: .tab[data-pane] + .pane#id ; location hash support for deep links */
+  function bindTabs(root = document, onChange) {
+    const tabs = $$(".tab[data-pane]", root);
+    const show = id => {
+      tabs.forEach(t => t.classList.toggle("on", t.dataset.pane === id));
+      $$(".pane", root).forEach(p => p.classList.toggle("on", p.id === id));
+      onChange && onChange(id);
+    };
+    tabs.forEach(t => t.addEventListener("click", () => { show(t.dataset.pane); try { history.replaceState(null, "", "#" + t.dataset.pane); } catch (e) {} }));
+    const h = (location.hash || "").slice(1);
+    show(tabs.some(t => t.dataset.pane === h) ? h : tabs[0] && tabs[0].dataset.pane);
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (tabs.some(t => t.dataset.pane === k)) show(k); });
+    return show;
+  }
+
+
+  /* light deterrent against casual copying of the interface; © 2026 Dr. Maynak Pal */
+  document.addEventListener("contextmenu", e => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bw:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  G.BW = { $, $$, el, esc, fmt, fmtP, stars, toast, modal, saveText, saveImage, tryDownload, copyText,
+    parseDelimited, toCSV, CMAPS, lut, lutFromHex, lutGradientCSS, onFileDrop, pickFiles, bindTabs, store,
+    COPY: "© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved" };
+})(window);
+
+</script>
+<script data-src="assets/stats.js">
+/* BioWorkbench statistics library — © 2026 Dr. Maynak Pal. All rights reserved.
+   Distributions, hypothesis tests, post-hoc comparisons, survival and Levenberg–Marquardt fitting. */
+"use strict";
+(function (G) {
+const ST = {};
+/* ---------- special functions ---------- */
+function gammaln(x) { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, .1208650973866179e-2, -.5395239384953e-5];
+  let y = x, t = x + 5.5; t -= (x + .5) * Math.log(t); let s = 1.000000000190015; for (const k of c) s += k / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+function betacf(a, b, x) { let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+  for (let m = 1; m <= 300; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-14) break; } return h; }
+function ibeta(x, a, b) { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
+function gammp(a, x) { if (x <= 0) return 0; if (x < a + 1) { let ap = a, s = 1 / a, d = s; for (let n = 0; n < 500; n++) { ap++; d *= x / ap; s += d; if (Math.abs(d) < Math.abs(s) * 1e-15) break; } return s * Math.exp(-x + a * Math.log(x) - gammaln(a)); }
+  let b = x + 1 - a, c = 1e300, d = 1 / b, h = d; for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-15) break; }
+  return 1 - Math.exp(-x + a * Math.log(x) - gammaln(a)) * h; }
+const erf = x => { const t = 1 / (1 + .5 * Math.abs(x)), y = 1 - t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (.37409196 + t * (.09678418 + t * (-.18628806 + t * (.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-.82215223 + t * .17087277))))))))); return x >= 0 ? y : -y; };
+ST.normCdf = z => .5 * (1 + erf(z / Math.SQRT2));
+ST.normInv = p => { if (p <= 0) return -Infinity; if (p >= 1) return Infinity; const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572], c = [-.007784894002430293, -.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [.007784695709041462, .3224671290700398, 2.445134137142996, 3.754408661907416];
+  const q = p < .02425 ? Math.sqrt(-2 * Math.log(p)) : p > 1 - .02425 ? Math.sqrt(-2 * Math.log(1 - p)) : null;
+  if (q === null) { const r = (p - .5), s = r * r; return (((((a[0] * s + a[1]) * s + a[2]) * s + a[3]) * s + a[4]) * s + a[5]) * r / (((((b[0] * s + b[1]) * s + b[2]) * s + b[3]) * s + b[4]) * s + 1); }
+  const v = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); return p < .5 ? v : -v; };
+ST.tCdf = (t, df) => { const x = df / (df + t * t), p = .5 * ibeta(x, df / 2, .5); return t > 0 ? 1 - p : p; };
+ST.tP2 = (t, df) => Math.min(1, ibeta(df / (df + t * t), df / 2, .5));
+ST.tInv = (p, df) => { let lo = -1e3, hi = 1e3; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; ST.tCdf(m, df) < p ? lo = m : hi = m; } return (lo + hi) / 2; };
+ST.fP = (F, d1, d2) => F <= 0 ? 1 : ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2);
+ST.chiP = (x, k) => 1 - gammp(k / 2, x / 2);
+/* studentized range p-value: jStat if loaded, else Bonferroni-equivalent bound */
+ST.tukeyP = (q, k, df) => { try { if (G.jStat && jStat.tukey) return Math.max(0, Math.min(1, 1 - jStat.tukey.cdf(q, k, df))); } catch (e) {} const pairs = k * (k - 1) / 2; return Math.min(1, pairs * ST.tP2(q / Math.SQRT2, df)); };
+
+/* ---------- descriptive ---------- */
+const sum = a => a.reduce((s, v) => s + v, 0), mean = a => sum(a) / a.length;
+const variance = a => { const m = mean(a); return a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1); };
+const sd = a => Math.sqrt(variance(a));
+const quant = (a, p) => { const s = a.slice().sort((x, y) => x - y), i = (s.length - 1) * p, l = Math.floor(i); return s[l] + (s[Math.ceil(i)] - s[l]) * (i - l); };
+Object.assign(ST, { sum, mean, variance, sd, quant, sem: a => sd(a) / Math.sqrt(a.length) });
+ST.describe = a => { const n = a.length, m = mean(a), s = n > 1 ? sd(a) : NaN, se = s / Math.sqrt(n), tc = n > 1 ? ST.tInv(.975, n - 1) : NaN;
+  const sk = n > 2 ? a.reduce((x, v) => x + ((v - m) / s) ** 3, 0) * n / ((n - 1) * (n - 2)) : NaN;
+  return { n, mean: m, sd: s, sem: se, ci95: [m - tc * se, m + tc * se], median: quant(a, .5), q1: quant(a, .25), q3: quant(a, .75), min: Math.min(...a), max: Math.max(...a), cv: 100 * s / m, skew: sk, geomean: a.every(v => v > 0) ? Math.exp(mean(a.map(Math.log))) : NaN }; };
+
+/* ---------- Shapiro–Wilk (Royston 1995) ---------- */
+ST.shapiro = x => {
+  const n = x.length; if (n < 3) return { W: NaN, p: NaN }; const s = x.slice().sort((a, b) => a - b), m = [], nn = n;
+  for (let i = 1; i <= n; i++) m.push(ST.normInv((i - .375) / (n + .25)));
+  const ssm = sum(m.map(v => v * v)), u = 1 / Math.sqrt(n), a = new Array(n);
+  const poly = (c, v) => c.reduce((r, k, i) => r + k * v ** i, 0);
+  const an = poly([0, .221157, -.147981, -2.071190, 4.434685, -2.706056].map((k, i) => i ? k : 0), u) + m[n - 1] / Math.sqrt(ssm);
+  if (n === 3) { a[0] = -Math.SQRT1_2; a[2] = Math.SQRT1_2; a[1] = 0; }
+  else { let phi, an1 = null;
+    if (n > 5) { an1 = poly([0, .042981, -.293762, -1.752461, 5.682633, -3.582633].map((k, i) => i ? k : 0), u) + m[n - 2] / Math.sqrt(ssm);
+      phi = (ssm - 2 * m[n - 1] ** 2 - 2 * m[n - 2] ** 2) / (1 - 2 * an ** 2 - 2 * an1 ** 2); }
+    else phi = (ssm - 2 * m[n - 1] ** 2) / (1 - 2 * an ** 2);
+    for (let i = 0; i < n; i++) a[i] = m[i] / Math.sqrt(phi);
+    a[n - 1] = an; a[0] = -an; if (an1 !== null) { a[n - 2] = an1; a[1] = -an1; } }
+  const mu = mean(s); let num = 0; for (let i = 0; i < n; i++) num += a[i] * s[i]; const W = Math.min(1, num * num / s.reduce((r, v) => r + (v - mu) ** 2, 0));
+  let p;
+  if (n === 3) p = Math.max(0, 6 / Math.PI * (Math.asin(Math.sqrt(W)) - Math.asin(Math.sqrt(.75))));
+  else if (n <= 11) { const g = -2.273 + .459 * nn, mm = .544 - .39978 * nn + .025054 * nn * nn - .0006714 * nn ** 3, ss = Math.exp(1.3822 - .77857 * nn + .062767 * nn * nn - .0020322 * nn ** 3); const w = -Math.log(g - Math.log(1 - W)); p = 1 - ST.normCdf((w - mm) / ss); }
+  else { const ln = Math.log(nn), mm = -1.5861 - .31082 * ln - .083751 * ln * ln + .0038915 * ln ** 3, ss = Math.exp(-.4803 - .082676 * ln + .0030302 * ln * ln); p = 1 - ST.normCdf((Math.log(1 - W) - mm) / ss); }
+  return { W, p: Math.max(0, Math.min(1, p)) };
+};
+
+/* ---------- two-group tests ---------- */
+ST.ttest = (a, b, welch) => { const na = a.length, nb = b.length, ma = mean(a), mb = mean(b), va = variance(a), vb = variance(b);
+  let t, df, se; if (welch) { se = Math.sqrt(va / na + vb / nb); t = (ma - mb) / se; df = (va / na + vb / nb) ** 2 / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1)); }
+  else { const sp = ((na - 1) * va + (nb - 1) * vb) / (na + nb - 2); se = Math.sqrt(sp * (1 / na + 1 / nb)); t = (ma - mb) / se; df = na + nb - 2; }
+  const tc = ST.tInv(.975, df), d = (ma - mb) / Math.sqrt(((na - 1) * va + (nb - 1) * vb) / (na + nb - 2));
+  return { t, df, p: ST.tP2(t, df), diff: ma - mb, ci: [ma - mb - tc * se, ma - mb + tc * se], cohenD: d }; };
+ST.paired = (a, b) => { const d = a.map((v, i) => v - b[i]).filter(Number.isFinite), n = d.length, m = mean(d), se = sd(d) / Math.sqrt(n), t = m / se, tc = ST.tInv(.975, n - 1); return { t, df: n - 1, p: ST.tP2(t, n - 1), diff: m, ci: [m - tc * se, m + tc * se] }; };
+ST.oneSample = (a, mu = 0) => { const n = a.length, se = sd(a) / Math.sqrt(n), t = (mean(a) - mu) / se; return { t, df: n - 1, p: ST.tP2(t, n - 1) }; };
+function ranks(vals) { const o = vals.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = new Array(vals.length); let ties = 0;
+  for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; const rk = (i + j) / 2 + 1, t = j - i + 1; if (t > 1) ties += t ** 3 - t; for (let k = i; k <= j; k++) r[o[k][1]] = rk; i = j + 1; } return { r, ties }; }
+ST.mannWhitney = (a, b) => { const { r, ties } = ranks(a.concat(b)), na = a.length, nb = b.length, Ra = sum(r.slice(0, na)), U = Ra - na * (na + 1) / 2, mu = na * nb / 2, N = na + nb;
+  const s = Math.sqrt(na * nb / 12 * ((N + 1) - ties / (N * (N - 1)))), z = (Math.abs(U - mu) - .5) / s; return { U: Math.min(U, na * nb - U), z, p: Math.min(1, 2 * (1 - ST.normCdf(z))) }; };
+ST.wilcoxon = (a, b) => { const d = a.map((v, i) => v - b[i]).filter(v => v !== 0 && Number.isFinite(v)), n = d.length, { r, ties } = ranks(d.map(Math.abs)); let Wp = 0; d.forEach((v, i) => { if (v > 0) Wp += r[i]; });
+  const mu = n * (n + 1) / 4, s = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24 - ties / 48), z = (Math.abs(Wp - mu) - .5) / s; return { W: Wp, n, z, p: Math.min(1, 2 * (1 - ST.normCdf(z))) }; };
+
+/* ---------- ANOVA family ---------- */
+ST.anova1 = groups => { const all = groups.flat(), gm = mean(all), k = groups.length, N = all.length;
+  const ssb = sum(groups.map(g => g.length * (mean(g) - gm) ** 2)), ssw = sum(groups.map(g => { const m = mean(g); return sum(g.map(v => (v - m) ** 2)); }));
+  const dfb = k - 1, dfw = N - k, F = (ssb / dfb) / (ssw / dfw); return { F, dfb, dfw, p: ST.fP(F, dfb, dfw), msw: ssw / dfw, ssb, ssw, eta2: ssb / (ssb + ssw) }; };
+ST.tukey = (groups, names) => { const A = ST.anova1(groups), out = []; for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) {
+  const d = mean(groups[i]) - mean(groups[j]), se = Math.sqrt(A.msw / 2 * (1 / groups[i].length + 1 / groups[j].length)), q = Math.abs(d) / se;
+  out.push({ a: names[i], b: names[j], i, j, diff: d, q, p: ST.tukeyP(q, groups.length, A.dfw) }); } return out; };
+ST.bonferroni = (groups, names) => { const A = ST.anova1(groups), m = groups.length * (groups.length - 1) / 2, out = [];
+  for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) { const d = mean(groups[i]) - mean(groups[j]), se = Math.sqrt(A.msw * (1 / groups[i].length + 1 / groups[j].length)), t = d / se;
+    out.push({ a: names[i], b: names[j], i, j, diff: d, t, p: Math.min(1, m * ST.tP2(t, A.dfw)) }); } return out; };
+ST.dunnettLike = (groups, names) => { const A = ST.anova1(groups), m = groups.length - 1, out = []; // Šidák-adjusted comparisons vs control
+  for (let j = 1; j < groups.length; j++) { const d = mean(groups[j]) - mean(groups[0]), se = Math.sqrt(A.msw * (1 / groups[0].length + 1 / groups[j].length)), t = d / se, p1 = ST.tP2(t, A.dfw);
+    out.push({ a: names[0], b: names[j], i: 0, j, diff: d, t, p: 1 - Math.pow(1 - p1, m) }); } return out; };
+ST.welchAnova = groups => { const k = groups.length, w = groups.map(g => g.length / variance(g)), W = sum(w), mw = sum(groups.map((g, i) => w[i] * mean(g))) / W;
+  const A = sum(groups.map((g, i) => w[i] * (mean(g) - mw) ** 2)) / (k - 1), lam = sum(groups.map((g, i) => (1 - w[i] / W) ** 2 / (g.length - 1)));
+  const F = A / (1 + 2 * (k - 2) / (k * k - 1) * lam), df2 = (k * k - 1) / (3 * lam); return { F, df1: k - 1, df2, p: ST.fP(F, k - 1, df2) }; };
+ST.kruskal = (groups, names) => { const all = groups.flat(), N = all.length, { r, ties } = ranks(all); let o = 0; const R = groups.map(g => { const s = r.slice(o, o + g.length); o += g.length; return s; });
+  let H = 12 / (N * (N + 1)) * sum(R.map(x => sum(x) ** 2 / x.length)) - 3 * (N + 1); H /= 1 - ties / (N ** 3 - N);
+  const k = groups.length, m = k * (k - 1) / 2, posthoc = [];
+  for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) { const d = mean(R[i]) - mean(R[j]), se = Math.sqrt((N * (N + 1) / 12 - ties / (12 * (N - 1))) * (1 / R[i].length + 1 / R[j].length)), z = d / se;
+    posthoc.push({ a: names[i], b: names[j], i, j, z, p: Math.min(1, m * 2 * (1 - ST.normCdf(Math.abs(z)))) }); }
+  return { H, df: k - 1, p: ST.chiP(H, k - 1), posthoc }; };
+ST.anova2 = (y, f1, f2) => { // general (possibly unbalanced) two-way ANOVA via sequential (type I) sums of squares on dummy-coded OLS
+  const L1 = [...new Set(f1)], L2 = [...new Set(f2)], n = y.length;
+  const design = (inc1, inc2, inter) => y.map((_, i) => { const r = [1]; if (inc1) L1.slice(1).forEach(l => r.push(f1[i] === l ? 1 : 0)); if (inc2) L2.slice(1).forEach(l => r.push(f2[i] === l ? 1 : 0));
+    if (inter) L1.slice(1).forEach(a => L2.slice(1).forEach(b => r.push(f1[i] === a && f2[i] === b ? 1 : 0))); return r; });
+  const rss = X => { const b = ST.ols(X, y); return y.reduce((s, v, i) => s + (v - X[i].reduce((t, x, k) => t + x * b[k], 0)) ** 2, 0); };
+  const r0 = rss(design(0, 0, 0)), r1 = rss(design(1, 0, 0)), r2 = rss(design(1, 1, 0)), r3 = rss(design(1, 1, 1));
+  const dfA = L1.length - 1, dfB = L2.length - 1, dfAB = dfA * dfB, dfE = n - L1.length * L2.length, mse = r3 / dfE;
+  const row = (ss, df) => ({ ss, df, F: ss / df / mse, p: ST.fP(ss / df / mse, df, dfE) });
+  return { A: row(r0 - r1, dfA), B: row(r1 - r2, dfB), AB: row(r2 - r3, dfAB), E: { ss: r3, df: dfE }, L1, L2 }; };
+ST.ols = (X, y) => { const p = X[0].length, XtX = Array.from({ length: p }, () => new Array(p).fill(0)), Xty = new Array(p).fill(0);
+  X.forEach((r, i) => { for (let a = 0; a < p; a++) { Xty[a] += r[a] * y[i]; for (let b = 0; b < p; b++) XtX[a][b] += r[a] * r[b]; } }); const inv = ST.inv(XtX); return inv ? inv.map(r => r.reduce((s, v, k) => s + v * Xty[k], 0)) : new Array(p).fill(0); };
+ST.inv = M => { const n = M.length, A = M.map((r, i) => r.concat(Array.from({ length: n }, (_, j) => +(i === j)))); for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+  if (Math.abs(A[p][c]) < 1e-14) return null; [A[c], A[p]] = [A[p], A[c]]; const d = A[c][c]; for (let j = 0; j < 2 * n; j++) A[c][j] /= d; for (let r = 0; r < n; r++) if (r !== c) { const f = A[r][c]; if (f) for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[c][j]; } } return A.map(r => r.slice(n)); };
+
+/* ---------- correlation & regression ---------- */
+ST.pearson = (x, y) => { const n = x.length, mx = mean(x), my = mean(y); let a = 0, b = 0, c = 0; for (let i = 0; i < n; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; c += (y[i] - my) ** 2; }
+  const r = a / Math.sqrt(b * c), t = r * Math.sqrt((n - 2) / (1 - r * r)), z = Math.atanh(r), se = 1 / Math.sqrt(n - 3); return { r, n, p: ST.tP2(t, n - 2), ci: [Math.tanh(z - 1.96 * se), Math.tanh(z + 1.96 * se)] }; };
+ST.spearman = (x, y) => { const p = ST.pearson(ranks(x).r, ranks(y).r); return { rho: p.r, n: p.n, p: p.p }; };
+ST.linreg = (x, y) => { const n = x.length, mx = mean(x), my = mean(y); let sxx = 0, sxy = 0; for (let i = 0; i < n; i++) { sxx += (x[i] - mx) ** 2; sxy += (x[i] - mx) * (y[i] - my); }
+  const b = sxy / sxx, a = my - b * mx, res = y.map((v, i) => v - a - b * x[i]), s2 = sum(res.map(r => r * r)) / (n - 2), seb = Math.sqrt(s2 / sxx), sea = Math.sqrt(s2 * (1 / n + mx * mx / sxx));
+  const sst = sum(y.map(v => (v - my) ** 2)), r2 = 1 - sum(res.map(r => r * r)) / sst, t = b / seb, tc = ST.tInv(.975, n - 2);
+  return { slope: b, intercept: a, seSlope: seb, seInt: sea, r2, p: ST.tP2(t, n - 2), n, ciSlope: [b - tc * seb, b + tc * seb], s: Math.sqrt(s2), xint: -a / b }; };
+
+/* ---------- counts ---------- */
+ST.chi2x2 = (a, b, c, d) => { const n = a + b + c + d, chi = n * (a * d - b * c) ** 2 / ((a + b) * (c + d) * (a + c) * (b + d));
+  const lf = k => gammaln(k + 1), hyp = x => Math.exp(lf(a + b) + lf(c + d) + lf(a + c) + lf(b + d) - lf(n) - lf(x) - lf(a + b - x) - lf(a + c - x) - lf(d - a + x));
+  const p0 = hyp(a); let pf = 0; for (let x = Math.max(0, a - d); x <= Math.min(a + b, a + c); x++) { const px = hyp(x); if (px <= p0 * (1 + 1e-7)) pf += px; }
+  return { chi, p: ST.chiP(chi, 1), fisherP: Math.min(1, pf), OR: (a * d) / (b * c) }; };
+
+/* ---------- survival ---------- */
+ST.kaplanMeier = (t, e) => { const idx = t.map((_, i) => i).sort((i, j) => t[i] - t[j]); let atRisk = t.length, S = 1; const pts = [{ t: 0, S: 1, n: atRisk }], cens = [];
+  for (let k = 0; k < idx.length;) { const tt = t[idx[k]]; let d = 0, c = 0; while (k < idx.length && t[idx[k]] === tt) { e[idx[k]] ? d++ : c++; k++; }
+    if (d) { S *= 1 - d / atRisk; pts.push({ t: tt, S, n: atRisk, d }); } if (c) cens.push({ t: tt, S }); atRisk -= d + c; }
+  const med = pts.find(p => p.S <= .5); return { pts, cens, median: med ? med.t : NaN }; };
+ST.logrank = (t, e, g) => { const L = [...new Set(g)], times = [...new Set(t.filter((_, i) => e[i]))].sort((a, b) => a - b), k = L.length;
+  const O = new Array(k).fill(0), E = new Array(k).fill(0), V = Array.from({ length: k }, () => new Array(k).fill(0));
+  for (const tt of times) { const n = L.map(l => t.filter((v, i) => g[i] === l && v >= tt).length), d = L.map(l => t.filter((v, i) => g[i] === l && v === tt && e[i]).length), N = sum(n), D = sum(d);
+    if (N < 2) continue; for (let i = 0; i < k; i++) { O[i] += d[i]; E[i] += D * n[i] / N; for (let j = 0; j < k; j++) V[i][j] += D * (N - D) / (N - 1) * n[i] / N * ((i === j ? 1 : 0) - n[j] / N); } }
+  const dd = O.slice(0, k - 1).map((o, i) => o - E[i]), Vs = V.slice(0, k - 1).map(r => r.slice(0, k - 1)), Vi = ST.inv(Vs); let chi = 0;
+  if (Vi) for (let i = 0; i < k - 1; i++) for (let j = 0; j < k - 1; j++) chi += dd[i] * Vi[i][j] * dd[j];
+  return { chi, df: k - 1, p: ST.chiP(chi, k - 1), O, E, groups: L, HR: k === 2 ? (O[1] / E[1]) / (O[0] / E[0]) : NaN }; };
+
+/* ---------- power ---------- */
+ST.sampleSize = (d, alpha = .05, power = .8) => { let n = 2; for (; n < 100000; n++) { const df = 2 * n - 2, tc = ST.tInv(1 - alpha / 2, df), ncp = d * Math.sqrt(n / 2); if (1 - ST.normCdf(tc - ncp) >= power) break; } return n; };
+
+/* ---------- nonlinear fitting (Levenberg–Marquardt) ---------- */
+ST.EQ = {
+  "Dose–response: 4PL (log[agonist] vs response)": { f: (x, [b, t, lec, h]) => b + (t - b) / (1 + Math.pow(10, (lec - x) * h)), p: ["Bottom", "Top", "LogEC50", "HillSlope"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), 1], eq: "Y = Bottom + (Top−Bottom)/(1+10^((LogEC50−X)·Hill))", ec: 2 },
+  "Dose–response: 4PL inhibitor (log[inhibitor] vs response)": { f: (x, [b, t, lic, h]) => b + (t - b) / (1 + Math.pow(10, (x - lic) * h)), p: ["Bottom", "Top", "LogIC50", "HillSlope"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), 1], eq: "Y = Bottom + (Top−Bottom)/(1+10^((X−LogIC50)·Hill))", ec: 2 },
+  "Dose–response: 4PL on concentration (X not logged)": { f: (x, [b, t, ic, h]) => b + (t - b) / (1 + Math.pow(Math.max(x, 1e-300) / Math.abs(ic), h)), p: ["Bottom", "Top", "IC50", "HillSlope"], init: (x, y) => [Math.min(...y), Math.max(...y), Math.pow(10, ST.mid(x.map(v => Math.log10(Math.max(v, 1e-12))), y)), 1], eq: "Y = Bottom + (Top−Bottom)/(1+(X/IC50)^Hill)" },
+  "Dose–response: 3PL (Hill = 1)": { f: (x, [b, t, l]) => b + (t - b) / (1 + Math.pow(10, l - x)), p: ["Bottom", "Top", "LogEC50"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y)], eq: "Y = Bottom + (Top−Bottom)/(1+10^(LogEC50−X))", ec: 2 },
+  "Dose–response: 5PL asymmetric": { f: (x, [b, t, l, h, s]) => b + (t - b) / Math.pow(1 + Math.pow(10, (l - x) * h), s), p: ["Bottom", "Top", "LogXb", "HillSlope", "S"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), 1, 1], eq: "Y = Bottom + (Top−Bottom)/(1+10^((LogXb−X)·Hill))^S" },
+  "Michaelis–Menten": { f: (x, [v, k]) => v * x / (k + x), p: ["Vmax", "Km"], init: (x, y) => [Math.max(...y) * 1.2, ST.median(x)], eq: "Y = Vmax·X/(Km+X)" },
+  "Substrate inhibition": { f: (x, [v, k, ki]) => v * x / (k + x * (1 + x / ki)), p: ["Vmax", "Km", "Ki"], init: (x, y) => [Math.max(...y) * 1.5, ST.median(x), Math.max(...x)], eq: "Y = Vmax·X/(Km+X(1+X/Ki))" },
+  "Allosteric sigmoidal (Hill kinetics)": { f: (x, [v, k, h]) => v * Math.pow(x, h) / (Math.pow(k, h) + Math.pow(x, h)), p: ["Vmax", "Khalf", "h"], init: (x, y) => [Math.max(...y), ST.median(x), 1], eq: "Y = Vmax·X^h/(Khalf^h+X^h)" },
+  "One-site binding (specific)": { f: (x, [bm, kd]) => bm * x / (kd + x), p: ["Bmax", "Kd"], init: (x, y) => [Math.max(...y) * 1.2, ST.median(x)], eq: "Y = Bmax·X/(Kd+X)" },
+  "One-site binding (total = specific + NS)": { f: (x, [bm, kd, ns, bg]) => bm * x / (kd + x) + ns * x + bg, p: ["Bmax", "Kd", "NS", "Background"], init: (x, y) => [Math.max(...y), ST.median(x), 0, Math.min(...y)], eq: "Y = Bmax·X/(Kd+X) + NS·X + Background" },
+  "One-phase exponential decay": { f: (x, [y0, pl, k]) => (y0 - pl) * Math.exp(-k * x) + pl, p: ["Y0", "Plateau", "K"], init: (x, y) => [y[0], Math.min(...y), 1 / (ST.median(x) || 1)], eq: "Y = (Y0−Plateau)·e^(−K·X) + Plateau", half: 2 },
+  "Two-phase exponential decay": { f: (x, [y0, pl, pf, kf, ks]) => pl + (y0 - pl) * (pf * Math.exp(-kf * x) + (1 - pf) * Math.exp(-ks * x)), p: ["Y0", "Plateau", "FractionFast", "Kfast", "Kslow"], init: (x, y) => [y[0], Math.min(...y), .5, 2 / (ST.median(x) || 1), .2 / (ST.median(x) || 1)], eq: "Y = Plateau + (Y0−Plateau)(F·e^(−Kf·X) + (1−F)·e^(−Ks·X))" },
+  "One-phase association": { f: (x, [y0, pl, k]) => y0 + (pl - y0) * (1 - Math.exp(-k * x)), p: ["Y0", "Plateau", "K"], init: (x, y) => [y[0], Math.max(...y), 1 / (ST.median(x) || 1)], eq: "Y = Y0 + (Plateau−Y0)(1−e^(−K·X))", half: 2 },
+  "Exponential growth": { f: (x, [y0, k]) => y0 * Math.exp(k * x), p: ["Y0", "K"], init: (x, y) => [y[0] || 1, Math.log(Math.max(...y) / (Math.min(...y.filter(v => v > 0)) || 1)) / ((Math.max(...x) - Math.min(...x)) || 1)], eq: "Y = Y0·e^(K·X)", dbl: 1 },
+  "Logistic growth": { f: (x, [y0, ym, k]) => ym * y0 / ((ym - y0) * Math.exp(-k * x) + y0), p: ["Y0", "YM", "K"], init: (x, y) => [Math.max(1e-6, Math.min(...y)), Math.max(...y) * 1.05, 4 / ((Math.max(...x) - Math.min(...x)) || 1)], eq: "Y = YM·Y0/((YM−Y0)e^(−K·X)+Y0)" },
+  "Gompertz growth": { f: (x, [ym, y0, k]) => ym * Math.pow(y0 / ym, Math.exp(-k * x)), p: ["YM", "Y0", "K"], init: (x, y) => [Math.max(...y) * 1.05, Math.max(1e-6, Math.min(...y)), 2 / ((Math.max(...x) - Math.min(...x)) || 1)], eq: "Y = YM·(Y0/YM)^(e^(−K·X))" },
+  "Gaussian peak": { f: (x, [a, m, s, c]) => a * Math.exp(-.5 * ((x - m) / s) ** 2) + c, p: ["Amplitude", "Mean", "SD", "Baseline"], init: (x, y) => { const i = y.indexOf(Math.max(...y)); return [Math.max(...y) - Math.min(...y), x[i], (Math.max(...x) - Math.min(...x)) / 6, Math.min(...y)]; }, eq: "Y = A·e^(−½((X−Mean)/SD)²) + Baseline" },
+  "Lorentzian peak": { f: (x, [a, m, w, c]) => a / (1 + ((x - m) / w) ** 2) + c, p: ["Amplitude", "Center", "HalfWidth", "Baseline"], init: (x, y) => { const i = y.indexOf(Math.max(...y)); return [Math.max(...y) - Math.min(...y), x[i], (Math.max(...x) - Math.min(...x)) / 10, Math.min(...y)]; }, eq: "Y = A/(1+((X−C)/W)²) + Baseline" },
+  "Boltzmann sigmoid": { f: (x, [b, t, v50, s]) => b + (t - b) / (1 + Math.exp((v50 - x) / s)), p: ["Bottom", "Top", "V50", "Slope"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), (Math.max(...x) - Math.min(...x)) / 10], eq: "Y = Bottom + (Top−Bottom)/(1+e^((V50−X)/Slope))" },
+  "Power law": { f: (x, [a, b]) => a * Math.pow(Math.max(x, 1e-300), b), p: ["A", "B"], init: () => [1, 1], eq: "Y = A·X^B" },
+  "Straight line": { f: (x, [a, b]) => a + b * x, p: ["Intercept", "Slope"], init: (x, y) => [y[0], 0], eq: "Y = Intercept + Slope·X" },
+  "Quadratic": { f: (x, [a, b, c]) => a + b * x + c * x * x, p: ["B0", "B1", "B2"], init: () => [0, 0, 0], eq: "Y = B0 + B1·X + B2·X²" },
+  "Cubic": { f: (x, [a, b, c, d]) => a + b * x + c * x * x + d * x ** 3, p: ["B0", "B1", "B2", "B3"], init: () => [0, 0, 0, 0], eq: "Y = B0 + B1·X + B2·X² + B3·X³" },
+  "PK: one-compartment oral absorption": { f: (x, [d, ka, ke]) => d * ka / (ka - ke) * (Math.exp(-ke * x) - Math.exp(-ka * x)), p: ["Dose/V", "Ka", "Ke"], init: (x, y) => [Math.max(...y) * 2, 1, .1], eq: "C = (D/V)·Ka/(Ka−Ke)·(e^(−Ke·t) − e^(−Ka·t))", half: 2 },
+  "PK: one-compartment IV bolus": { f: (x, [c0, k]) => c0 * Math.exp(-k * x), p: ["C0", "Ke"], init: (x, y) => [Math.max(...y), .1], eq: "C = C0·e^(−Ke·t)", half: 1 },
+  "Competitive binding (one site, log[competitor])": { f: (x, [b, t, li]) => b + (t - b) / (1 + Math.pow(10, x - li)), p: ["Bottom", "Top", "LogIC50"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y)], eq: "Y = Bottom + (Top−Bottom)/(1+10^(X−LogIC50))", ec: 2 }
+};
+ST.median = a => quant(a, .5);
+ST.mid = (x, y) => { const lo = Math.min(...y), hi = Math.max(...y), h = (lo + hi) / 2; let best = 0, bd = Infinity; y.forEach((v, i) => { if (Math.abs(v - h) < bd) { bd = Math.abs(v - h); best = i; } }); return x[best]; };
+ST.fit = (name, x, y) => {
+  const E = ST.EQ[name], f = E.f, n = x.length; let p = E.init(x, y).map(v => isFinite(v) ? v : 1), k = p.length, lam = 1e-3;
+  const ssr = q => { let s = 0; for (let i = 0; i < n; i++) { const r = y[i] - f(x[i], q); s += r * r; } return isFinite(s) ? s : Infinity; };
+  const jac = q => x.map(xi => q.map((v, j) => { const h = 1e-6 * (Math.abs(v) + 1e-6), a = q.slice(), b = q.slice(); a[j] += h; b[j] -= h; return (f(xi, a) - f(xi, b)) / (2 * h); }));
+  let S = ssr(p);
+  for (let it = 0; it < 400; it++) {
+    const J = jac(p), r = x.map((xi, i) => y[i] - f(xi, p)), JtJ = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (_, b) => J.reduce((s, row) => s + row[a] * row[b], 0))), Jtr = Array.from({ length: k }, (_, a) => J.reduce((s, row, i) => s + row[a] * r[i], 0));
+    let improved = false;
+    for (let tries = 0; tries < 20; tries++) { const A = JtJ.map((row, a) => row.map((v, b) => a === b ? v * (1 + lam) + 1e-12 : v)), Ai = ST.inv(A); if (!Ai) { lam *= 10; continue; }
+      const dp = Ai.map(row => row.reduce((s, v, b) => s + v * Jtr[b], 0)), pn = p.map((v, i) => v + dp[i]), Sn = ssr(pn);
+      if (Sn < S) { const rel = (S - Sn) / (S || 1); p = pn; S = Sn; lam = Math.max(1e-12, lam / 10); improved = true; if (rel < 1e-12) it = 1e9; break; } lam *= 10; }
+    if (!improved) break;
+  }
+  const J = jac(p), JtJ = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (_, b) => J.reduce((s, row) => s + row[a] * row[b], 0))), cov = ST.inv(JtJ), dof = Math.max(1, n - k), s2 = S / dof, tc = ST.tInv(.975, dof);
+  const se = p.map((_, i) => cov ? Math.sqrt(Math.abs(cov[i][i] * s2)) : NaN), my = mean(y), sst = sum(y.map(v => (v - my) ** 2));
+  const res = { name, eq: E.eq, params: E.p.map((nm, i) => ({ name: nm, value: p[i], se: se[i], ci: [p[i] - tc * se[i], p[i] + tc * se[i]] })), r2: 1 - S / sst, ss: S, dof, sy: Math.sqrt(s2), n, f: xx => f(xx, p),
+    aicc: n * Math.log(S / n) + 2 * k + 2 * k * (k + 1) / Math.max(1, n - k - 1) };
+  if (E.ec !== undefined) { const l = p[E.ec], sl = se[E.ec]; res.derived = [[E.p[E.ec].replace("Log", ""), Math.pow(10, l), "95% CI " + ST.f3(Math.pow(10, l - tc * sl)) + " – " + ST.f3(Math.pow(10, l + tc * sl))]]; }
+  if (E.half !== undefined) res.derived = [["Half-life", Math.LN2 / p[E.half], ""], ["Tau (1/K)", 1 / p[E.half], ""]];
+  if (E.dbl !== undefined) res.derived = [["Doubling time", Math.LN2 / p[E.dbl], ""]];
+  return res;
+};
+ST.f3 = v => !isFinite(v) ? "—" : Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(3) : (+v.toPrecision(4)).toString();
+G.STATS = ST;
+})(window);
+
+</script>
+<script data-src="assets/graph.js">
+/* Graph Studio — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function () {
+const { el, $, $$, fmt, fmtP, stars } = BW; const ST = STATS;
+const L = i => i < 26 ? String.fromCharCode(65 + i) : "A" + String.fromCharCode(65 + i - 26);
+const PALS = { "Okabe–Ito (colour-blind safe)": ["#000000", "#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7"],
+  Prism: ["#000000", "#E8292A", "#1F6FD1", "#21A048", "#8E44AD", "#F39C12", "#16A085", "#7F8C8D"],
+  "Nature NPG": ["#E64B35", "#4DBBD5", "#00A087", "#3C5488", "#F39B7F", "#8491B4", "#91D1C2", "#DC0000"],
+  "Tableau 10": ["#4E79A7", "#F28E2B", "#E15759", "#76B7B2", "#59A14F", "#EDC948", "#B07AA1", "#FF9DA7"],
+  Viridis: ["#440154", "#3B528B", "#21918C", "#5EC962", "#FDE725", "#482878", "#2A788E", "#7AD151"],
+  Grays: ["#000000", "#555555", "#888888", "#AAAAAA", "#333333", "#777777", "#BBBBBB", "#222222"] };
+const S = { cols: [], rows: 20, type: "Column: mean ± error", fit: null, posthoc: null, km: null };
+
+/* ---------------- worksheet ---------------- */
+function blank(n = 4) { S.cols = []; for (let i = 0; i < n; i++) S.cols.push({ name: i ? "Y" + i : "X", role: i ? "Y" : "X", vals: [] }); S.rows = 20; }
+function num(v) { const x = parseFloat(String(v).replace(",", ".")); return isFinite(x) ? x : NaN; }
+function colVals(c) { // evaluate formula columns
+  if (!c.name.startsWith("=")) return c.vals;
+  const expr = c.name.slice(1);
+  const out = [];
+  for (let r = 0; r < S.rows; r++) {
+    const scope = {}; S.cols.forEach((k, i) => { if (k !== c) scope[L(i)] = num(k.vals[r]); });
+    try { const fn = new Function(...Object.keys(scope), "with(Math){return (" + expr.replace(/\bln\(/g, "log(").replace(/\blog10\(/g, "log10(") + ")}");
+      const v = fn(...Object.values(scope)); out.push(isFinite(v) ? String(v) : ""); } catch (e) { out.push(""); }
+  }
+  return out;
+}
+function renderSheet() {
+  const t = el("table"), hr = el("tr", {}, [el("th", { class: "rn", text: "" })]);
+  S.cols.forEach((c, i) => {
+    const nm = el("input", { type: "text", value: c.name, title: "Column " + L(i) + " — start with = for a formula", onchange: e => { c.name = e.target.value; renderSheet(); plot(); } });
+    const rl = el("select", { onchange: e => { c.role = e.target.value; plot(); } }, ["X", "Y", "Error", "Group", "Group2", "Label"].map(r => el("option", { text: r, selected: c.role === r || null })));
+    hr.append(el("th", {}, [el("div", { class: "hint", style: { fontSize: "10px" }, text: L(i) }), nm, rl]));
+  });
+  t.append(el("thead", {}, hr));
+  const tb = el("tbody");
+  for (let r = 0; r < S.rows; r++) {
+    const tr = el("tr", {}, el("td", { class: "rn", text: r + 1 }));
+    S.cols.forEach((c, ci) => {
+      const vals = colVals(c);
+      const inp = el("input", { type: "text", value: vals[r] ?? "", readonly: c.name.startsWith("=") || null, "data-r": r, "data-c": ci,
+        onchange: e => { c.vals[r] = e.target.value; plot(); },
+        onkeydown: e => nav(e, r, ci), onpaste: e => paste(e, r, ci) });
+      if (["Group", "Group2", "Label"].includes(c.role)) inp.style.textAlign = "left";
+      tr.append(el("td", {}, inp));
+    });
+    tb.append(tr);
+  }
+  t.append(tb); $("#sheet").innerHTML = ""; $("#sheet").append(t);
+}
+function nav(e, r, c) {
+  const mv = { Enter: [1, 0], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key]; if (!mv) return;
+  e.preventDefault(); const q = $(`#sheet input[data-r="${r + mv[0]}"][data-c="${c + mv[1]}"]`); if (q) q.focus();
+}
+function paste(e, r0, c0) {
+  const txt = (e.clipboardData || window.clipboardData).getData("text"); if (!txt.includes("\t") && !txt.includes("\n")) return;
+  e.preventDefault(); const rows = BW.parseDelimited(txt);
+  rows.forEach((row, i) => row.forEach((v, j) => { const c = c0 + j; while (S.cols.length <= c) S.cols.push({ name: "Y" + S.cols.length, role: "Y", vals: [] }); S.cols[c].vals[r0 + i] = v.trim(); }));
+  S.rows = Math.max(S.rows, r0 + rows.length + 5); renderSheet(); plot();
+}
+function loadTable(rows) {
+  const hasHead = rows[0].some(v => v.trim() && !isFinite(num(v)));
+  const head = hasHead ? rows.shift() : rows[0].map((_, i) => i ? "Y" + i : "X");
+  S.cols = head.map((h, i) => ({ name: h.trim() || L(i), role: i === 0 && rows.every(r => isFinite(num(r[0])) || !r[0]) ? "X" : rows.every(r => !r[i] || isFinite(num(r[i]))) ? "Y" : i === 0 ? "Label" : "Group", vals: rows.map(r => (r[i] ?? "").trim()) }));
+  S.rows = Math.max(20, rows.length + 5); renderSheet(); plot();
+}
+
+/* ---------------- data accessors ---------------- */
+const byRole = r => S.cols.filter(c => c.role === r);
+function xCol() { return byRole("X")[0]; }
+function yCols() { return byRole("Y"); }
+function errFor(c) { const i = S.cols.indexOf(c), n = S.cols[i + 1]; return n && n.role === "Error" ? colVals(n).map(num) : null; }
+const finite = a => a.map(num).filter(Number.isFinite);
+function groupsData() { // returns [{name, vals}]
+  const ys = yCols(), g = byRole("Group")[0];
+  if (g && ys.length) { const gv = colVals(g), yv = colVals(ys[0]), m = new Map(); gv.forEach((k, i) => { const v = num(yv[i]); if (!k || !isFinite(v)) return; if (!m.has(k)) m.set(k, []); m.get(k).push(v); }); return [...m].map(([name, vals]) => ({ name, vals })); }
+  return ys.map(c => ({ name: c.name, vals: finite(colVals(c)) })).filter(g => g.vals.length);
+}
+function errOf(vals) { const m = ST.mean(vals), n = vals.length; if (n < 2) return 0; const s = ST.sd(vals), k = $("#err").value; return k === "SD" ? s : k === "SEM" ? s / Math.sqrt(n) : k === "95% CI" ? ST.tInv(.975, n - 1) * s / Math.sqrt(n) : 0; }
+
+/* ---------------- themes ---------------- */
+function layoutBase() {
+  const th = $("#theme").value, fs = +$("#fs").value || 14;
+  const ax = { showline: true, linecolor: "#000", linewidth: th === "Minimal" ? 1 : 1.6, ticks: "outside", tickcolor: "#000", tickwidth: 1.4, ticklen: 6, showgrid: th === "Origin" || th === "Minimal", gridcolor: "#e5e5e5", zeroline: false, mirror: th === "Origin" ? "ticks" : false, title: { font: { size: fs + 1 } }, tickfont: { size: fs - 1 }, automargin: true };
+  const fam = th === "Nature" ? "Arial, Helvetica, sans-serif" : th === "Presentation" ? "Schibsted Grotesk, sans-serif" : "Arial, sans-serif";
+  return { font: { family: fam, size: th === "Presentation" ? fs + 4 : fs, color: "#000" }, paper_bgcolor: "#fff", plot_bgcolor: "#fff", margin: { l: 70, r: 30, t: 50, b: 60 },
+    xaxis: Object.assign({}, ax, { title: { text: $("#xl").value } }), yaxis: Object.assign({}, ax, { title: { text: $("#yl").value } }),
+    title: { text: $("#ttl").value, font: { size: fs + 3 } }, showlegend: $("#leg").checked, legend: { bgcolor: "rgba(255,255,255,0)" }, colorway: PALS[$("#pal").value], bargap: .35 };
+}
+const pal = i => PALS[$("#pal").value][i % 8];
+
+/* ---------------- plot catalogue ---------------- */
+const TYPES = {
+  "Column: mean ± error": "colbar", "Scatter dot plot (mean ± error)": "coldot", "Box & whisker": "box", "Box + points": "boxpts", "Violin": "violin", "Violin + box": "violinbox", "Raincloud": "rain",
+  "Bar (horizontal)": "hbar", "Before–after (paired)": "paired", "Histogram": "hist", "Frequency polygon / density": "dens", "Cumulative distribution": "ecdf", "Q–Q normal plot": "qq",
+  "XY scatter": "scatter", "XY line": "line", "Line + symbols": "linesym", "Spline": "spline", "Step": "step", "Area": "area", "Stacked area": "sarea", "Bubble (3rd col = size)": "bubble",
+  "Grouped column (X = categories)": "gbar", "Stacked column": "sbar", "100 % stacked column": "pbar", "Pie": "pie", "Doughnut": "donut", "Sunburst (Label, Group)": "sun", "Treemap (Label, Group)": "tree", "Funnel": "funnel", "Waterfall": "waterfall",
+  "Dose–response (log X)": "dose", "Kaplan–Meier survival": "km", "Volcano (X = log2FC, Y = p)": "volcano", "MA plot (X = mean, Y = log2FC)": "ma", "Bland–Altman (first 2 Y)": "ba", "Forest plot (Label, Y, Error)": "forest",
+  "Heatmap (Y columns)": "heat", "Correlation heatmap": "corr", "Scatter matrix": "splom", "Parallel coordinates": "parcoords", "2-D density contour": "dens2", "Contour (X, Y, Z)": "contour", "3-D scatter (X, Y, Z)": "s3d", "3-D surface (Y columns = grid)": "surf",
+  "Polar / radar (Label + Y)": "radar", "Polar bar": "pbarpolar", "Ternary (3 Y cols)": "ternary"
+};
+function renderTypes() {
+  const q = $("#pq").value.toLowerCase(), box = $("#ptypes"); box.innerHTML = "";
+  Object.keys(TYPES).filter(k => k.toLowerCase().includes(q)).forEach(k => box.append(el("button", { class: "btn" + (S.type === k ? " on" : ""), text: k, onclick: () => { S.type = k; renderTypes(); plot(); } })));
+}
+
+function plot() {
+  const kind = TYPES[S.type], lay = layoutBase(), tr = [], ms = +$("#msz").value || 7, lw = +$("#lw").value || 2, showPts = $("#pts").checked;
+  const xc = xCol(), xs = xc ? colVals(xc).map(num) : null, ys = yCols();
+  if ($("#xlog").checked) lay.xaxis.type = "log"; if ($("#ylog").checked) lay.yaxis.type = "log";
+  const G = groupsData();
+  const jit = (n, w = .18) => Array.from({ length: n }, (_, i) => (((i * 0.618) % 1) - .5) * 2 * w);
+  switch (kind) {
+    case "colbar": case "coldot": {
+      G.forEach((g, i) => { const m = ST.mean(g.vals), e = errOf(g.vals);
+        if (kind === "colbar") tr.push({ type: "bar", x: [g.name], y: [m], name: g.name, marker: { color: "rgba(0,0,0,0)", line: { color: pal(i), width: lw } }, error_y: { type: "data", array: [e], color: "#000", thickness: 1.5, width: 10 }, showlegend: false });
+        else tr.push({ type: "scatter", mode: "markers", x: [g.name], y: [m], marker: { symbol: "line-ew", size: 34, line: { width: 3, color: "#000" } }, error_y: { type: "data", array: [e], color: "#000", thickness: 1.8, width: 12 }, showlegend: false, hoverinfo: "y" });
+        if (showPts || kind === "coldot") tr.push({ type: "box", x: g.vals.map(() => g.name), y: g.vals, boxpoints: "all", jitter: .5, pointpos: 0, fillcolor: "rgba(0,0,0,0)", line: { color: "rgba(0,0,0,0)" }, hoveron: "points", marker: { color: pal(i), size: ms, line: { color: "#000", width: .6 } }, name: g.name, showlegend: false });
+      });
+      lay.xaxis.type = "category"; lay.boxmode = "overlay"; addSig(lay, G); break; }
+    case "box": case "boxpts": G.forEach((g, i) => tr.push({ type: "box", y: g.vals, name: g.name, boxpoints: kind === "boxpts" ? "all" : "outliers", jitter: .4, pointpos: 0, marker: { color: pal(i), size: ms - 2 }, line: { color: "#000", width: 1.4 }, fillcolor: pal(i) + "33", boxmean: true })); addSig(lay, G); break;
+    case "violin": case "violinbox": G.forEach((g, i) => tr.push({ type: "violin", y: g.vals, name: g.name, box: { visible: kind === "violinbox" }, meanline: { visible: true }, points: showPts ? "all" : false, jitter: .3, pointpos: 0, line: { color: "#000" }, fillcolor: pal(i) + "55", marker: { color: pal(i), size: ms - 3 } })); addSig(lay, G); break;
+    case "rain": G.forEach((g, i) => { tr.push({ type: "violin", x: g.vals, y0: g.name, name: g.name, orientation: "h", side: "positive", width: 1.6, points: false, line: { color: pal(i) }, fillcolor: pal(i) + "55", showlegend: false });
+      tr.push({ type: "box", x: g.vals, y0: g.name, name: g.name, orientation: "h", boxpoints: false, width: .15, line: { color: "#000" }, fillcolor: "#fff", showlegend: false });
+      tr.push({ type: "scatter", mode: "markers", x: g.vals, y: g.vals.map(() => g.name), marker: { color: pal(i), size: ms - 2, opacity: .7 }, showlegend: false }); }); lay.yaxis.type = "category"; break;
+    case "hbar": G.forEach((g, i) => tr.push({ type: "bar", orientation: "h", y: [g.name], x: [ST.mean(g.vals)], error_x: { type: "data", array: [errOf(g.vals)], color: "#000" }, marker: { color: pal(i) }, name: g.name, showlegend: false })); break;
+    case "paired": { const a = ys[0] ? colVals(ys[0]).map(num) : [], b = ys[1] ? colVals(ys[1]).map(num) : [];
+      a.forEach((v, i) => { if (isFinite(v) && isFinite(b[i])) tr.push({ type: "scatter", mode: "lines+markers", x: [ys[0].name, ys[1].name], y: [v, b[i]], line: { color: "#888", width: 1.2 }, marker: { color: [pal(1), pal(2)], size: ms }, showlegend: false }); });
+      lay.xaxis.type = "category"; break; }
+    case "hist": G.forEach((g, i) => tr.push({ type: "histogram", x: g.vals, name: g.name, opacity: G.length > 1 ? .6 : 1, marker: { color: pal(i), line: { color: "#000", width: 1 } } })); lay.barmode = "overlay"; lay.yaxis.title.text ||= "Count"; break;
+    case "dens": G.forEach((g, i) => { const k = kde(g.vals); tr.push({ type: "scatter", mode: "lines", x: k.x, y: k.y, name: g.name, fill: "tozeroy", line: { color: pal(i), width: lw } }); }); lay.yaxis.title.text ||= "Density"; break;
+    case "ecdf": G.forEach((g, i) => { const s = g.vals.slice().sort((a, b) => a - b); tr.push({ type: "scatter", mode: "lines", line: { shape: "hv", color: pal(i), width: lw }, x: s, y: s.map((_, k) => 100 * (k + 1) / s.length), name: g.name }); }); lay.yaxis.title.text ||= "Cumulative %"; break;
+    case "qq": G.forEach((g, i) => { const s = g.vals.slice().sort((a, b) => a - b), n = s.length, th = s.map((_, k) => ST.normInv((k + .5) / n)); tr.push({ type: "scatter", mode: "markers", x: th, y: s, name: g.name, marker: { color: pal(i), size: ms } });
+      const lr = ST.linreg(th, s); tr.push({ type: "scatter", mode: "lines", x: [th[0], th[n - 1]], y: [lr.intercept + lr.slope * th[0], lr.intercept + lr.slope * th[n - 1]], line: { color: pal(i), dash: "dash" }, showlegend: false }); });
+      lay.xaxis.title.text ||= "Theoretical quantiles"; lay.yaxis.title.text ||= "Sample quantiles"; break;
+    case "scatter": case "line": case "linesym": case "spline": case "step": case "area": case "sarea": case "bubble": case "dose": {
+      if (!xs) break; const mode = { scatter: "markers", line: "lines", linesym: "lines+markers", spline: "lines+markers", step: "lines", area: "lines", sarea: "lines", bubble: "markers", dose: "markers" }[kind];
+      const reps = replicateGroups(ys);
+      reps.forEach((rg, i) => { const pts = aggregate(xs, rg.cols), e = rg.cols.length > 1 ? pts.e : (errFor(rg.cols[0]) || []).filter((_, k) => isFinite(xs[k]) && isFinite(num(colVals(rg.cols[0])[k])));
+        const t = { type: "scatter", mode, x: pts.x, y: pts.y, name: rg.name, line: { color: pal(i), width: lw, shape: kind === "spline" ? "spline" : kind === "step" ? "hv" : "linear" }, marker: { color: pal(i), size: kind === "bubble" ? undefined : ms, line: { color: "#000", width: .6 } } };
+        if (e && e.length && $("#err").value !== "None") t.error_y = { type: "data", array: e, color: pal(i), thickness: 1.4, width: 5 };
+        if (kind === "area") t.fill = "tozeroy"; if (kind === "sarea") { t.stackgroup = "one"; }
+        if (kind === "bubble" && ys[1]) { const sz = colVals(ys[1]).map(num), mx = Math.max(...sz.filter(isFinite)); t.marker.size = sz.map(v => 8 + 40 * Math.sqrt(Math.max(0, v) / mx)); }
+        tr.push(t); if (kind === "bubble") return; });
+      if (S.fit) S.fit.forEach((f, i) => { const xx = curveX(xs, kind === "dose" || $("#xlog").checked && false); tr.push({ type: "scatter", mode: "lines", x: xx, y: xx.map(f.f), name: f.label + " fit", line: { color: pal(i), width: lw }, showlegend: false }); });
+      break; }
+    case "gbar": case "sbar": case "pbar": { const cats = xc ? colVals(xc) : (byRole("Label")[0] ? colVals(byRole("Label")[0]) : []); const n = Math.max(...ys.map(c => colVals(c).filter(v => v !== "").length), 0);
+      const totals = cats.slice(0, n).map((_, r) => ys.reduce((s, c) => s + (num(colVals(c)[r]) || 0), 0));
+      ys.forEach((c, i) => { const v = colVals(c).slice(0, n).map(num), e = errFor(c); tr.push({ type: "bar", x: cats.slice(0, n), y: kind === "pbar" ? v.map((x, r) => 100 * x / totals[r]) : v, name: c.name, marker: { color: pal(i), line: { color: "#000", width: 1 } }, error_y: e && kind === "gbar" ? { type: "data", array: e, color: "#000" } : undefined }); });
+      lay.barmode = kind === "gbar" ? "group" : "stack"; lay.xaxis.type = "category"; break; }
+    case "pie": case "donut": case "funnel": case "waterfall": { const lab = byRole("Label")[0] || xc, labs = lab ? colVals(lab) : [], v = ys[0] ? colVals(ys[0]).map(num) : []; const n = v.filter(isFinite).length;
+      if (kind === "funnel") tr.push({ type: "funnel", y: labs.slice(0, n), x: v.slice(0, n), marker: { color: PALS[$("#pal").value] } });
+      else if (kind === "waterfall") tr.push({ type: "waterfall", x: labs.slice(0, n), y: v.slice(0, n), connector: { line: { color: "#000" } } });
+      else tr.push({ type: "pie", labels: labs.slice(0, n), values: v.slice(0, n), hole: kind === "donut" ? .5 : 0, marker: { colors: PALS[$("#pal").value], line: { color: "#fff", width: 2 } }, textinfo: "label+percent" }); break; }
+    case "sun": case "tree": { const lab = byRole("Label")[0], par = byRole("Group")[0], v = ys[0] ? colVals(ys[0]).map(num) : []; if (!lab) break; const labs = colVals(lab), parents = par ? colVals(par) : labs.map(() => "");
+      const extra = [...new Set(parents.filter(p => p && !labs.includes(p)))]; tr.push({ type: kind === "sun" ? "sunburst" : "treemap", labels: labs.concat(extra).filter(Boolean), parents: parents.concat(extra.map(() => "")).slice(0, labs.filter(Boolean).length + extra.length), values: v.concat(extra.map(() => 0)), branchvalues: "remainder" }); break; }
+    case "km": { const t = xs || [], ev = ys[0] ? colVals(ys[0]).map(num) : [], gc = byRole("Group")[0], gv = gc ? colVals(gc) : t.map(() => "All"); const groups = [...new Set(gv.filter((g, i) => isFinite(t[i])))];
+      groups.forEach((g, i) => { const idx = t.map((_, k) => k).filter(k => gv[k] === g && isFinite(t[k]) && isFinite(ev[k])), km = ST.kaplanMeier(idx.map(k => t[k]), idx.map(k => ev[k]));
+        tr.push({ type: "scatter", mode: "lines", line: { shape: "hv", color: pal(i), width: lw }, x: km.pts.map(p => p.t).concat([Math.max(...idx.map(k => t[k]))]), y: km.pts.map(p => 100 * p.S).concat([100 * km.pts[km.pts.length - 1].S]), name: g + (isFinite(km.median) ? " (median " + fmt(km.median, 2) + ")" : "") });
+        tr.push({ type: "scatter", mode: "markers", x: km.cens.map(c => c.t), y: km.cens.map(c => 100 * c.S), marker: { symbol: "line-ns", size: 10, line: { width: 2, color: pal(i) } }, showlegend: false, hoverinfo: "x" }); });
+      lay.yaxis.range = [0, 105]; lay.yaxis.title.text ||= "Percent survival"; lay.xaxis.title.text ||= "Time"; break; }
+    case "volcano": case "ma": { if (!xs || !ys[0]) break; const yv = colVals(ys[0]).map(num), lab = byRole("Label")[0], labs = lab ? colVals(lab) : [];
+      const yy = kind === "volcano" ? yv.map(p => -Math.log10(p)) : yv, fcT = 1, pT = -Math.log10(.05);
+      const cls = xs.map((x, i) => kind === "volcano" ? (yy[i] > pT && x > fcT ? 2 : yy[i] > pT && x < -fcT ? 1 : 0) : (yv[i] > fcT ? 2 : yv[i] < -fcT ? 1 : 0));
+      [["n.s.", "#9e9e9e"], ["Down", "#1f6fd1"], ["Up", "#d62728"]].forEach(([nm, col], k) => { const idx = xs.map((_, i) => i).filter(i => cls[i] === k && isFinite(xs[i]) && isFinite(yy[i]));
+        tr.push({ type: "scattergl", mode: "markers", x: idx.map(i => xs[i]), y: idx.map(i => yy[i]), text: idx.map(i => labs[i] || ""), name: nm + " (" + idx.length + ")", marker: { color: col, size: ms - 2, opacity: .8 } }); });
+      if (kind === "volcano") { lay.shapes = [{ type: "line", x0: -fcT, x1: -fcT, yref: "paper", y0: 0, y1: 1, line: { dash: "dash", color: "#555" } }, { type: "line", x0: fcT, x1: fcT, yref: "paper", y0: 0, y1: 1, line: { dash: "dash", color: "#555" } }, { type: "line", xref: "paper", x0: 0, x1: 1, y0: pT, y1: pT, line: { dash: "dash", color: "#555" } }];
+        lay.xaxis.title.text ||= "log₂ fold change"; lay.yaxis.title.text ||= "−log₁₀ p"; } break; }
+    case "ba": { if (ys.length < 2) break; const a = colVals(ys[0]).map(num), b = colVals(ys[1]).map(num), idx = a.map((_, i) => i).filter(i => isFinite(a[i]) && isFinite(b[i])), m = idx.map(i => (a[i] + b[i]) / 2), d = idx.map(i => a[i] - b[i]), md = ST.mean(d), s = ST.sd(d);
+      tr.push({ type: "scatter", mode: "markers", x: m, y: d, marker: { color: pal(0), size: ms }, name: "Differences" });
+      lay.shapes = [md, md + 1.96 * s, md - 1.96 * s].map((v, k) => ({ type: "line", xref: "paper", x0: 0, x1: 1, y0: v, y1: v, line: { color: k ? "#d62728" : "#000", dash: k ? "dash" : "solid" } }));
+      lay.annotations = [["Bias " + fmt(md, 3), md], ["+1.96 SD " + fmt(md + 1.96 * s, 3), md + 1.96 * s], ["−1.96 SD " + fmt(md - 1.96 * s, 3), md - 1.96 * s]].map(([t, y]) => ({ xref: "paper", x: 1, y, text: t, showarrow: false, xanchor: "right", yanchor: "bottom" }));
+      lay.xaxis.title.text ||= "Mean of two methods"; lay.yaxis.title.text ||= "Difference"; break; }
+    case "forest": { const lab = byRole("Label")[0], labs = lab ? colVals(lab) : [], v = ys[0] ? colVals(ys[0]).map(num) : [], e = ys[0] ? errFor(ys[0]) || [] : []; const idx = v.map((_, i) => i).filter(i => isFinite(v[i]));
+      tr.push({ type: "scatter", mode: "markers", y: idx.map(i => labs[i] || "Row " + (i + 1)), x: idx.map(i => v[i]), error_x: { type: "data", array: idx.map(i => e[i] || 0), color: "#000" }, marker: { symbol: "square", size: ms + 3, color: "#000" }, showlegend: false });
+      lay.shapes = [{ type: "line", x0: $("#xlog").checked ? 1 : 0, x1: $("#xlog").checked ? 1 : 0, yref: "paper", y0: 0, y1: 1, line: { dash: "dash", color: "#555" } }]; lay.yaxis.type = "category"; lay.yaxis.autorange = "reversed"; break; }
+    case "heat": case "surf": { const z = []; const n = Math.max(...ys.map(c => colVals(c).filter(v => v !== "").length), 0); for (let r = 0; r < n; r++) z.push(ys.map(c => num(colVals(c)[r])));
+      const lab = byRole("Label")[0] || xc; tr.push({ type: kind === "heat" ? "heatmap" : "surface", z, x: ys.map(c => c.name), y: lab ? colVals(lab).slice(0, n) : undefined, colorscale: "Viridis" }); if (kind === "heat") lay.xaxis.type = "category"; break; }
+    case "corr": { const cs = ys.filter(c => finite(colVals(c)).length > 2), z = cs.map(a => cs.map(b => pairCorr(a, b))); tr.push({ type: "heatmap", z, x: cs.map(c => c.name), y: cs.map(c => c.name), zmin: -1, zmax: 1, colorscale: "RdBu", reversescale: true, text: z.map(r => r.map(v => v.toFixed(2))), texttemplate: "%{text}" }); lay.yaxis.autorange = "reversed"; break; }
+    case "splom": tr.push({ type: "splom", dimensions: ys.map(c => ({ label: c.name, values: colVals(c).map(num) })), marker: { color: pal(0), size: ms - 3 }, diagonal: { visible: false } }); break;
+    case "parcoords": tr.push({ type: "parcoords", dimensions: ys.map(c => ({ label: c.name, values: colVals(c).map(num) })), line: { color: pal(0) } }); break;
+    case "dens2": if (xs && ys[0]) { tr.push({ type: "histogram2dcontour", x: xs, y: colVals(ys[0]).map(num), colorscale: "Viridis", ncontours: 14 }); tr.push({ type: "scatter", mode: "markers", x: xs, y: colVals(ys[0]).map(num), marker: { color: "#000", size: 3 }, showlegend: false }); } break;
+    case "contour": case "s3d": { const zc = ys[1] || byRole("Y")[1]; if (!xs || !ys[0]) break; const y = colVals(ys[0]).map(num), z = zc ? colVals(zc).map(num) : y;
+      tr.push(kind === "contour" ? { type: "contour", x: xs, y, z, colorscale: "Viridis" } : { type: "scatter3d", mode: "markers", x: xs, y, z, marker: { size: ms - 3, color: z, colorscale: "Viridis" } }); break; }
+    case "radar": case "pbarpolar": { const lab = byRole("Label")[0] || xc, labs = lab ? colVals(lab).filter(v => v !== "") : [];
+      ys.forEach((c, i) => { const v = colVals(c).slice(0, labs.length).map(num); tr.push(kind === "radar" ? { type: "scatterpolar", r: v.concat(v[0]), theta: labs.concat(labs[0]), fill: "toself", name: c.name, line: { color: pal(i) } } : { type: "barpolar", r: v, theta: labs, name: c.name, marker: { color: pal(i) } }); }); break; }
+    case "ternary": if (ys.length >= 3) tr.push({ type: "scatterternary", mode: "markers", a: colVals(ys[0]).map(num), b: colVals(ys[1]).map(num), c: colVals(ys[2]).map(num), marker: { color: pal(0), size: ms } }); break;
+  }
+  if (kind === "dose") { lay.xaxis.title.text ||= "log[concentration]"; }
+  Plotly.react("plot", tr, lay, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["sendDataToCloud", "lasso2d", "select2d"], toImageButtonOptions: { format: "svg", filename: "graph" } });
+}
+function addSig(lay, G) {
+  if (!$("#sig").checked || !S.posthoc) return; const names = G.map(g => g.name), comps = S.posthoc.filter(c => c.p < .05 && names.includes(c.a) && names.includes(c.b)); if (!comps.length) return;
+  const top = Math.max(...G.map(g => Math.max(...g.vals, ST.mean(g.vals) + errOf(g.vals)))), lo = Math.min(0, ...G.map(g => Math.min(...g.vals))), step = (top - lo) * .08;
+  lay.shapes = lay.shapes || []; lay.annotations = lay.annotations || [];
+  comps.sort((a, b) => Math.abs(names.indexOf(a.a) - names.indexOf(a.b)) - Math.abs(names.indexOf(b.a) - names.indexOf(b.b))).forEach((c, k) => { const y = top + step * (k + 1), x0 = names.indexOf(c.a), x1 = names.indexOf(c.b);
+    lay.shapes.push({ type: "path", path: `M ${x0} ${y - step * .25} L ${x0} ${y} L ${x1} ${y} L ${x1} ${y - step * .25}`, xref: "x", yref: "y", line: { color: "#000", width: 1.3 } });
+    lay.annotations.push({ x: (x0 + x1) / 2, y, text: stars(c.p), showarrow: false, yanchor: "bottom", xref: "x", yref: "y", font: { size: 15 } }); });
+  lay.yaxis.range = [lo, top + step * (comps.length + 1.5)];
+}
+function kde(v) { const n = v.length, s = ST.sd(v), h = 1.06 * s * Math.pow(n, -.2) || 1, lo = Math.min(...v) - 3 * h, hi = Math.max(...v) + 3 * h, x = [], y = [];
+  for (let i = 0; i <= 200; i++) { const t = lo + (hi - lo) * i / 200; let d = 0; for (const q of v) d += Math.exp(-.5 * ((t - q) / h) ** 2); x.push(t); y.push(d / (n * h * Math.sqrt(2 * Math.PI))); } return { x, y }; }
+function pairCorr(a, b) { const x = colVals(a).map(num), y = colVals(b).map(num), i = x.map((_, k) => k).filter(k => isFinite(x[k]) && isFinite(y[k])); return i.length > 2 ? ST.pearson(i.map(k => x[k]), i.map(k => y[k])).r : NaN; }
+function replicateGroups(ys) { // Y columns sharing a base name (e.g. "Drug A", "Drug A_2") are replicates
+  const m = new Map(); ys.forEach(c => { const base = c.name.replace(/[_\s.-]*(rep)?\s*\d+$/i, "").trim() || c.name; if (!m.has(base)) m.set(base, []); m.get(base).push(c); });
+  return [...m].map(([name, cols]) => ({ name, cols }));
+}
+function aggregate(xs, cols) { const x = [], y = [], e = [];
+  xs.forEach((xv, r) => { if (!isFinite(xv)) return; const v = cols.map(c => num(colVals(c)[r])).filter(isFinite); if (!v.length) return; x.push(xv); y.push(ST.mean(v)); e.push(v.length > 1 ? errOf(v) : 0); });
+  return { x, y, e }; }
+function curveX(xs) { const f = xs.filter(isFinite), lo = Math.min(...f), hi = Math.max(...f), out = []; for (let i = 0; i <= 300; i++) out.push(lo + (hi - lo) * i / 300); return out; }
+
+/* ---------------- statistics ---------------- */
+const HINT = { desc: "Every Y column (or each Group).", norm: "Each group; p < 0.05 suggests non-normal data.", tt: "First two groups.", welch: "First two groups, unequal variances.", pt: "First two Y columns, row-matched.", mw: "First two groups.", wsr: "First two Y columns, row-matched.", ost: "Each group against 0.", ftest: "First two groups.",
+  anova: "All groups. Tukey HSD for all pairs.", anovab: "All groups, Bonferroni-corrected pairwise t-tests.", anovad: "First group is the control (Šidák-adjusted).", welchA: "All groups, unequal variances.", kw: "All groups, Dunn's test (Bonferroni).", anova2: "One Y column with Group and Group2 columns.",
+  pear: "X column vs first Y.", spear: "X column vs first Y.", lin: "X column vs first Y.", corrm: "All Y columns.", chi: "Column 1 = [a, c], column 2 = [b, d] of a 2×2 table (first two Y columns, rows 1–2).", km: "X = time, first Y = event (1) / censored (0), Group column optional.", power: "Uses the first two groups' means and pooled SD." };
+function run() {
+  const k = $("#test").value, G = groupsData(), out = []; const P = s => out.push(s);
+  const two = () => { if (G.length < 2) throw new Error("Need two groups (two Y columns, or one Y column with a Group column)."); return [G[0], G[1]]; };
+  S.posthoc = null;
+  try {
+    switch (k) {
+      case "desc": P(pad(["Group", "N", "Mean", "SD", "SEM", "Median", "Q1", "Q3", "Min", "Max", "CV%", "95% CI"]));
+        G.forEach(g => { const d = ST.describe(g.vals); P(pad([g.name, d.n, fmt(d.mean, 4), fmt(d.sd, 4), fmt(d.sem, 4), fmt(d.median, 4), fmt(d.q1, 4), fmt(d.q3, 4), fmt(d.min, 4), fmt(d.max, 4), fmt(d.cv, 2), fmt(d.ci95[0], 3) + " – " + fmt(d.ci95[1], 3)])); }); break;
+      case "norm": G.forEach(g => { const r = ST.shapiro(g.vals); P(g.name + ":  W = " + fmt(r.W, 4) + ",  p = " + fmtP(r.p) + "  → " + (r.p < .05 ? "deviates from normal" : "consistent with normal") + "  (n = " + g.vals.length + ")"); }); break;
+      case "tt": case "welch": { const [a, b] = two(), r = ST.ttest(a.vals, b.vals, k === "welch"); P((k === "welch" ? "Welch's" : "Unpaired") + " t-test: " + a.name + " vs " + b.name); P("t = " + fmt(r.t, 4) + ",  df = " + fmt(r.df, 2) + ",  p = " + fmtP(r.p) + "  " + stars(r.p));
+        P("Difference of means = " + fmt(r.diff, 4) + "  (95% CI " + fmt(r.ci[0], 4) + " to " + fmt(r.ci[1], 4) + ")"); P("Cohen's d = " + fmt(r.cohenD, 3)); S.posthoc = [{ a: a.name, b: b.name, p: r.p }]; break; }
+      case "pt": case "wsr": { if (yCols().length < 2) throw new Error("Need two Y columns with matched rows."); const a = colVals(yCols()[0]).map(num), b = colVals(yCols()[1]).map(num), idx = a.map((_, i) => i).filter(i => isFinite(a[i]) && isFinite(b[i]));
+        const A = idx.map(i => a[i]), B = idx.map(i => b[i]); if (k === "pt") { const r = ST.paired(A, B); P("Paired t-test (" + idx.length + " pairs)"); P("t = " + fmt(r.t, 4) + ", df = " + r.df + ", p = " + fmtP(r.p) + "  " + stars(r.p)); P("Mean difference = " + fmt(r.diff, 4) + " (95% CI " + fmt(r.ci[0], 4) + " to " + fmt(r.ci[1], 4) + ")"); S.posthoc = [{ a: yCols()[0].name, b: yCols()[1].name, p: r.p }]; }
+        else { const r = ST.wilcoxon(A, B); P("Wilcoxon signed-rank (" + r.n + " non-zero pairs)"); P("W+ = " + fmt(r.W, 1) + ", z = " + fmt(r.z, 3) + ", p = " + fmtP(r.p) + "  " + stars(r.p) + "   (normal approximation)"); S.posthoc = [{ a: yCols()[0].name, b: yCols()[1].name, p: r.p }]; } break; }
+      case "mw": { const [a, b] = two(), r = ST.mannWhitney(a.vals, b.vals); P("Mann–Whitney U: " + a.name + " vs " + b.name); P("U = " + fmt(r.U, 1) + ", z = " + fmt(r.z, 3) + ", p = " + fmtP(r.p) + "  " + stars(r.p) + "   (normal approximation with tie correction)"); P("Medians: " + fmt(ST.median(a.vals), 4) + " vs " + fmt(ST.median(b.vals), 4)); S.posthoc = [{ a: a.name, b: b.name, p: r.p }]; break; }
+      case "ost": G.forEach(g => { const r = ST.oneSample(g.vals); P(g.name + ": t = " + fmt(r.t, 4) + ", df = " + r.df + ", p = " + fmtP(r.p)); }); break;
+      case "ftest": { const [a, b] = two(), va = ST.variance(a.vals), vb = ST.variance(b.vals), F = Math.max(va, vb) / Math.min(va, vb), d1 = (va > vb ? a : b).vals.length - 1, d2 = (va > vb ? b : a).vals.length - 1; P("F = " + fmt(F, 4) + " (DFn " + d1 + ", DFd " + d2 + "),  p = " + fmtP(Math.min(1, 2 * ST.fP(F, d1, d2)))); break; }
+      case "anova": case "anovab": case "anovad": { if (G.length < 3) P("Note: ANOVA with " + G.length + " groups."); const A = ST.anova1(G.map(g => g.vals));
+        P("One-way ANOVA"); P("F(" + A.dfb + ", " + A.dfw + ") = " + fmt(A.F, 4) + ",  p = " + fmtP(A.p) + "  " + stars(A.p) + ",  η² = " + fmt(A.eta2, 3)); P("");
+        const names = G.map(g => g.name), ph = k === "anova" ? ST.tukey(G.map(g => g.vals), names) : k === "anovab" ? ST.bonferroni(G.map(g => g.vals), names) : ST.dunnettLike(G.map(g => g.vals), names);
+        P((k === "anova" ? "Tukey's multiple comparisons" : k === "anovab" ? "Bonferroni multiple comparisons" : "Comparisons vs " + names[0] + " (Šidák)") + (k === "anova" && !(window.jStat && jStat.tukey) ? "  [studentized-range library not loaded: Bonferroni bound used]" : ""));
+        P(pad(["Comparison", "Mean diff", "Adj. p", ""])); ph.forEach(c => P(pad([c.a + " vs " + c.b, fmt(c.diff, 4), fmtP(c.p), stars(c.p)]))); S.posthoc = ph; break; }
+      case "welchA": { const r = ST.welchAnova(G.map(g => g.vals)); P("Welch's ANOVA: F(" + r.df1 + ", " + fmt(r.df2, 2) + ") = " + fmt(r.F, 4) + ", p = " + fmtP(r.p)); break; }
+      case "kw": { const r = ST.kruskal(G.map(g => g.vals), G.map(g => g.name)); P("Kruskal–Wallis H = " + fmt(r.H, 4) + ", df = " + r.df + ", p = " + fmtP(r.p) + "  " + stars(r.p)); P(""); P("Dunn's multiple comparisons (Bonferroni)"); r.posthoc.forEach(c => P(pad([c.a + " vs " + c.b, "z = " + fmt(c.z, 3), fmtP(c.p), stars(c.p)]))); S.posthoc = r.posthoc; break; }
+      case "anova2": { const y = yCols()[0], g1 = byRole("Group")[0], g2 = byRole("Group2")[0]; if (!y || !g1 || !g2) throw new Error("Set one column to Group and another to Group2.");
+        const yv = colVals(y).map(num), a = colVals(g1), b = colVals(g2), idx = yv.map((_, i) => i).filter(i => isFinite(yv[i]) && a[i] && b[i]); const r = ST.anova2(idx.map(i => yv[i]), idx.map(i => a[i]), idx.map(i => b[i]));
+        P("Two-way ANOVA (sequential SS)"); P(pad(["Source", "SS", "df", "F", "p"])); [[g1.name, r.A], [g2.name, r.B], ["Interaction", r.AB]].forEach(([n, q]) => P(pad([n, fmt(q.ss, 4), q.df, fmt(q.F, 4), fmtP(q.p) + " " + stars(q.p)]))); P(pad(["Residual", fmt(r.E.ss, 4), r.E.df, "", ""])); break; }
+      case "pear": case "spear": case "lin": { const xs = xCol() ? colVals(xCol()).map(num) : null, y = yCols()[0]; if (!xs || !y) throw new Error("Need an X column and a Y column."); const yv = colVals(y).map(num), idx = xs.map((_, i) => i).filter(i => isFinite(xs[i]) && isFinite(yv[i])), X = idx.map(i => xs[i]), Y = idx.map(i => yv[i]);
+        if (k === "pear") { const r = ST.pearson(X, Y); P("Pearson r = " + fmt(r.r, 4) + " (95% CI " + fmt(r.ci[0], 3) + " to " + fmt(r.ci[1], 3) + "), R² = " + fmt(r.r * r.r, 4) + ", p = " + fmtP(r.p) + ", n = " + r.n); }
+        else if (k === "spear") { const r = ST.spearman(X, Y); P("Spearman ρ = " + fmt(r.rho, 4) + ", p = " + fmtP(r.p) + ", n = " + r.n); }
+        else { const r = ST.linreg(X, Y); P("Y = " + fmt(r.intercept, 5) + " + " + fmt(r.slope, 5) + "·X"); P("Slope = " + fmt(r.slope, 5) + " ± " + fmt(r.seSlope, 5) + " (95% CI " + fmt(r.ciSlope[0], 5) + " to " + fmt(r.ciSlope[1], 5) + ")"); P("Intercept = " + fmt(r.intercept, 5) + " ± " + fmt(r.seInt, 5)); P("X-intercept = " + fmt(r.xint, 5)); P("R² = " + fmt(r.r2, 5) + ",  Sy.x = " + fmt(r.s, 4) + ",  p (slope ≠ 0) = " + fmtP(r.p) + ",  n = " + r.n);
+          S.fit = [{ label: y.name, f: x => r.intercept + r.slope * x }]; plot(); } break; }
+      case "corrm": { const cs = yCols(); P(pad([""].concat(cs.map(c => c.name)))); cs.forEach(a => P(pad([a.name].concat(cs.map(b => fmt(pairCorr(a, b), 3)))))); break; }
+      case "chi": { const ys = yCols(); if (ys.length < 2) throw new Error("Need two Y columns forming a 2×2 table."); const a = num(colVals(ys[0])[0]), c = num(colVals(ys[0])[1]), b = num(colVals(ys[1])[0]), d = num(colVals(ys[1])[1]); const r = ST.chi2x2(a, b, c, d);
+        P("2×2 table: [" + a + ", " + b + "; " + c + ", " + d + "]"); P("Chi-square = " + fmt(r.chi, 4) + ", df = 1, p = " + fmtP(r.p)); P("Fisher's exact (two-sided) p = " + fmtP(r.fisherP)); P("Odds ratio = " + fmt(r.OR, 4)); break; }
+      case "km": { const t = colVals(xCol() || { vals: [], name: "" }).map(num), ev = colVals(yCols()[0]).map(num), gc = byRole("Group")[0], gv = gc ? colVals(gc) : t.map(() => "All"); const idx = t.map((_, i) => i).filter(i => isFinite(t[i]) && isFinite(ev[i]));
+        const lr = ST.logrank(idx.map(i => t[i]), idx.map(i => ev[i]), idx.map(i => gv[i])); lr.groups.forEach((g, i) => { const ii = idx.filter(k => gv[k] === g), km = ST.kaplanMeier(ii.map(k => t[k]), ii.map(k => ev[k])); P(g + ": n = " + ii.length + ", events = " + lr.O[i] + ", expected = " + fmt(lr.E[i], 2) + ", median survival = " + (isFinite(km.median) ? fmt(km.median, 3) : "not reached")); });
+        P(""); P("Log-rank (Mantel–Cox): χ² = " + fmt(lr.chi, 4) + ", df = " + lr.df + ", p = " + fmtP(lr.p) + "  " + stars(lr.p)); if (isFinite(lr.HR)) P("Hazard ratio (" + lr.groups[1] + " / " + lr.groups[0] + ", log-rank) = " + fmt(lr.HR, 3)); S.type = "Kaplan–Meier survival"; renderTypes(); plot(); break; }
+      case "power": { const [a, b] = two(), sp = Math.sqrt((ST.variance(a.vals) + ST.variance(b.vals)) / 2), d = Math.abs(ST.mean(a.vals) - ST.mean(b.vals)) / sp;
+        P("Observed effect size d = " + fmt(d, 3)); [.8, .9, .95].forEach(pw => P("Power " + pw * 100 + "% at α = 0.05: n = " + ST.sampleSize(d, .05, pw) + " per group")); break; }
+    }
+  } catch (e) { out.push("⚠ " + e.message); }
+  $("#out").textContent = out.join("\n"); plot();
+}
+const pad = a => a.map((v, i) => String(v).padEnd(i ? 13 : 22)).join(" ");
+
+/* ---------------- fitting ---------------- */
+function fit() {
+  const xs = xCol() ? colVals(xCol()).map(num) : null; if (!xs) return $("#fout").textContent = "Set one column to X.";
+  const name = $("#eq").value, reps = replicateGroups(yCols()), use = $("#fitAll").checked ? reps : reps.slice(0, 1), lines = []; S.fit = [];
+  for (const rg of use) {
+    const X = [], Y = []; xs.forEach((x, r) => { if (!isFinite(x)) return; rg.cols.forEach(c => { const v = num(colVals(c)[r]); if (isFinite(v)) { X.push(x); Y.push(v); } }); });
+    if (X.length < ST.EQ[name].p.length + 1) { lines.push(rg.name + ": not enough points"); continue; }
+    try { const r = ST.fit(name, X, Y); S.fit.push({ label: rg.name, f: r.f });
+      lines.push("━━ " + rg.name + " ━━", r.eq); r.params.forEach(p => lines.push(pad([p.name, ST.f3(p.value), "± " + ST.f3(p.se), "95% CI " + ST.f3(p.ci[0]) + " – " + ST.f3(p.ci[1])])));
+      (r.derived || []).forEach(d => lines.push(pad([d[0], ST.f3(d[1]), d[2]]))); lines.push("R² = " + r.r2.toFixed(4) + "   Sy.x = " + ST.f3(r.sy) + "   n = " + r.n + "   df = " + r.dof + "   AICc = " + r.aicc.toFixed(2), "");
+    } catch (e) { lines.push(rg.name + ": fit failed — " + e.message); }
+  }
+  $("#fout").textContent = lines.join("\n");
+  if (!["XY scatter", "Line + symbols", "Dose–response (log X)"].includes(S.type)) S.type = /Dose/.test(name) && !/not logged/.test(name) ? "Dose–response (log X)" : "XY scatter";
+  renderTypes(); plot();
+}
+
+/* ---------------- examples ---------------- */
+const EX = {
+  dose: () => { const lx = [-9, -8.5, -8, -7.5, -7, -6.5, -6, -5.5, -5], rows = [["log[Drug] (M)", "Drug A", "Drug A_2", "Drug A_3", "Drug B", "Drug B_2", "Drug B_3"]];
+    lx.forEach((x, i) => { const a = 100 / (1 + Math.pow(10, (x + 7.2) * 1.1)), b = 100 / (1 + Math.pow(10, (x + 6.1) * .9)); rows.push([x].concat([a, a, a, b, b, b].map((v, k) => (v + Math.sin(i * 3 + k * 7) * 4).toFixed(1)))); });
+    return { rows, type: "Dose–response (log X)", eq: "Dose–response: 4PL inhibitor (log[inhibitor] vs response)", xl: "log[Drug] (M)", yl: "Viability (%)" }; },
+  groups: () => ({ rows: [["Control", "Drug A", "Drug B", "Drug A + B"]].concat([[100, 82, 76, 41], [96, 79, 70, 45], [104, 88, 81, 38], [99, 85, 74, 49], [101, 80, 79, 43], [98, 84, 72, 40]]), type: "Scatter dot plot (mean ± error)", xl: "", yl: "Relative viability (%)", test: "anova" }),
+  time: () => ({ rows: [["Time (h)", "Vehicle", "Vehicle_2", "Vehicle_3", "Treated", "Treated_2", "Treated_3"], [0, 1, 1, 1, 1, 1, 1], [24, 1.9, 2.1, 2, 1.5, 1.4, 1.6], [48, 3.9, 4.2, 3.8, 2.2, 2.0, 2.3], [72, 7.6, 8.1, 7.9, 2.9, 3.1, 2.7], [96, 14.8, 15.9, 15.1, 3.6, 3.9, 3.5]], type: "Line + symbols", xl: "Time (h)", yl: "Fold growth", eq: "Exponential growth" }),
+  kin: () => ({ rows: [["[S] (µM)", "Velocity", "Velocity_2"], [1, 9.8, 10.6], [2.5, 21, 20.1], [5, 33.5, 34.8], [10, 49.1, 48.2], [25, 67.3, 69.9], [50, 79.4, 77.6], [100, 86.1, 88], [200, 91.5, 92.4]], type: "XY scatter", eq: "Michaelis–Menten", xl: "[Substrate] (µM)", yl: "Velocity (nmol/min)" }),
+  surv: () => { const rows = [["Days", "Event", "Group"]]; [[5, 1], [8, 1], [12, 1], [14, 0], [17, 1], [21, 1], [25, 1], [28, 0], [30, 1], [34, 1]].forEach(r => rows.push(r.concat("Vehicle"))); [[10, 1], [18, 0], [24, 1], [31, 1], [37, 0], [42, 1], [48, 0], [55, 1], [60, 0], [60, 0]].forEach(r => rows.push(r.concat("Treated"))); return { rows, type: "Kaplan–Meier survival", test: "km", roles: ["X", "Y", "Group"] }; },
+  volcano: () => { const rows = [["log2FC", "p", "Gene"]]; let s = 9; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 600; i++) { const fc = (r() - .5) * 2 + (i < 30 ? 3 : i < 60 ? -3 : 0) * r(), p = Math.min(1, Math.pow(10, -Math.abs(fc) * (1 + r() * 3)) * (r() + .05)); rows.push([fc.toFixed(3), p.toExponential(3), "Gene" + (i + 1)]); } return { rows, type: "Volcano (X = log2FC, Y = p)", roles: ["X", "Y", "Label"] }; },
+  paired: () => ({ rows: [["Before", "After"], [12.1, 15.2], [10.4, 13.9], [11.8, 12.6], [9.7, 13.1], [13.2, 16.4], [10.9, 12.2], [12.5, 15.8], [11.1, 14.0]], type: "Before–after (paired)", test: "pt" })
+};
+function loadExample(k) {
+  const e = EX[k](); loadTable(e.rows.map(r => r.map(String)));
+  if (e.roles) e.roles.forEach((r, i) => S.cols[i].role = r);
+  else if (!["groups", "paired"].includes(k)) S.cols[0].role = "X"; else S.cols.forEach(c => c.role = "Y");
+  S.type = e.type; S.fit = null; S.posthoc = null; $("#fout").textContent = ""; $("#out").textContent = ""; $("#xl").value = e.xl || ""; $("#yl").value = e.yl || "";
+  if (e.eq) $("#eq").value = e.eq; renderSheet(); renderTypes(); plot();
+  if (e.test) { $("#test").value = e.test; $("#testHint").textContent = HINT[e.test]; run(); }
+  if (e.eq) fit();
+}
+
+/* ---------------- wiring ---------------- */
+Object.keys(ST.EQ).forEach(k => $("#eq").append(el("option", { text: k })));
+$("#eq").onchange = () => $("#eqf").textContent = ST.EQ[$("#eq").value].eq; $("#eq").onchange();
+$("#test").onchange = () => $("#testHint").textContent = HINT[$("#test").value]; $("#test").onchange();
+$("#bRun").onclick = run; $("#bFit").onclick = fit;
+$("#pq").oninput = renderTypes;
+$("#ex").onchange = e => { if (e.target.value) loadExample(e.target.value); e.target.value = ""; };
+$("#bAddCol").onclick = () => { S.cols.push({ name: "Y" + S.cols.length, role: "Y", vals: [] }); renderSheet(); };
+$("#bAddRow").onclick = () => { S.rows += 10; renderSheet(); };
+$("#bClr").onclick = () => { blank(); S.fit = null; S.posthoc = null; renderSheet(); plot(); };
+$("#bImport").onclick = async () => { const [f] = await BW.pickFiles(".csv,.tsv,.txt,.xlsx,.xls", false); if (!f) return;
+  if (/\.xlsx?$/i.test(f.name)) { if (!window.XLSX) return BW.toast("Excel reader not loaded — save as CSV instead."); const wb = XLSX.read(await f.arrayBuffer()); const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false }); loadTable(rows.map(r => r.map(v => String(v ?? "")))); }
+  else loadTable(BW.parseDelimited(await f.text())); };
+BW.onFileDrop(async fs => { const f = fs[0]; if (/\.xlsx?$/i.test(f.name) && window.XLSX) { const wb = XLSX.read(await f.arrayBuffer()); loadTable(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false }).map(r => r.map(v => String(v ?? "")))); } else loadTable(BW.parseDelimited(await f.text())); }, /\.(csv|tsv|txt|xlsx?)$/i);
+["theme", "pal", "err", "xlog", "ylog", "pts", "sig", "leg", "msz", "lw", "fs"].forEach(id => $("#" + id).addEventListener("change", plot));
+["ttl", "xl", "yl"].forEach(id => $("#" + id).addEventListener("input", plot));
+$("#bPng").onclick = () => Plotly.toImage("plot", { format: "png", scale: 3, width: 900, height: 650 }).then(u => BW.saveImage(u, "graph.png"));
+$("#bSvg").onclick = () => Plotly.toImage("plot", { format: "svg", width: 900, height: 650 }).then(u => BW.saveText(decodeURIComponent(u.split(",")[1]), "graph.svg", "image/svg+xml"));
+$("#bCopyRes").onclick = () => BW.copyText($("#out").textContent); $("#bCopyFit").onclick = () => BW.copyText($("#fout").textContent);
+BW.bindTabs($(".side.right"));
+if (!window.Plotly) { $("#plot").append(el("div", { class: "flash err", style: { margin: "20px" }, text: "The plotting library could not load (no internet connection?). Statistics and fitting still work." })); window.Plotly = { react() {}, toImage: () => Promise.reject() }; }
+blank(); renderSheet(); renderTypes();
+{ const imp = BW.store.get("graph-import"); if (imp && imp.length > 1) { BW.store.set("graph-import", null); loadTable(imp.map(r => r.map(v => String(v ?? "")))); BW.toast("Imported " + (imp.length - 1) + " rows"); } else loadExample("groups"); }
+addEventListener("message", e => { if (e.data && e.data.bw === "table") { loadTable(e.data.rows); } });
+})();
+
+</script>
+</body></html>

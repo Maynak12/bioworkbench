@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>qPCR Data Analysis — BioWorkbench</title>
+<style data-src="assets/bw.css">
+@import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* BioWorkbench — shared design system (Primer-inspired: grey panels, black text)
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+:root{
+  --bg:#ffffff; --panel:#f6f8fa; --panel-2:#eaeef2; --line:#d0d7de; --line-2:#afb8c1;
+  --ink:#000000; --ink-2:#1f2328; --muted:#3d444d;
+  --accent:#0969da; --accent-soft:#ddf4ff; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  --r:8px; --sh:0 1px 0 rgba(31,35,40,.04),0 1px 3px rgba(31,35,40,.08);
+  --font:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;color:var(--ink);font-weight:600}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:14px} h4{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+[hidden]{display:none!important}
+
+/* buttons & inputs */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;font:500 13px var(--font);
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(31,35,40,.04)}
+.btn:hover{background:var(--panel-2);border-color:var(--line-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#1f883d;border-color:rgba(31,35,40,.15);color:#fff}
+.btn.pri:hover{background:#1a7f37}
+.btn.blue{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:24px;padding:0 8px;font-size:12px}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:#0550ae}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--panel-2)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:13px var(--font);color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-height:30px}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:120px;resize:vertical;padding:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+input[type=range]{accent-color:var(--accent)}
+input[type=number]{width:90px}
+label{color:var(--ink)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* layout */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.topbar .title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.topbar .sp{flex:1}
+.work{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;min-height:0}
+.work.two{grid-template-columns:300px minmax(0,1fr)}
+.work.one{grid-template-columns:minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side.right{border-right:none;border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.box>h3{font-size:13px;display:flex;align-items:center;gap:6px}
+.box>h3 .r{margin-left:auto;display:flex;gap:4px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>.grow{flex:1}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scroll{overflow:auto;min-height:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* tabs (underline, GitHub style) */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;background:var(--panel);flex:none;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font:500 13px var(--font);color:var(--ink);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{background:var(--panel-2);border-radius:6px 6px 0 0}
+.tab.on{border-bottom-color:#fd8c73;font-weight:600}
+.pane{display:none;flex:1;min-height:0}
+.pane.on{display:flex}
+
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap;color:var(--ink)}
+table.t th{background:var(--panel);font-weight:600;position:sticky;top:0;z-index:1}
+table.t td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f6f8fa}
+
+/* label / counter pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;height:20px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pill.g{background:#dafbe1;border-color:#4ac26b66} .pill.r{background:#ffebe9;border-color:#ff818266}
+.pill.b{background:var(--accent-soft);border-color:#54aeff66} .pill.y{background:#fff8c5;border-color:#d4a72c66}
+.chip{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+/* canvas viewer */
+.viewer{flex:1;position:relative;background:#0d1117;overflow:hidden;min-height:0}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.viewer .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e6edf3;padding:24px}
+.viewer .empty b{font-size:16px;display:block;margin-bottom:6px}
+.statusbar{display:flex;gap:8px;align-items:center;padding:5px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;flex:none;flex-wrap:wrap}
+
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(31,35,40,.5);display:grid;place-items:center;z-index:100;padding:20px}
+.modal{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(140,149,159,.3);max-width:min(860px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+.modal header h2{font-size:15px;flex:1}
+.modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--panel)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:200;box-shadow:var(--sh)}
+.drop{position:fixed;inset:0;border:3px dashed var(--accent);background:rgba(221,244,255,.85);display:grid;place-items:center;font-size:20px;font-weight:600;color:#0550ae;z-index:150}
+
+.flash{padding:10px 14px;border:1px solid #54aeff66;background:var(--accent-soft);border-radius:6px;color:var(--ink)}
+.flash.warn{border-color:#d4a72c66;background:#fff8c5}
+.flash.err{border-color:#ff818266;background:#ffebe9}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px}
+.kv b{font-weight:600}
+.result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
+.big{font-size:22px;font-weight:600;font-family:var(--mono)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.calc h3{font-size:14px}
+.calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
+.copyright{font-size:11px;color:var(--muted)}
+@media (max-width:1000px){.work{grid-template-columns:1fr}.side{max-height:40vh}}
+@media print{.topbar,.side,.tabs,.statusbar{display:none!important}}
+
+/* motion: respond to user actions only */
+.mask{animation:bwFade .14s ease-out}
+.modal{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes bwFade{from{opacity:0}}
+@keyframes bwRise{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.btn{transition:background-color .12s,border-color .12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── likes, feedback and privacy (bw-engage.js) ── */
+.bwe-bar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 20px rgba(31,35,40,.18);font:600 13px var(--font);color:var(--ink)}
+.bwe-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;color:var(--ink);transition:background .12s}
+.bwe-bar button:hover{background:var(--panel-2)}
+.bwe-bar button:focus-visible,.bwe-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bwe-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.bwe-like.on{color:#cf222e}.bwe-like.on svg{fill:#cf222e;stroke:#cf222e}
+.bwe-like.pop svg{animation:bwePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bwePop{0%{transform:scale(.7)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+.bwe-rating{display:inline-flex;align-items:center;gap:4px;padding:0 8px;color:var(--ink)}
+.bwe-rating[hidden]{display:none}.bwe-rating svg{fill:#d4a72c;stroke:#d4a72c;width:15px;height:15px}.bwe-rating small{color:var(--muted);font-weight:500}
+.bwe-bar .bwe-fb{background:#1f2328;color:#fff}.bwe-bar .bwe-fb:hover{background:#000}
+@media (max-width:640px){.bwe-fb span{display:none}.bwe-bar{right:10px;bottom:10px}}
+@media print{.bwe-bar{display:none}}
+.bwe-back{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(31,35,40,.5);animation:bwFade .14s ease-out}
+.bwe-modal{position:relative;width:min(520px,100%);max-height:94vh;overflow:auto;padding:24px 24px 18px;border-radius:12px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 36px rgba(31,35,40,.3)}
+.bwe-modal h2{margin:0 0 4px;font-size:18px}.bwe-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.bwe-x{all:unset;position:absolute;top:12px;right:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:22px}.bwe-x:hover{background:var(--panel-2)}
+.bwe-stars{display:flex;gap:2px;margin-bottom:10px}
+.bwe-star{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:#d0d7de;transition:transform .12s,color .12s}.bwe-star svg{width:28px;height:28px;fill:currentColor}.bwe-star:hover{transform:scale(1.12)}.bwe-star.on{color:#d4a72c}
+.bwe-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bwe-cat{all:unset;cursor:pointer;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:#fff;color:var(--ink)}.bwe-cat.on{background:var(--panel-2);border-color:#000}
+.bwe-text,.bwe-contact{width:100%;margin-bottom:8px;padding:9px 11px;border-radius:6px;font:13px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);resize:vertical}
+.bwe-text:focus,.bwe-contact:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+.bwe-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.bwe-note{font-size:12px;color:var(--muted)}
+.bwe-err{margin:0 0 8px;padding:8px 10px;border-radius:6px;background:#ffebe9;border:1px solid #ff818266;font-size:12.5px}
+.bwe-send{all:unset;cursor:pointer;flex:none;padding:8px 18px;border-radius:6px;font-weight:600;font-size:13px;background:#1f883d;color:#fff}.bwe-send:hover{background:#1a7f37}.bwe-send[disabled]{opacity:.6;cursor:progress}
+.bwe-done{text-align:center;padding:14px 0 4px}.bwe-tick{width:54px;height:54px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;font-size:26px;color:#fff;background:#1a7f37}
+.bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
+
+</style>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+ html,body{height:auto;min-height:100%} body{display:flex;flex-direction:column;min-height:100vh}
+ .qtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+ .qtop .title{font-weight:700;font-size:16px;margin-right:6px}
+ .tabs{position:sticky;top:0;z-index:10}
+ .pane{padding:14px 18px;flex-direction:column;gap:14px}
+ .cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px} @media(max-width:1100px){.cols{grid-template-columns:1fr}}
+ .card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:12px 14px}
+ .card h3{display:flex;align-items:center;gap:8px;margin-bottom:8px}.card h3 .r{margin-left:auto;display:flex;gap:6px}
+ .plot{width:100%;height:460px}
+ .plate{display:grid;gap:3px;user-select:none;width:max-content;max-width:100%;overflow:auto}
+ .plate .h{font-size:11px;font-weight:600;text-align:center;align-self:center}
+ .w{width:64px;height:54px;border:1px solid #8c959f;border-radius:6px;font-size:10px;line-height:1.15;padding:2px 3px;overflow:hidden;cursor:pointer;background:#fff;color:#000;position:relative}
+ .p384 .w{width:34px;height:26px;font-size:8px;padding:1px}
+ .w.sel{outline:3px solid #ffb000;outline-offset:-1px}.w.ex{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(207,34,46,.25) 5px 7px)}
+ .w.empty{background:#f6f8fa;border-style:dashed;color:#8c959f}
+ .w b{display:block;font-size:10.5px}
+ .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid #0003}
+ .grid2 input,.grid2 select{width:100%}
+ table.t td.n,table.t th.n{text-align:right}
+ .flag{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;margin:1px 2px;border:1px solid}
+ .flag.w1{background:#fff8c5;border-color:#d4a72c}.flag.e1{background:#ffebe9;border-color:#ff8182}.flag.ok{background:#dafbe1;border-color:#4ac26b}
+ .fmt td,.fmt th{font-size:12.5px;vertical-align:top}
+ .dropzone{border:2px dashed var(--line-2);border-radius:10px;padding:26px;text-align:center;background:var(--panel)}
+ .multi{display:flex;flex-wrap:wrap;gap:6px}.multi label{display:flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12.5px;background:#fff}
+ .scroll{overflow:auto}
+</style></head>
+<body>
+<div class="qtop">
+ <span class="title">📊 qPCR Data Analysis</span>
+ <button class="btn pri" id="bOpen">Import instrument files</button><button class="btn" id="bEx">Load example run</button>
+ <span class="chip" id="runInfo">no data</span><span class="sp" style="flex:1"></span>
+ <button class="btn" id="bSaveA">Save analysis</button><button class="btn" id="bRep">Report</button>
+</div>
+<nav class="tabs">
+ <button class="tab" data-pane="data">Import</button><button class="tab" data-pane="plate">Plate & setup</button><button class="tab" data-pane="amp">Amplification</button><button class="tab" data-pane="melt">Melt curve</button>
+ <button class="tab" data-pane="res">Well results</button><button class="tab" data-pane="rep">Replicates</button><button class="tab" data-pane="std">Standard curve</button><button class="tab" data-pane="rq">Relative quantification</button><button class="tab" data-pane="qc">QC</button><button class="tab" data-pane="exp">Export</button>
+</nav>
+
+<section class="pane" id="data">
+ <div class="dropzone" id="drop"><b>Drop exported qPCR files here</b><div class="hint" style="margin-top:4px">Select several files at once — for example a Bio-Rad CFX export folder (amplification, Cq and melt CSVs) or a QuantStudio .xls/.xlsx export. Everything is read in your browser.</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri" id="bOpen2">Choose files</button><button class="btn" id="bPaste">Paste a table</button></div></div>
+ <div class="cols"><div class="card"><h3>What was read</h3><div id="log" class="result" style="min-height:80px">Nothing imported yet.</div></div>
+  <div class="card"><h3>Run</h3><div class="kv" id="runKv"><span class="hint">—</span></div></div></div>
+ <div class="card"><h3>Supported files and what to export</h3><table class="t fmt"><thead><tr><th>Instrument / software</th><th>Files read directly</th><th>How to export</th></tr></thead><tbody id="fmtT"></tbody></table></div>
+</section>
+
+<section class="pane" id="plate">
+ <div class="cols">
+  <div class="card"><h3>Plate <span class="r"><select id="pColor"><option value="target">Colour by target</option><option value="sample">Colour by sample</option><option value="task">Colour by task</option><option value="cq">Colour by Cq</option></select></span></h3>
+   <div class="hint" style="margin-bottom:6px">Click wells to select (Shift for a range, Ctrl/⌘ to add). Drag across to select a block.</div><div id="plateG" class="scroll"></div><div class="legend" id="pLeg" style="margin-top:8px"></div></div>
+  <div class="card"><h3>Selected wells <span class="r hint" id="selN"></span></h3>
+   <div class="grid2"><span class="lbl">Sample</span><input id="sSample" list="dlSamples"><span class="lbl">Target</span><input id="sTarget" list="dlTargets"><span class="lbl">Task</span><select id="sTask"><option value="">(keep)</option><option>Unknown</option><option>Standard</option><option>NTC</option><option>No-RT</option><option>Positive</option></select><span class="lbl">Quantity</span><input id="sQty" type="number" step="any"><span class="lbl">Bio group</span><input id="sGroup" list="dlGroups"></div>
+   <datalist id="dlSamples"></datalist><datalist id="dlTargets"></datalist><datalist id="dlGroups"></datalist>
+   <div class="row" style="margin-top:8px"><button class="btn blue" id="bApply">Apply to selected</button><button class="btn" id="bExcl">Exclude</button><button class="btn" id="bIncl">Include</button><button class="btn" id="bSelAll">Select all</button><button class="btn" id="bSelNone">Clear</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn" id="bSetupImp">Import plate setup CSV</button><button class="btn" id="bSetupExp">Export plate setup</button></div>
+   <div class="kv" id="selKv" style="margin-top:8px"></div></div>
+ </div>
+</section>
+
+<section class="pane" id="amp">
+ <div class="cols">
+  <div class="card"><h3>Amplification plot <span class="r"><select id="aScale"><option value="log">Log scale</option><option value="lin">Linear</option></select><select id="aData"><option value="corr">Baseline-corrected</option><option value="raw">Raw</option></select><select id="aTarget"></select></span></h3><div id="ampPlot" class="plot"></div></div>
+  <div class="card"><h3>Analysis settings</h3>
+   <div class="grid2"><span class="lbl">Baseline</span><select id="blM"><option value="auto">Automatic, linear drift fit (per well)</option><option value="flat">Automatic, flat mean (per well)</option><option value="manual">Manual cycle range (linear fit)</option><option value="none">None (data already corrected)</option></select>
+    <span class="lbl">Baseline cycles</span><span class="row"><input id="bl0" type="number" value="3" style="width:60px">–<input id="bl1" type="number" value="15" style="width:60px"></span>
+    <span class="lbl">Cq method</span><select id="cqM"><option value="thr">Threshold crossing</option><option value="sdm">Second-derivative maximum</option><option value="inst">Instrument Cq (as exported)</option></select>
+    <span class="lbl">Threshold</span><select id="thM"><option value="auto">Automatic per target</option><option value="manual">Manual per target</option></select>
+    <span class="lbl">Late Cq cut-off</span><input id="cqMax" type="number" value="35"><span class="lbl">Replicate SD limit</span><input id="sdMax" type="number" value="0.3" step="0.05"><span class="lbl">Auto-exclude outliers</span><select id="outl"><option value="0">No (flag only)</option><option value="0.5">Yes, > 0.5 cycles from the others</option><option value="1">Yes, > 1 cycle from the others</option></select></div>
+   <div id="thrBox" style="margin-top:10px"></div>
+   <button class="btn blue" id="bReanalyse" style="margin-top:10px">Re-analyse</button></div>
+ </div>
+</section>
+
+<section class="pane" id="melt">
+ <div class="cols">
+  <div class="card"><h3>Melt curve <span class="r"><select id="mView"><option value="d">Derivative (−dF/dT)</option><option value="r">Raw fluorescence</option></select><select id="mTarget"></select></span></h3><div id="meltPlot" class="plot"></div></div>
+  <div class="card"><h3>Melt peaks</h3><div class="grid2"><span class="lbl">Peak threshold %</span><input id="mPk" type="number" value="20"><span class="lbl">Smoothing</span><select id="mSm"><option value="5">5 points</option><option value="3">3 points</option><option value="9">9 points</option></select></div><div class="scroll" style="max-height:380px;margin-top:8px"><table class="t" id="tmT"></table></div></div>
+ </div>
+</section>
+
+<section class="pane" id="res"><div class="card"><h3>Well results <span class="r"><input id="rFilt" placeholder="Filter (sample, target, well…)"><button class="btn sm" id="bResCsv">CSV</button></span></h3><div class="scroll" style="max-height:72vh"><table class="t" id="resT"></table></div></div></section>
+<section class="pane" id="rep"><div class="card"><h3>Technical replicates <span class="r"><button class="btn sm" id="bRepCsv">CSV</button></span></h3><div class="scroll" style="max-height:72vh"><table class="t" id="repT"></table></div></div></section>
+
+<section class="pane" id="std">
+ <div class="cols"><div class="card"><h3>Standard curve <span class="r"><select id="stdT"></select></span></h3><div id="stdPlot" class="plot"></div></div>
+  <div class="card"><h3>Fit</h3><div class="kv" id="stdKv"></div><div class="hint" style="margin-top:8px">Wells with task “Standard” and a quantity are used. Set them on the Plate tab if the export had no setup. Ideal slope −3.32 (100 % efficiency); acceptable 90–110 %, R² ≥ 0.98.</div><div class="scroll" style="max-height:300px;margin-top:8px"><table class="t" id="quantT"></table></div></div></div>
+</section>
+
+<section class="pane" id="rq">
+ <div class="cols">
+  <div class="card"><h3>Relative expression <span class="r"><select id="rqView"><option value="fold">Fold change</option><option value="log2">log₂ fold change</option></select><select id="rqTarget"><option value="">All targets</option></select></span></h3><div id="rqPlot" class="plot"></div>
+   <div class="scroll" style="max-height:340px;margin-top:10px"><table class="t" id="rqT"></table></div></div>
+  <div class="card"><h3>Settings</h3>
+   <div class="field"><span class="lbl">Reference gene(s)</span><div class="multi" id="refs"></div></div>
+   <div class="grid2" style="margin-top:8px"><span class="lbl">Calibrator sample</span><select id="calib"></select><span class="lbl">Method</span><select id="rqM"><option value="ddcq">ΔΔCq (Livak, E = 2)</option><option value="pfaffl">Efficiency-corrected (Pfaffl / qbase)</option></select><span class="lbl">Efficiency source</span><select id="effSrc"><option value="std">Standard curve, else LinReg</option><option value="linreg">Per-well LinReg mean</option><option value="manual">Manual</option></select><span class="lbl">Error bars</span><select id="errM"><option value="sd">SD (propagated)</option><option value="sem">SEM (propagated)</option></select></div>
+   <div id="effBox" style="margin-top:8px"></div>
+   <div class="field" style="margin-top:10px"><span class="lbl">Biological groups (sample → group) for statistics</span><div class="hint">Set groups on the Plate tab (Bio group). Group means use the samples' log₂ fold change; p-values are Welch t-tests against the calibrator's group.</div></div>
+   <div class="scroll" style="max-height:260px;margin-top:6px"><table class="t" id="grpT"></table></div>
+   <div class="row" style="margin-top:8px"><button class="btn" id="bRqCsv">Copy CSV</button><button class="btn" id="bRqGraph">Send to Graph Studio</button></div></div>
+ </div>
+</section>
+
+<section class="pane" id="qc"><div class="cols"><div class="card"><h3>Run quality checks</h3><div id="qcList"></div></div><div class="card"><h3>Flags by well</h3><div class="scroll" style="max-height:70vh"><table class="t" id="qcT"></table></div></div></div></section>
+
+<section class="pane" id="exp"><div class="card"><h3>Export</h3>
+ <div class="row" style="flex-wrap:wrap"><button class="btn" id="xRes">Well results (CSV)</button><button class="btn" id="xRep">Replicates (CSV)</button><button class="btn" id="xRq">Relative quantification (CSV)</button><button class="btn" id="xAmp">Amplification data (CSV)</button><button class="btn" id="xMelt">Melt data (CSV)</button><button class="btn" id="xRdml">RDML file (.rdml)</button><button class="btn" id="xRep2">Report (HTML)</button><button class="btn" id="xGraph">Send fold changes to Graph Studio</button></div>
+ <div class="hint" style="margin-top:8px">RDML is the open qPCR data standard (rdml.org). It can be opened by LinRegPCR, qbase+, and most instrument software.</div></div>
+ <div class="card"><h3>Notes</h3><textarea id="notes" style="width:100%;min-height:100px"></textarea></div></section>
+<div class="copyright" style="padding:6px 16px;border-top:1px solid var(--line)">© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved</div>
+<script data-src="assets/core.js">
+/* BioWorkbench core helpers — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function (G) {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function el(t, a = {}, kids = []) {
+    const n = document.createElement(t);
+    for (const k in a) {
+      const v = a[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of [].concat(kids)) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : String(c));
+    return n;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function fmt(v, d = 3) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    if (a !== 0 && (a >= 1e6 || a < 1e-3)) return v.toExponential(Math.max(1, d - 1));
+    return (+v.toFixed(d)).toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+  const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "<0.0001" : p.toFixed(4);
+  const stars = p => p < 1e-4 ? "****" : p < 1e-3 ? "***" : p < .01 ? "**" : p < .05 ? "*" : "ns";
+
+  function toast(msg, ms = 2200) {
+    const t = el("div", { class: "toast", text: msg }); document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function modal(title, body, actions = [], opts = {}) {
+    const m = el("div", { class: "mask" });
+    const close = () => { m.remove(); opts.onclose && opts.onclose(); };
+    m.addEventListener("mousedown", e => { if (e.target === m) close(); });
+    const box = el("div", { class: "modal", style: { width: opts.width || "auto" } }, [
+      el("header", {}, [el("h2", { text: title }), el("button", { class: "btn ghost sm", text: "✕", onclick: close, "aria-label": "Close" })]),
+      el("div", { class: "body" }, body),
+      el("footer", {}, actions.concat(el("button", { class: "btn", text: "Close", onclick: close })))
+    ]);
+    m.append(box); document.body.append(m);
+    m.close = close; return m;
+  }
+  /* sandboxed viewers block downloads: try a real download, and always offer copy / preview */
+  function saveText(text, filename, mime = "text/plain") {
+    const ta = el("textarea", { style: { minHeight: "260px" } }); ta.value = text;
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => tryDownload(new Blob([text], { type: mime }), filename) });
+    const cp = el("button", { class: "btn", text: "Copy", onclick: () => copyText(text, cp) });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "Download the file, or copy the text if downloads are blocked where this page is open." }), ta], [cp, dl], { width: "760px" });
+  }
+  function saveImage(dataUrl, filename) {
+    const img = el("img", { src: dataUrl, style: { maxWidth: "100%", maxHeight: "60vh", border: "1px solid var(--line)", background: "#fff" } });
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => fetch(dataUrl).then(r => r.blob()).then(b => tryDownload(b, filename)) });
+    const cp = el("button", { class: "btn", text: "Copy image", onclick: async () => {
+      try { const b = await (await fetch(dataUrl)).blob(); await navigator.clipboard.write([new ClipboardItem({ [b.type]: b })]); cp.textContent = "Copied"; }
+      catch (e) { toast("Copy blocked — right-click the image and choose Save image as…"); } } });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "If the download is blocked here, right-click the image → Save image as…" }), img], [cp, dl]);
+  }
+  function tryDownload(blob, filename) {
+    try {
+      const a = el("a", { href: URL.createObjectURL(blob), download: filename });
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { toast("Download blocked here — use Copy instead."); }
+  }
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "Copied"; else toast("Copied"); }
+    catch (e) { toast("Clipboard blocked — select the text and press Ctrl+C."); }
+  }
+
+  /* CSV / TSV */
+  function parseDelimited(text) {
+    text = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const first = text.split("\n")[0] || "";
+    const d = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && first.includes("\t") ? "\t"
+      : (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === d) { row.push(cur); cur = ""; }
+      else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+  const toCSV = rows => rows.map(r => r.map(c => { const s = String(c ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+
+  /* colour maps (shared by imaging modules) */
+  const CMAPS = {
+    Grays: ["#000000", "#ffffff"], Red: ["#000000", "#ff0000"], Green: ["#000000", "#00ff00"], Blue: ["#000000", "#0000ff"],
+    Cyan: ["#000000", "#00ffff"], Magenta: ["#000000", "#ff00ff"], Yellow: ["#000000", "#ffff00"],
+    Fire: ["#000000", "#2a0068", "#7b00a6", "#c3005c", "#f02c00", "#ff8a00", "#ffd400", "#ffffff"],
+    Ice: ["#000000", "#0b1b4a", "#1d4f9c", "#2aa0d8", "#8fe3f2", "#ffffff"],
+    "Yellow Hot": ["#000000", "#7a0000", "#e03c00", "#ffb000", "#ffff60", "#ffffff"],
+    Rainbow: ["#000080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff8000", "#ff0000"],
+    Turbo: ["#30123b", "#4145ab", "#4675ed", "#39a2fc", "#1bcfd4", "#24eca6", "#61fc6c", "#a4fc3b", "#d1e834", "#f3c53a", "#fe9b2d", "#f36315", "#d93806", "#b11901", "#7a0403"],
+    Viridis: ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"],
+    Magma: ["#000004", "#180f3d", "#440f76", "#721f81", "#9e2f7f", "#cd4071", "#f1605d", "#fd9668", "#feca8d", "#fcfdbf"],
+    Inferno: ["#000004", "#1b0c41", "#4a0c6b", "#781c6d", "#a52c60", "#cf4446", "#ed6925", "#fb9b06", "#f7d13d", "#fcffa4"],
+    Plasma: ["#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90", "#cc4778", "#e16462", "#f2844b", "#fca636", "#fcce25"],
+    Jet: ["#00007f", "#0000ff", "#007fff", "#00ffff", "#7fff7f", "#ffff00", "#ff7f00", "#ff0000", "#7f0000"],
+    Thermal: ["#000000", "#3b0f70", "#8c2981", "#de4968", "#fe9f6d", "#fcfdbf"],
+    "Green Fire Blue": ["#000000", "#002a6b", "#0068a8", "#00a3a0", "#3fd27a", "#d6f33b", "#ffffff"],
+    HiLo: "HILO", "Planet Earth": ["#000000", "#002060", "#0060c0", "#00a0a0", "#40c040", "#c0c040", "#c08040", "#ffffff"]
+  };
+  const lutCache = {};
+  function lut(name) {
+    if (lutCache[name]) return lutCache[name];
+    const out = new Uint8Array(256 * 3);
+    let stops = CMAPS[name] || CMAPS.Grays;
+    if (stops === "HILO") stops = CMAPS.Grays;
+    const rgb = stops.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (rgb.length - 1), k = Math.min(rgb.length - 2, Math.floor(t)), f = t - k;
+      for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[k][c] + (rgb[k + 1][c] - rgb[k][c]) * f);
+    }
+    if (CMAPS[name] === "HILO") { out[0] = 0; out[1] = 0; out[2] = 255; out[765] = 255; out[766] = 0; out[767] = 0; }
+    return lutCache[name] = out;
+  }
+  function lutFromHex(hex) {
+    const k = "hex:" + hex; if (lutCache[k]) return lutCache[k];
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const o = new Uint8Array(768); for (let i = 0; i < 256; i++) { o[i * 3] = r * i / 255; o[i * 3 + 1] = g * i / 255; o[i * 3 + 2] = b * i / 255; }
+    return lutCache[k] = o;
+  }
+  function lutGradientCSS(name) {
+    const L = lut(name), s = [];
+    for (let i = 0; i <= 8; i++) { const j = Math.round(i * 255 / 8) * 3; s.push(`rgb(${L[j]},${L[j + 1]},${L[j + 2]})`); }
+    return "linear-gradient(90deg," + s.join(",") + ")";
+  }
+
+  /* file drop helper */
+  function onFileDrop(handler, accept) {
+    let ui = null;
+    addEventListener("dragover", e => { e.preventDefault(); if (!ui) { ui = el("div", { class: "drop", text: "Drop files to open" }); document.body.append(ui); } });
+    addEventListener("dragleave", e => { if (e.relatedTarget === null && ui) { ui.remove(); ui = null; } });
+    addEventListener("drop", e => { e.preventDefault(); if (ui) { ui.remove(); ui = null; }
+      const fs = [...e.dataTransfer.files].filter(f => !accept || accept.test(f.name)); if (fs.length) handler(fs); });
+  }
+  function pickFiles(accept, multiple = true) {
+    return new Promise(res => {
+      const i = el("input", { type: "file", accept, multiple: multiple || null, style: { display: "none" } });
+      i.onchange = () => { res([...i.files]); i.remove(); };
+      document.body.append(i); i.click();
+    });
+  }
+
+  /* tabs: .tab[data-pane] + .pane#id ; location hash support for deep links */
+  function bindTabs(root = document, onChange) {
+    const tabs = $$(".tab[data-pane]", root);
+    const show = id => {
+      tabs.forEach(t => t.classList.toggle("on", t.dataset.pane === id));
+      $$(".pane", root).forEach(p => p.classList.toggle("on", p.id === id));
+      onChange && onChange(id);
+    };
+    tabs.forEach(t => t.addEventListener("click", () => { show(t.dataset.pane); try { history.replaceState(null, "", "#" + t.dataset.pane); } catch (e) {} }));
+    const h = (location.hash || "").slice(1);
+    show(tabs.some(t => t.dataset.pane === h) ? h : tabs[0] && tabs[0].dataset.pane);
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (tabs.some(t => t.dataset.pane === k)) show(k); });
+    return show;
+  }
+
+
+  /* light deterrent against casual copying of the interface; © 2026 Dr. Maynak Pal */
+  document.addEventListener("contextmenu", e => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bw:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  G.BW = { $, $$, el, esc, fmt, fmtP, stars, toast, modal, saveText, saveImage, tryDownload, copyText,
+    parseDelimited, toCSV, CMAPS, lut, lutFromHex, lutGradientCSS, onFileDrop, pickFiles, bindTabs, store,
+    COPY: "© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved" };
+})(window);
+
+</script>
+<script data-src="assets/stats.js">
+/* BioWorkbench statistics library — © 2026 Dr. Maynak Pal. All rights reserved.
+   Distributions, hypothesis tests, post-hoc comparisons, survival and Levenberg–Marquardt fitting. */
+"use strict";
+(function (G) {
+const ST = {};
+/* ---------- special functions ---------- */
+function gammaln(x) { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, .1208650973866179e-2, -.5395239384953e-5];
+  let y = x, t = x + 5.5; t -= (x + .5) * Math.log(t); let s = 1.000000000190015; for (const k of c) s += k / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+function betacf(a, b, x) { let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+  for (let m = 1; m <= 300; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-14) break; } return h; }
+function ibeta(x, a, b) { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
+function gammp(a, x) { if (x <= 0) return 0; if (x < a + 1) { let ap = a, s = 1 / a, d = s; for (let n = 0; n < 500; n++) { ap++; d *= x / ap; s += d; if (Math.abs(d) < Math.abs(s) * 1e-15) break; } return s * Math.exp(-x + a * Math.log(x) - gammaln(a)); }
+  let b = x + 1 - a, c = 1e300, d = 1 / b, h = d; for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-15) break; }
+  return 1 - Math.exp(-x + a * Math.log(x) - gammaln(a)) * h; }
+const erf = x => { const t = 1 / (1 + .5 * Math.abs(x)), y = 1 - t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (.37409196 + t * (.09678418 + t * (-.18628806 + t * (.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-.82215223 + t * .17087277))))))))); return x >= 0 ? y : -y; };
+ST.normCdf = z => .5 * (1 + erf(z / Math.SQRT2));
+ST.normInv = p => { if (p <= 0) return -Infinity; if (p >= 1) return Infinity; const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572], c = [-.007784894002430293, -.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [.007784695709041462, .3224671290700398, 2.445134137142996, 3.754408661907416];
+  const q = p < .02425 ? Math.sqrt(-2 * Math.log(p)) : p > 1 - .02425 ? Math.sqrt(-2 * Math.log(1 - p)) : null;
+  if (q === null) { const r = (p - .5), s = r * r; return (((((a[0] * s + a[1]) * s + a[2]) * s + a[3]) * s + a[4]) * s + a[5]) * r / (((((b[0] * s + b[1]) * s + b[2]) * s + b[3]) * s + b[4]) * s + 1); }
+  const v = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); return p < .5 ? v : -v; };
+ST.tCdf = (t, df) => { const x = df / (df + t * t), p = .5 * ibeta(x, df / 2, .5); return t > 0 ? 1 - p : p; };
+ST.tP2 = (t, df) => Math.min(1, ibeta(df / (df + t * t), df / 2, .5));
+ST.tInv = (p, df) => { let lo = -1e3, hi = 1e3; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; ST.tCdf(m, df) < p ? lo = m : hi = m; } return (lo + hi) / 2; };
+ST.fP = (F, d1, d2) => F <= 0 ? 1 : ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2);
+ST.chiP = (x, k) => 1 - gammp(k / 2, x / 2);
+/* studentized range p-value: jStat if loaded, else Bonferroni-equivalent bound */
+ST.tukeyP = (q, k, df) => { try { if (G.jStat && jStat.tukey) return Math.max(0, Math.min(1, 1 - jStat.tukey.cdf(q, k, df))); } catch (e) {} const pairs = k * (k - 1) / 2; return Math.min(1, pairs * ST.tP2(q / Math.SQRT2, df)); };
+
+/* ---------- descriptive ---------- */
+const sum = a => a.reduce((s, v) => s + v, 0), mean = a => sum(a) / a.length;
+const variance = a => { const m = mean(a); return a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1); };
+const sd = a => Math.sqrt(variance(a));
+const quant = (a, p) => { const s = a.slice().sort((x, y) => x - y), i = (s.length - 1) * p, l = Math.floor(i); return s[l] + (s[Math.ceil(i)] - s[l]) * (i - l); };
+Object.assign(ST, { sum, mean, variance, sd, quant, sem: a => sd(a) / Math.sqrt(a.length) });
+ST.describe = a => { const n = a.length, m = mean(a), s = n > 1 ? sd(a) : NaN, se = s / Math.sqrt(n), tc = n > 1 ? ST.tInv(.975, n - 1) : NaN;
+  const sk = n > 2 ? a.reduce((x, v) => x + ((v - m) / s) ** 3, 0) * n / ((n - 1) * (n - 2)) : NaN;
+  return { n, mean: m, sd: s, sem: se, ci95: [m - tc * se, m + tc * se], median: quant(a, .5), q1: quant(a, .25), q3: quant(a, .75), min: Math.min(...a), max: Math.max(...a), cv: 100 * s / m, skew: sk, geomean: a.every(v => v > 0) ? Math.exp(mean(a.map(Math.log))) : NaN }; };
+
+/* ---------- Shapiro–Wilk (Royston 1995) ---------- */
+ST.shapiro = x => {
+  const n = x.length; if (n < 3) return { W: NaN, p: NaN }; const s = x.slice().sort((a, b) => a - b), m = [], nn = n;
+  for (let i = 1; i <= n; i++) m.push(ST.normInv((i - .375) / (n + .25)));
+  const ssm = sum(m.map(v => v * v)), u = 1 / Math.sqrt(n), a = new Array(n);
+  const poly = (c, v) => c.reduce((r, k, i) => r + k * v ** i, 0);
+  const an = poly([0, .221157, -.147981, -2.071190, 4.434685, -2.706056].map((k, i) => i ? k : 0), u) + m[n - 1] / Math.sqrt(ssm);
+  if (n === 3) { a[0] = -Math.SQRT1_2; a[2] = Math.SQRT1_2; a[1] = 0; }
+  else { let phi, an1 = null;
+    if (n > 5) { an1 = poly([0, .042981, -.293762, -1.752461, 5.682633, -3.582633].map((k, i) => i ? k : 0), u) + m[n - 2] / Math.sqrt(ssm);
+      phi = (ssm - 2 * m[n - 1] ** 2 - 2 * m[n - 2] ** 2) / (1 - 2 * an ** 2 - 2 * an1 ** 2); }
+    else phi = (ssm - 2 * m[n - 1] ** 2) / (1 - 2 * an ** 2);
+    for (let i = 0; i < n; i++) a[i] = m[i] / Math.sqrt(phi);
+    a[n - 1] = an; a[0] = -an; if (an1 !== null) { a[n - 2] = an1; a[1] = -an1; } }
+  const mu = mean(s); let num = 0; for (let i = 0; i < n; i++) num += a[i] * s[i]; const W = Math.min(1, num * num / s.reduce((r, v) => r + (v - mu) ** 2, 0));
+  let p;
+  if (n === 3) p = Math.max(0, 6 / Math.PI * (Math.asin(Math.sqrt(W)) - Math.asin(Math.sqrt(.75))));
+  else if (n <= 11) { const g = -2.273 + .459 * nn, mm = .544 - .39978 * nn + .025054 * nn * nn - .0006714 * nn ** 3, ss = Math.exp(1.3822 - .77857 * nn + .062767 * nn * nn - .0020322 * nn ** 3); const w = -Math.log(g - Math.log(1 - W)); p = 1 - ST.normCdf((w - mm) / ss); }
+  else { const ln = Math.log(nn), mm = -1.5861 - .31082 * ln - .083751 * ln * ln + .0038915 * ln ** 3, ss = Math.exp(-.4803 - .082676 * ln + .0030302 * ln * ln); p = 1 - ST.normCdf((Math.log(1 - W) - mm) / ss); }
+  return { W, p: Math.max(0, Math.min(1, p)) };
+};
+
+/* ---------- two-group tests ---------- */
+ST.ttest = (a, b, welch) => { const na = a.length, nb = b.length, ma = mean(a), mb = mean(b), va = variance(a), vb = variance(b);
+  let t, df, se; if (welch) { se = Math.sqrt(va / na + vb / nb); t = (ma - mb) / se; df = (va / na + vb / nb) ** 2 / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1)); }
+  else { const sp = ((na - 1) * va + (nb - 1) * vb) / (na + nb - 2); se = Math.sqrt(sp * (1 / na + 1 / nb)); t = (ma - mb) / se; df = na + nb - 2; }
+  const tc = ST.tInv(.975, df), d = (ma - mb) / Math.sqrt(((na - 1) * va + (nb - 1) * vb) / (na + nb - 2));
+  return { t, df, p: ST.tP2(t, df), diff: ma - mb, ci: [ma - mb - tc * se, ma - mb + tc * se], cohenD: d }; };
+ST.paired = (a, b) => { const d = a.map((v, i) => v - b[i]).filter(Number.isFinite), n = d.length, m = mean(d), se = sd(d) / Math.sqrt(n), t = m / se, tc = ST.tInv(.975, n - 1); return { t, df: n - 1, p: ST.tP2(t, n - 1), diff: m, ci: [m - tc * se, m + tc * se] }; };
+ST.oneSample = (a, mu = 0) => { const n = a.length, se = sd(a) / Math.sqrt(n), t = (mean(a) - mu) / se; return { t, df: n - 1, p: ST.tP2(t, n - 1) }; };
+function ranks(vals) { const o = vals.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = new Array(vals.length); let ties = 0;
+  for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; const rk = (i + j) / 2 + 1, t = j - i + 1; if (t > 1) ties += t ** 3 - t; for (let k = i; k <= j; k++) r[o[k][1]] = rk; i = j + 1; } return { r, ties }; }
+ST.mannWhitney = (a, b) => { const { r, ties } = ranks(a.concat(b)), na = a.length, nb = b.length, Ra = sum(r.slice(0, na)), U = Ra - na * (na + 1) / 2, mu = na * nb / 2, N = na + nb;
+  const s = Math.sqrt(na * nb / 12 * ((N + 1) - ties / (N * (N - 1)))), z = (Math.abs(U - mu) - .5) / s; return { U: Math.min(U, na * nb - U), z, p: Math.min(1, 2 * (1 - ST.normCdf(z))) }; };
+ST.wilcoxon = (a, b) => { const d = a.map((v, i) => v - b[i]).filter(v => v !== 0 && Number.isFinite(v)), n = d.length, { r, ties } = ranks(d.map(Math.abs)); let Wp = 0; d.forEach((v, i) => { if (v > 0) Wp += r[i]; });
+  const mu = n * (n + 1) / 4, s = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24 - ties / 48), z = (Math.abs(Wp - mu) - .5) / s; return { W: Wp, n, z, p: Math.min(1, 2 * (1 - ST.normCdf(z))) }; };
+
+/* ---------- ANOVA family ---------- */
+ST.anova1 = groups => { const all = groups.flat(), gm = mean(all), k = groups.length, N = all.length;
+  const ssb = sum(groups.map(g => g.length * (mean(g) - gm) ** 2)), ssw = sum(groups.map(g => { const m = mean(g); return sum(g.map(v => (v - m) ** 2)); }));
+  const dfb = k - 1, dfw = N - k, F = (ssb / dfb) / (ssw / dfw); return { F, dfb, dfw, p: ST.fP(F, dfb, dfw), msw: ssw / dfw, ssb, ssw, eta2: ssb / (ssb + ssw) }; };
+ST.tukey = (groups, names) => { const A = ST.anova1(groups), out = []; for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) {
+  const d = mean(groups[i]) - mean(groups[j]), se = Math.sqrt(A.msw / 2 * (1 / groups[i].length + 1 / groups[j].length)), q = Math.abs(d) / se;
+  out.push({ a: names[i], b: names[j], i, j, diff: d, q, p: ST.tukeyP(q, groups.length, A.dfw) }); } return out; };
+ST.bonferroni = (groups, names) => { const A = ST.anova1(groups), m = groups.length * (groups.length - 1) / 2, out = [];
+  for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) { const d = mean(groups[i]) - mean(groups[j]), se = Math.sqrt(A.msw * (1 / groups[i].length + 1 / groups[j].length)), t = d / se;
+    out.push({ a: names[i], b: names[j], i, j, diff: d, t, p: Math.min(1, m * ST.tP2(t, A.dfw)) }); } return out; };
+ST.dunnettLike = (groups, names) => { const A = ST.anova1(groups), m = groups.length - 1, out = []; // Šidák-adjusted comparisons vs control
+  for (let j = 1; j < groups.length; j++) { const d = mean(groups[j]) - mean(groups[0]), se = Math.sqrt(A.msw * (1 / groups[0].length + 1 / groups[j].length)), t = d / se, p1 = ST.tP2(t, A.dfw);
+    out.push({ a: names[0], b: names[j], i: 0, j, diff: d, t, p: 1 - Math.pow(1 - p1, m) }); } return out; };
+ST.welchAnova = groups => { const k = groups.length, w = groups.map(g => g.length / variance(g)), W = sum(w), mw = sum(groups.map((g, i) => w[i] * mean(g))) / W;
+  const A = sum(groups.map((g, i) => w[i] * (mean(g) - mw) ** 2)) / (k - 1), lam = sum(groups.map((g, i) => (1 - w[i] / W) ** 2 / (g.length - 1)));
+  const F = A / (1 + 2 * (k - 2) / (k * k - 1) * lam), df2 = (k * k - 1) / (3 * lam); return { F, df1: k - 1, df2, p: ST.fP(F, k - 1, df2) }; };
+ST.kruskal = (groups, names) => { const all = groups.flat(), N = all.length, { r, ties } = ranks(all); let o = 0; const R = groups.map(g => { const s = r.slice(o, o + g.length); o += g.length; return s; });
+  let H = 12 / (N * (N + 1)) * sum(R.map(x => sum(x) ** 2 / x.length)) - 3 * (N + 1); H /= 1 - ties / (N ** 3 - N);
+  const k = groups.length, m = k * (k - 1) / 2, posthoc = [];
+  for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) { const d = mean(R[i]) - mean(R[j]), se = Math.sqrt((N * (N + 1) / 12 - ties / (12 * (N - 1))) * (1 / R[i].length + 1 / R[j].length)), z = d / se;
+    posthoc.push({ a: names[i], b: names[j], i, j, z, p: Math.min(1, m * 2 * (1 - ST.normCdf(Math.abs(z)))) }); }
+  return { H, df: k - 1, p: ST.chiP(H, k - 1), posthoc }; };
+ST.anova2 = (y, f1, f2) => { // general (possibly unbalanced) two-way ANOVA via sequential (type I) sums of squares on dummy-coded OLS
+  const L1 = [...new Set(f1)], L2 = [...new Set(f2)], n = y.length;
+  const design = (inc1, inc2, inter) => y.map((_, i) => { const r = [1]; if (inc1) L1.slice(1).forEach(l => r.push(f1[i] === l ? 1 : 0)); if (inc2) L2.slice(1).forEach(l => r.push(f2[i] === l ? 1 : 0));
+    if (inter) L1.slice(1).forEach(a => L2.slice(1).forEach(b => r.push(f1[i] === a && f2[i] === b ? 1 : 0))); return r; });
+  const rss = X => { const b = ST.ols(X, y); return y.reduce((s, v, i) => s + (v - X[i].reduce((t, x, k) => t + x * b[k], 0)) ** 2, 0); };
+  const r0 = rss(design(0, 0, 0)), r1 = rss(design(1, 0, 0)), r2 = rss(design(1, 1, 0)), r3 = rss(design(1, 1, 1));
+  const dfA = L1.length - 1, dfB = L2.length - 1, dfAB = dfA * dfB, dfE = n - L1.length * L2.length, mse = r3 / dfE;
+  const row = (ss, df) => ({ ss, df, F: ss / df / mse, p: ST.fP(ss / df / mse, df, dfE) });
+  return { A: row(r0 - r1, dfA), B: row(r1 - r2, dfB), AB: row(r2 - r3, dfAB), E: { ss: r3, df: dfE }, L1, L2 }; };
+ST.ols = (X, y) => { const p = X[0].length, XtX = Array.from({ length: p }, () => new Array(p).fill(0)), Xty = new Array(p).fill(0);
+  X.forEach((r, i) => { for (let a = 0; a < p; a++) { Xty[a] += r[a] * y[i]; for (let b = 0; b < p; b++) XtX[a][b] += r[a] * r[b]; } }); const inv = ST.inv(XtX); return inv ? inv.map(r => r.reduce((s, v, k) => s + v * Xty[k], 0)) : new Array(p).fill(0); };
+ST.inv = M => { const n = M.length, A = M.map((r, i) => r.concat(Array.from({ length: n }, (_, j) => +(i === j)))); for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+  if (Math.abs(A[p][c]) < 1e-14) return null; [A[c], A[p]] = [A[p], A[c]]; const d = A[c][c]; for (let j = 0; j < 2 * n; j++) A[c][j] /= d; for (let r = 0; r < n; r++) if (r !== c) { const f = A[r][c]; if (f) for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[c][j]; } } return A.map(r => r.slice(n)); };
+
+/* ---------- correlation & regression ---------- */
+ST.pearson = (x, y) => { const n = x.length, mx = mean(x), my = mean(y); let a = 0, b = 0, c = 0; for (let i = 0; i < n; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; c += (y[i] - my) ** 2; }
+  const r = a / Math.sqrt(b * c), t = r * Math.sqrt((n - 2) / (1 - r * r)), z = Math.atanh(r), se = 1 / Math.sqrt(n - 3); return { r, n, p: ST.tP2(t, n - 2), ci: [Math.tanh(z - 1.96 * se), Math.tanh(z + 1.96 * se)] }; };
+ST.spearman = (x, y) => { const p = ST.pearson(ranks(x).r, ranks(y).r); return { rho: p.r, n: p.n, p: p.p }; };
+ST.linreg = (x, y) => { const n = x.length, mx = mean(x), my = mean(y); let sxx = 0, sxy = 0; for (let i = 0; i < n; i++) { sxx += (x[i] - mx) ** 2; sxy += (x[i] - mx) * (y[i] - my); }
+  const b = sxy / sxx, a = my - b * mx, res = y.map((v, i) => v - a - b * x[i]), s2 = sum(res.map(r => r * r)) / (n - 2), seb = Math.sqrt(s2 / sxx), sea = Math.sqrt(s2 * (1 / n + mx * mx / sxx));
+  const sst = sum(y.map(v => (v - my) ** 2)), r2 = 1 - sum(res.map(r => r * r)) / sst, t = b / seb, tc = ST.tInv(.975, n - 2);
+  return { slope: b, intercept: a, seSlope: seb, seInt: sea, r2, p: ST.tP2(t, n - 2), n, ciSlope: [b - tc * seb, b + tc * seb], s: Math.sqrt(s2), xint: -a / b }; };
+
+/* ---------- counts ---------- */
+ST.chi2x2 = (a, b, c, d) => { const n = a + b + c + d, chi = n * (a * d - b * c) ** 2 / ((a + b) * (c + d) * (a + c) * (b + d));
+  const lf = k => gammaln(k + 1), hyp = x => Math.exp(lf(a + b) + lf(c + d) + lf(a + c) + lf(b + d) - lf(n) - lf(x) - lf(a + b - x) - lf(a + c - x) - lf(d - a + x));
+  const p0 = hyp(a); let pf = 0; for (let x = Math.max(0, a - d); x <= Math.min(a + b, a + c); x++) { const px = hyp(x); if (px <= p0 * (1 + 1e-7)) pf += px; }
+  return { chi, p: ST.chiP(chi, 1), fisherP: Math.min(1, pf), OR: (a * d) / (b * c) }; };
+
+/* ---------- survival ---------- */
+ST.kaplanMeier = (t, e) => { const idx = t.map((_, i) => i).sort((i, j) => t[i] - t[j]); let atRisk = t.length, S = 1; const pts = [{ t: 0, S: 1, n: atRisk }], cens = [];
+  for (let k = 0; k < idx.length;) { const tt = t[idx[k]]; let d = 0, c = 0; while (k < idx.length && t[idx[k]] === tt) { e[idx[k]] ? d++ : c++; k++; }
+    if (d) { S *= 1 - d / atRisk; pts.push({ t: tt, S, n: atRisk, d }); } if (c) cens.push({ t: tt, S }); atRisk -= d + c; }
+  const med = pts.find(p => p.S <= .5); return { pts, cens, median: med ? med.t : NaN }; };
+ST.logrank = (t, e, g) => { const L = [...new Set(g)], times = [...new Set(t.filter((_, i) => e[i]))].sort((a, b) => a - b), k = L.length;
+  const O = new Array(k).fill(0), E = new Array(k).fill(0), V = Array.from({ length: k }, () => new Array(k).fill(0));
+  for (const tt of times) { const n = L.map(l => t.filter((v, i) => g[i] === l && v >= tt).length), d = L.map(l => t.filter((v, i) => g[i] === l && v === tt && e[i]).length), N = sum(n), D = sum(d);
+    if (N < 2) continue; for (let i = 0; i < k; i++) { O[i] += d[i]; E[i] += D * n[i] / N; for (let j = 0; j < k; j++) V[i][j] += D * (N - D) / (N - 1) * n[i] / N * ((i === j ? 1 : 0) - n[j] / N); } }
+  const dd = O.slice(0, k - 1).map((o, i) => o - E[i]), Vs = V.slice(0, k - 1).map(r => r.slice(0, k - 1)), Vi = ST.inv(Vs); let chi = 0;
+  if (Vi) for (let i = 0; i < k - 1; i++) for (let j = 0; j < k - 1; j++) chi += dd[i] * Vi[i][j] * dd[j];
+  return { chi, df: k - 1, p: ST.chiP(chi, k - 1), O, E, groups: L, HR: k === 2 ? (O[1] / E[1]) / (O[0] / E[0]) : NaN }; };
+
+/* ---------- power ---------- */
+ST.sampleSize = (d, alpha = .05, power = .8) => { let n = 2; for (; n < 100000; n++) { const df = 2 * n - 2, tc = ST.tInv(1 - alpha / 2, df), ncp = d * Math.sqrt(n / 2); if (1 - ST.normCdf(tc - ncp) >= power) break; } return n; };
+
+/* ---------- nonlinear fitting (Levenberg–Marquardt) ---------- */
+ST.EQ = {
+  "Dose–response: 4PL (log[agonist] vs response)": { f: (x, [b, t, lec, h]) => b + (t - b) / (1 + Math.pow(10, (lec - x) * h)), p: ["Bottom", "Top", "LogEC50", "HillSlope"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), 1], eq: "Y = Bottom + (Top−Bottom)/(1+10^((LogEC50−X)·Hill))", ec: 2 },
+  "Dose–response: 4PL inhibitor (log[inhibitor] vs response)": { f: (x, [b, t, lic, h]) => b + (t - b) / (1 + Math.pow(10, (x - lic) * h)), p: ["Bottom", "Top", "LogIC50", "HillSlope"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), 1], eq: "Y = Bottom + (Top−Bottom)/(1+10^((X−LogIC50)·Hill))", ec: 2 },
+  "Dose–response: 4PL on concentration (X not logged)": { f: (x, [b, t, ic, h]) => b + (t - b) / (1 + Math.pow(Math.max(x, 1e-300) / Math.abs(ic), h)), p: ["Bottom", "Top", "IC50", "HillSlope"], init: (x, y) => [Math.min(...y), Math.max(...y), Math.pow(10, ST.mid(x.map(v => Math.log10(Math.max(v, 1e-12))), y)), 1], eq: "Y = Bottom + (Top−Bottom)/(1+(X/IC50)^Hill)" },
+  "Dose–response: 3PL (Hill = 1)": { f: (x, [b, t, l]) => b + (t - b) / (1 + Math.pow(10, l - x)), p: ["Bottom", "Top", "LogEC50"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y)], eq: "Y = Bottom + (Top−Bottom)/(1+10^(LogEC50−X))", ec: 2 },
+  "Dose–response: 5PL asymmetric": { f: (x, [b, t, l, h, s]) => b + (t - b) / Math.pow(1 + Math.pow(10, (l - x) * h), s), p: ["Bottom", "Top", "LogXb", "HillSlope", "S"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), 1, 1], eq: "Y = Bottom + (Top−Bottom)/(1+10^((LogXb−X)·Hill))^S" },
+  "Michaelis–Menten": { f: (x, [v, k]) => v * x / (k + x), p: ["Vmax", "Km"], init: (x, y) => [Math.max(...y) * 1.2, ST.median(x)], eq: "Y = Vmax·X/(Km+X)" },
+  "Substrate inhibition": { f: (x, [v, k, ki]) => v * x / (k + x * (1 + x / ki)), p: ["Vmax", "Km", "Ki"], init: (x, y) => [Math.max(...y) * 1.5, ST.median(x), Math.max(...x)], eq: "Y = Vmax·X/(Km+X(1+X/Ki))" },
+  "Allosteric sigmoidal (Hill kinetics)": { f: (x, [v, k, h]) => v * Math.pow(x, h) / (Math.pow(k, h) + Math.pow(x, h)), p: ["Vmax", "Khalf", "h"], init: (x, y) => [Math.max(...y), ST.median(x), 1], eq: "Y = Vmax·X^h/(Khalf^h+X^h)" },
+  "One-site binding (specific)": { f: (x, [bm, kd]) => bm * x / (kd + x), p: ["Bmax", "Kd"], init: (x, y) => [Math.max(...y) * 1.2, ST.median(x)], eq: "Y = Bmax·X/(Kd+X)" },
+  "One-site binding (total = specific + NS)": { f: (x, [bm, kd, ns, bg]) => bm * x / (kd + x) + ns * x + bg, p: ["Bmax", "Kd", "NS", "Background"], init: (x, y) => [Math.max(...y), ST.median(x), 0, Math.min(...y)], eq: "Y = Bmax·X/(Kd+X) + NS·X + Background" },
+  "One-phase exponential decay": { f: (x, [y0, pl, k]) => (y0 - pl) * Math.exp(-k * x) + pl, p: ["Y0", "Plateau", "K"], init: (x, y) => [y[0], Math.min(...y), 1 / (ST.median(x) || 1)], eq: "Y = (Y0−Plateau)·e^(−K·X) + Plateau", half: 2 },
+  "Two-phase exponential decay": { f: (x, [y0, pl, pf, kf, ks]) => pl + (y0 - pl) * (pf * Math.exp(-kf * x) + (1 - pf) * Math.exp(-ks * x)), p: ["Y0", "Plateau", "FractionFast", "Kfast", "Kslow"], init: (x, y) => [y[0], Math.min(...y), .5, 2 / (ST.median(x) || 1), .2 / (ST.median(x) || 1)], eq: "Y = Plateau + (Y0−Plateau)(F·e^(−Kf·X) + (1−F)·e^(−Ks·X))" },
+  "One-phase association": { f: (x, [y0, pl, k]) => y0 + (pl - y0) * (1 - Math.exp(-k * x)), p: ["Y0", "Plateau", "K"], init: (x, y) => [y[0], Math.max(...y), 1 / (ST.median(x) || 1)], eq: "Y = Y0 + (Plateau−Y0)(1−e^(−K·X))", half: 2 },
+  "Exponential growth": { f: (x, [y0, k]) => y0 * Math.exp(k * x), p: ["Y0", "K"], init: (x, y) => [y[0] || 1, Math.log(Math.max(...y) / (Math.min(...y.filter(v => v > 0)) || 1)) / ((Math.max(...x) - Math.min(...x)) || 1)], eq: "Y = Y0·e^(K·X)", dbl: 1 },
+  "Logistic growth": { f: (x, [y0, ym, k]) => ym * y0 / ((ym - y0) * Math.exp(-k * x) + y0), p: ["Y0", "YM", "K"], init: (x, y) => [Math.max(1e-6, Math.min(...y)), Math.max(...y) * 1.05, 4 / ((Math.max(...x) - Math.min(...x)) || 1)], eq: "Y = YM·Y0/((YM−Y0)e^(−K·X)+Y0)" },
+  "Gompertz growth": { f: (x, [ym, y0, k]) => ym * Math.pow(y0 / ym, Math.exp(-k * x)), p: ["YM", "Y0", "K"], init: (x, y) => [Math.max(...y) * 1.05, Math.max(1e-6, Math.min(...y)), 2 / ((Math.max(...x) - Math.min(...x)) || 1)], eq: "Y = YM·(Y0/YM)^(e^(−K·X))" },
+  "Gaussian peak": { f: (x, [a, m, s, c]) => a * Math.exp(-.5 * ((x - m) / s) ** 2) + c, p: ["Amplitude", "Mean", "SD", "Baseline"], init: (x, y) => { const i = y.indexOf(Math.max(...y)); return [Math.max(...y) - Math.min(...y), x[i], (Math.max(...x) - Math.min(...x)) / 6, Math.min(...y)]; }, eq: "Y = A·e^(−½((X−Mean)/SD)²) + Baseline" },
+  "Lorentzian peak": { f: (x, [a, m, w, c]) => a / (1 + ((x - m) / w) ** 2) + c, p: ["Amplitude", "Center", "HalfWidth", "Baseline"], init: (x, y) => { const i = y.indexOf(Math.max(...y)); return [Math.max(...y) - Math.min(...y), x[i], (Math.max(...x) - Math.min(...x)) / 10, Math.min(...y)]; }, eq: "Y = A/(1+((X−C)/W)²) + Baseline" },
+  "Boltzmann sigmoid": { f: (x, [b, t, v50, s]) => b + (t - b) / (1 + Math.exp((v50 - x) / s)), p: ["Bottom", "Top", "V50", "Slope"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), (Math.max(...x) - Math.min(...x)) / 10], eq: "Y = Bottom + (Top−Bottom)/(1+e^((V50−X)/Slope))" },
+  "Power law": { f: (x, [a, b]) => a * Math.pow(Math.max(x, 1e-300), b), p: ["A", "B"], init: () => [1, 1], eq: "Y = A·X^B" },
+  "Straight line": { f: (x, [a, b]) => a + b * x, p: ["Intercept", "Slope"], init: (x, y) => [y[0], 0], eq: "Y = Intercept + Slope·X" },
+  "Quadratic": { f: (x, [a, b, c]) => a + b * x + c * x * x, p: ["B0", "B1", "B2"], init: () => [0, 0, 0], eq: "Y = B0 + B1·X + B2·X²" },
+  "Cubic": { f: (x, [a, b, c, d]) => a + b * x + c * x * x + d * x ** 3, p: ["B0", "B1", "B2", "B3"], init: () => [0, 0, 0, 0], eq: "Y = B0 + B1·X + B2·X² + B3·X³" },
+  "PK: one-compartment oral absorption": { f: (x, [d, ka, ke]) => d * ka / (ka - ke) * (Math.exp(-ke * x) - Math.exp(-ka * x)), p: ["Dose/V", "Ka", "Ke"], init: (x, y) => [Math.max(...y) * 2, 1, .1], eq: "C = (D/V)·Ka/(Ka−Ke)·(e^(−Ke·t) − e^(−Ka·t))", half: 2 },
+  "PK: one-compartment IV bolus": { f: (x, [c0, k]) => c0 * Math.exp(-k * x), p: ["C0", "Ke"], init: (x, y) => [Math.max(...y), .1], eq: "C = C0·e^(−Ke·t)", half: 1 },
+  "Competitive binding (one site, log[competitor])": { f: (x, [b, t, li]) => b + (t - b) / (1 + Math.pow(10, x - li)), p: ["Bottom", "Top", "LogIC50"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y)], eq: "Y = Bottom + (Top−Bottom)/(1+10^(X−LogIC50))", ec: 2 }
+};
+ST.median = a => quant(a, .5);
+ST.mid = (x, y) => { const lo = Math.min(...y), hi = Math.max(...y), h = (lo + hi) / 2; let best = 0, bd = Infinity; y.forEach((v, i) => { if (Math.abs(v - h) < bd) { bd = Math.abs(v - h); best = i; } }); return x[best]; };
+ST.fit = (name, x, y) => {
+  const E = ST.EQ[name], f = E.f, n = x.length; let p = E.init(x, y).map(v => isFinite(v) ? v : 1), k = p.length, lam = 1e-3;
+  const ssr = q => { let s = 0; for (let i = 0; i < n; i++) { const r = y[i] - f(x[i], q); s += r * r; } return isFinite(s) ? s : Infinity; };
+  const jac = q => x.map(xi => q.map((v, j) => { const h = 1e-6 * (Math.abs(v) + 1e-6), a = q.slice(), b = q.slice(); a[j] += h; b[j] -= h; return (f(xi, a) - f(xi, b)) / (2 * h); }));
+  let S = ssr(p);
+  for (let it = 0; it < 400; it++) {
+    const J = jac(p), r = x.map((xi, i) => y[i] - f(xi, p)), JtJ = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (_, b) => J.reduce((s, row) => s + row[a] * row[b], 0))), Jtr = Array.from({ length: k }, (_, a) => J.reduce((s, row, i) => s + row[a] * r[i], 0));
+    let improved = false;
+    for (let tries = 0; tries < 20; tries++) { const A = JtJ.map((row, a) => row.map((v, b) => a === b ? v * (1 + lam) + 1e-12 : v)), Ai = ST.inv(A); if (!Ai) { lam *= 10; continue; }
+      const dp = Ai.map(row => row.reduce((s, v, b) => s + v * Jtr[b], 0)), pn = p.map((v, i) => v + dp[i]), Sn = ssr(pn);
+      if (Sn < S) { const rel = (S - Sn) / (S || 1); p = pn; S = Sn; lam = Math.max(1e-12, lam / 10); improved = true; if (rel < 1e-12) it = 1e9; break; } lam *= 10; }
+    if (!improved) break;
+  }
+  const J = jac(p), JtJ = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (_, b) => J.reduce((s, row) => s + row[a] * row[b], 0))), cov = ST.inv(JtJ), dof = Math.max(1, n - k), s2 = S / dof, tc = ST.tInv(.975, dof);
+  const se = p.map((_, i) => cov ? Math.sqrt(Math.abs(cov[i][i] * s2)) : NaN), my = mean(y), sst = sum(y.map(v => (v - my) ** 2));
+  const res = { name, eq: E.eq, params: E.p.map((nm, i) => ({ name: nm, value: p[i], se: se[i], ci: [p[i] - tc * se[i], p[i] + tc * se[i]] })), r2: 1 - S / sst, ss: S, dof, sy: Math.sqrt(s2), n, f: xx => f(xx, p),
+    aicc: n * Math.log(S / n) + 2 * k + 2 * k * (k + 1) / Math.max(1, n - k - 1) };
+  if (E.ec !== undefined) { const l = p[E.ec], sl = se[E.ec]; res.derived = [[E.p[E.ec].replace("Log", ""), Math.pow(10, l), "95% CI " + ST.f3(Math.pow(10, l - tc * sl)) + " – " + ST.f3(Math.pow(10, l + tc * sl))]]; }
+  if (E.half !== undefined) res.derived = [["Half-life", Math.LN2 / p[E.half], ""], ["Tau (1/K)", 1 / p[E.half], ""]];
+  if (E.dbl !== undefined) res.derived = [["Doubling time", Math.LN2 / p[E.dbl], ""]];
+  return res;
+};
+ST.f3 = v => !isFinite(v) ? "—" : Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(3) : (+v.toPrecision(4)).toString();
+G.STATS = ST;
+})(window);
+
+</script>
+<script data-src="assets/qpcr-io.js">
+/* qPCR file import/export: instrument exports (QuantStudio/7500/StepOne, Bio-Rad CFX, Roche LightCycler,
+   Qiagen Rotor-Gene, Agilent AriaMx, Thermo/ABI .eds, generic tables) and RDML.
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+window.QIO = (function () {
+  /* ---------------- zip (read: stored + deflate; write: stored) ---------------- */
+  async function readZip(buf) {
+    const dv = new DataView(buf), u8 = new Uint8Array(buf); let e = -1;
+    for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error("Not a zip archive");
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = [], dec = new TextDecoder();
+    for (let k = 0; k < n; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true), name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + xl + cl;
+      out.push({ name, method, read: async () => { const ln = dv.getUint16(off + 26, true), lx = dv.getUint16(off + 28, true), st = off + 30 + ln + lx, data = u8.subarray(st, st + csize);
+        if (method === 0) return data; if (method !== 8) throw new Error("Unsupported zip compression in " + name);
+        const ds = new DecompressionStream("deflate-raw"), s = new Blob([data]).stream().pipeThrough(ds); return new Uint8Array(await new Response(s).arrayBuffer()); } });
+    }
+    return out;
+  }
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function writeZip(files) { // [{name, data:Uint8Array}] stored, no compression
+    const enc = new TextEncoder(), parts = [], cent = []; let off = 0;
+    for (const f of files) { const nm = enc.encode(f.name), c = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, c, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, nm.length, true);
+      parts.push(new Uint8Array(h.buffer), nm, f.data); const cd = new DataView(new ArrayBuffer(46)); cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint32(16, c, true); cd.setUint32(20, f.data.length, true); cd.setUint32(24, f.data.length, true); cd.setUint16(28, nm.length, true); cd.setUint32(42, off, true);
+      cent.push(new Uint8Array(cd.buffer), nm); off += 30 + nm.length + f.data.length; }
+    const cs = cent.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cent, [new Uint8Array(e.buffer)]), { type: "application/zip" });
+  }
+
+  /* ---------------- text tables ---------------- */
+  function splitLine(line, d) { if (d !== "," && d !== ";") return line.split(d); const o = []; let cur = "", q = false; for (let i = 0; i < line.length; i++) { const c = line[i]; if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; } else if (c === '"') q = true; else if (c === d) { o.push(cur); cur = ""; } else cur += c; } o.push(cur); return o; }
+  function textTable(txt) {
+    txt = txt.replace(/^﻿/, ""); const lines = txt.split(/\r?\n/), meta = {}, body = [];
+    for (const l of lines) { const m = /^\*\s*([^=]+?)\s*=\s*(.*)$/.exec(l); if (m) meta[m[1].trim()] = m[2].trim(); else body.push(l); }
+    const sample = body.filter(l => l.trim()).slice(0, 120), cnt = d => sample.reduce((s, l) => s + (l.split(d).length - 1), 0), d = ["\t", ";", ","].sort((a, b) => cnt(b) - cnt(a))[0];
+    return { rows: body.map(l => splitLine(l, d).map(c => c.trim())), meta };
+  }
+  const num = v => { if (v === null || v === undefined) return NaN; const s = String(v).trim().replace(/,(?=\d{3}\b)/g, ""); if (!s) return NaN; const x = Number(s.replace(",", ".")); return x; };
+
+  /* ---------------- well ids ---------------- */
+  function wellId(v) { const s = String(v ?? "").trim(); let m = /^([A-Pa-p])\s*0*(\d{1,2})$/.exec(s); if (m) return m[1].toUpperCase() + (+m[2]); return s; }
+  const rowOf = id => /^[A-P]\d+$/.test(id) ? id.charCodeAt(0) - 65 : -1, colOf = id => /^[A-P]\d+$/.test(id) ? +id.slice(1) - 1 : -1;
+
+  /* ---------------- run model ---------------- */
+  function newRun() { return { name: "", instrument: "", meta: {}, wells: [], log: [] }; }
+  function rec(run, well, chan, alt) { // find or create a trace record for a well + channel (target or dye)
+    well = wellId(well); const all = run.wells.filter(w => w.well === well);
+    let r = chan ? all.find(w => (w.target && w.target === chan) || (w.dye && w.dye === chan) || (alt && w.dye && w.dye.toUpperCase() === String(alt).toUpperCase())) : null;
+    if (!r && all.length === 1 && (!chan || !all[0].target || !all[0].dye)) r = all[0];
+    if (!r && !chan && all.length) r = all[0];
+    if (!r) { r = { key: well + "|" + (chan || ""), well, row: rowOf(well), col: colOf(well), sample: "", target: "", dye: "", task: "Unknown", qty: NaN, group: "", amp: [], melt: [], meltD: [], cqInst: NaN, include: true }; run.wells.push(r); }
+    return r;
+  }
+  const H = s => String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  function findCol(h, res) { for (const re of res) { const i = h.findIndex(x => re.test(x)); if (i >= 0) return i; } return -1; }
+  const RX = {
+    well: [/^well position$/, /^well ?pos(ition)?$/, /^pos(ition)?$/, /^well$/, /^well name$/, /^well id$/, /^no\.?$/],
+    cycle: [/^cycles?( number| #| no\.?)?$/, /^cycle\s*#$/],
+    temp: [/^temperature( \(°?c\))?$/, /^temp(\.|erature)?/, /^melt temperature$/],
+    rn: [/^rn$/, /^raw( fluorescence)?$/, /^fluorescence$/, /^rfu$/, /^fluor(escence)? value$/, /^signal$/, /^norm\. ?fluor/],
+    drn: [/^(delta rn|δrn|Δrn|drn|dRn)$/i, /^baseline[- ]corrected/],
+    deriv: [/^derivative$/, /^-?d\(?rfu\)?\/dt$/, /^-?d ?f ?\/ ?d ?t$/],
+    target: [/^target( name)?$/, /^detector( name)?$/, /^gene( name)?$/, /^assay( name)?$/, /^primer$/],
+    dye: [/^fluor$/, /^reporter( dye)?$/, /^dye$/, /^channel$/, /^filter$/],
+    sample: [/^sample( name)?$/, /^name$/, /^sample id$/, /^biological set name$/],
+    cq: [/^(cq|ct|cт|cp|crt|c\(t\)|c\(q\))$/, /^cq ?\(?value\)?$/, /^ct ?\(?value\)?$/],
+    task: [/^task$/, /^content$/, /^sample type$/, /^type$/, /^role$/],
+    qty: [/^quantity$/, /^starting quantity( \(sq\))?$/, /^sq$/, /^given conc\.?$/, /^standard$/, /^concentration$/, /^copies$/],
+    group: [/^biological (group|replicate group)$/, /^bio(logical)? ?group$/, /^group$/]
+  };
+  function taskOf(v) { const s = H(v); if (!s) return null; if (/^(unkn|unknown|sample|unk)/.test(s)) return "Unknown"; if (/^(std|standard|s\d)/.test(s)) return "Standard"; if (/^(ntc|neg|negative|nc|no template)/.test(s)) return "NTC"; if (/(no ?rt|nrt|-rt|nac)/.test(s)) return "No-RT"; if (/^(pos|positive|pc)/.test(s)) return "Positive"; return null; }
+
+  /* ---------------- one table → run ---------------- */
+  function ingest(run, rows, src, hint = "") {
+    rows = rows.filter(r => r && r.some(c => String(c ?? "").trim() !== ""));
+    if (rows.length < 2) return null;
+    // locate the header row
+    let hi = -1; for (let i = 0; i < Math.min(rows.length, 80); i++) { const h = rows[i].map(H); if (findCol(h, RX.well) >= 0 || findCol(h, RX.cycle) >= 0 || findCol(h, RX.temp) >= 0) { hi = i; break; } }
+    if (hi < 0) return null;
+    const h = rows[hi].map(H), body = rows.slice(hi + 1), C = k => findCol(h, RX[k]);
+    const cW = C("well"), cC = C("cycle"), cT = C("temp"), cRn = C("rn"), cDrn = C("drn"), cDer = C("deriv"), cTg = C("target"), cDy = C("dye"), cS = C("sample"), cQ = C("cq"), cK = C("task"), cQty = C("qty"), cG = C("group");
+    const chanFromName = (/_(fam|sybr|hex|vic|rox|cy5|cy3|texas red|tex)\b/i.exec(src) || [])[1];
+    const chan = r => (cTg >= 0 && r[cTg]) || (cDy >= 0 && r[cDy]) || (chanFromName ? chanFromName.toUpperCase() : "");
+    // long amplification
+    if (cW >= 0 && cC >= 0 && (cRn >= 0 || cDrn >= 0)) { const fc = run.useDrn && cDrn >= 0 ? cDrn : cRn >= 0 ? cRn : cDrn; let n = 0;
+      for (const r of body) { const c = num(r[cC]), f = num(r[fc]); if (!isFinite(c) || !isFinite(f) || !r[cW]) continue; const w = rec(run, r[cW], chan(r), cDy >= 0 ? r[cDy] : chanFromName); if (cTg >= 0 && r[cTg]) w.target = r[cTg]; if (cDy >= 0 && r[cDy]) w.dye = r[cDy]; w.amp.push([c, f]); n++; }
+      if (fc === cDrn) run.corrected = true; return { kind: "amplification (long)", n }; }
+    // long melt
+    if (cW >= 0 && cT >= 0 && (cRn >= 0 || cDer >= 0)) { let n = 0; for (const r of body) { const t = num(r[cT]); if (!isFinite(t) || !r[cW]) continue; const w = rec(run, r[cW], chan(r), cDy >= 0 ? r[cDy] : chanFromName); if (cRn >= 0 && isFinite(num(r[cRn]))) w.melt.push([t, num(r[cRn])]); if (cDer >= 0 && isFinite(num(r[cDer]))) w.meltD.push([t, num(r[cDer])]); n++; } return { kind: "melt curve (long)", n }; }
+    // wide tables: a cycle / temperature column and one column per well
+    const axis = cC >= 0 ? cC : cT; if (axis >= 0 && cW < 0) {
+      const isMelt = axis === cT, isDer = isMelt && (/deriv|-d/i.test(src + " " + hint) || h.some(x => /deriv/.test(x))), cols = [];
+      h.forEach((x, i) => { if (i === axis || !rows[hi][i] || /^(content|sample|target|fluor|step|reading)$/.test(x)) return; const vals = body.slice(0, 30).map(r => num(r[i])).filter(isFinite); if (vals.length >= Math.min(5, body.length * .5)) cols.push(i); });
+      if (!cols.length) return null; let n = 0;
+      for (const i of cols) { const w = rec(run, rows[hi][i], chanFromName ? chanFromName.toUpperCase() : ""); if (chanFromName && !w.dye) w.dye = chanFromName.toUpperCase(); if (/^[A-P]\d+$/.test(wellId(rows[hi][i])) === false && !w.sample) w.sample = String(rows[hi][i]);
+        for (const r of body) { const a = num(r[axis]), v = num(r[i]); if (!isFinite(a) || !isFinite(v)) continue; (isMelt ? (isDer ? w.meltD : w.melt) : w.amp).push([a, v]); n++; } }
+      return { kind: isMelt ? (isDer ? "melt derivative (wide)" : "melt curve (wide)") : "amplification (wide)", n: cols.length + " wells" }; }
+    // results / plate setup
+    if (cW >= 0 && (cQ >= 0 || cS >= 0 || cTg >= 0)) { let n = 0;
+      for (const r of body) { if (!r[cW] || /^(well|pos)/i.test(r[cW])) continue; const w = rec(run, r[cW], chan(r), cDy >= 0 ? r[cDy] : chanFromName); if (cS >= 0 && r[cS]) w.sample = r[cS]; if (cTg >= 0 && r[cTg]) w.target = r[cTg]; if (cDy >= 0 && r[cDy]) w.dye = r[cDy];
+        if (cQ >= 0) { const v = num(r[cQ]); w.cqInst = isFinite(v) ? v : NaN; if (!isFinite(v) && /undet|n\/a|^-$|no ct/i.test(r[cQ] || "")) w.cqInst = NaN; }
+        if (cK >= 0) { const t = taskOf(r[cK]); if (t) w.task = t; } if (cQty >= 0 && isFinite(num(r[cQty])) && num(r[cQty]) > 0) { w.qty = num(r[cQty]); if (h[cQty] === "standard" || cK < 0) w.task = "Standard"; }
+        if (cG >= 0 && r[cG]) w.group = r[cG]; n++; }
+      return { kind: "results / plate setup", n }; }
+    return null;
+  }
+
+  /* ---------------- RDML ---------------- */
+  const kids = (n, name) => n ? [...n.children].filter(c => c.localName === name) : [], kid = (n, name) => kids(n, name)[0], txt = (n, name) => { const k = kid(n, name); return k ? k.textContent.trim() : ""; };
+  function parseRDML(xml, run) {
+    const doc = new DOMParser().parseFromString(xml, "application/xml"), root = doc.documentElement; if (!root || root.localName !== "rdml") throw new Error("Not an RDML document");
+    const samples = {}; kids(root, "sample").forEach(s => { const q = kid(s, "quantity"); samples[s.getAttribute("id")] = { type: txt(s, "type"), qty: q ? +txt(q, "value") : NaN }; });
+    const targets = {}; kids(root, "target").forEach(t => targets[t.getAttribute("id")] = { type: txt(t, "type"), dye: (kid(t, "dyeId") || { getAttribute: () => "" }).getAttribute("id") });
+    const typeTask = { unkn: "Unknown", std: "Standard", ntc: "NTC", nac: "No-RT", nrt: "No-RT", ntp: "NTC", pos: "Positive", opt: "Unknown" }; let n = 0;
+    kids(root, "experiment").forEach(ex => kids(ex, "run").forEach(rn => { const pf = kid(rn, "pcrFormat"), R = +txt(pf, "rows") || 8, Cc = +txt(pf, "columns") || 12, rl = txt(pf, "rowLabel") || "ABC";
+      run.name = run.name || rn.getAttribute("id"); run.instrument = run.instrument || txt(rn, "instrument");
+      kids(rn, "react").forEach(re => { const id = +re.getAttribute("id"), sid = (kid(re, "sample") || { getAttribute: () => "" }).getAttribute("id"), well = rl === "ABC" && id ? String.fromCharCode(65 + Math.floor((id - 1) / Cc)) + ((id - 1) % Cc + 1) : String(id);
+        kids(re, "data").forEach(d => { const tid = (kid(d, "tar") || { getAttribute: () => "" }).getAttribute("id"), w = rec(run, well, tid); w.target = tid; w.sample = sid; const s = samples[sid] || {}; w.task = typeTask[s.type] || "Unknown"; if (isFinite(s.qty) && s.qty > 0) w.qty = s.qty;
+          const cq = +txt(d, "cq"); w.cqInst = isFinite(cq) && cq > 0 ? cq : NaN; if (targets[tid]) { w.dye = targets[tid].dye || ""; w.refType = targets[tid].type; }
+          kids(d, "adp").forEach(a => w.amp.push([+txt(a, "cyc"), +txt(a, "fluor")])); kids(d, "mdp").forEach(a => w.melt.push([+txt(a, "tmp"), +txt(a, "fluor")])); n++; }); }); }));
+    return { kind: "RDML", n: n + " reactions" };
+  }
+  function toRDML(run, results) {
+    const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), x = [];
+    const samples = [...new Set(run.wells.map(w => w.sample || w.well))], targets = [...new Set(run.wells.map(w => w.target || w.dye || "target"))], rows = Math.max(8, ...run.wells.map(w => w.row + 1)), cols = Math.max(12, ...run.wells.map(w => w.col + 1));
+    const tt = { Unknown: "unkn", Standard: "std", NTC: "ntc", "No-RT": "nrt", Positive: "pos" };
+    x.push('<?xml version="1.0" encoding="UTF-8"?>', '<rdml version="1.3" xmlns="http://www.rdml.org">', `<dateMade>${new Date().toISOString()}</dateMade>`);
+    [...new Set(run.wells.map(w => w.dye).filter(Boolean))].forEach(d => x.push(`<dye id="${esc(d)}"/>`));
+    samples.forEach(s => { const w = run.wells.find(q => (q.sample || q.well) === s); x.push(`<sample id="${esc(s)}"><type>${tt[w.task] || "unkn"}</type>${isFinite(w.qty) ? `<quantity><value>${w.qty}</value><unit>other</unit></quantity>` : ""}</sample>`); });
+    targets.forEach(t => { const w = run.wells.find(q => (q.target || q.dye || "target") === t); x.push(`<target id="${esc(t)}"><type>${(results.refs || []).includes(t) ? "ref" : "toi"}</type>${w.dye ? `<dyeId id="${esc(w.dye)}"/>` : ""}</target>`); });
+    x.push(`<experiment id="BioWorkbench"><run id="${esc(run.name || "run1")}"><instrument>${esc(run.instrument || "")}</instrument><pcrFormat><rows>${rows}</rows><columns>${cols}</columns><rowLabel>ABC</rowLabel><columnLabel>123</columnLabel></pcrFormat>`);
+    const byWell = {}; run.wells.forEach(w => (byWell[w.well] = byWell[w.well] || []).push(w));
+    Object.entries(byWell).forEach(([well, ws]) => { const id = /^[A-P]\d+$/.test(well) ? (well.charCodeAt(0) - 65) * cols + +well.slice(1) : well; x.push(`<react id="${id}"><sample id="${esc(ws[0].sample || ws[0].well)}"/>`);
+      ws.forEach(w => { const r = results.byKey[w.key] || {}; x.push(`<data><tar id="${esc(w.target || w.dye || "target")}"/>${isFinite(r.cq) ? `<cq>${r.cq.toFixed(3)}</cq>` : ""}${isFinite(r.eff) ? `<ampEff>${r.eff.toFixed(4)}</ampEff>` : ""}${w.excl ? "<excl>excluded</excl>" : ""}`);
+        w.amp.forEach(([c, f]) => x.push(`<adp><cyc>${c}</cyc><fluor>${f}</fluor></adp>`)); w.melt.forEach(([t, f]) => x.push(`<mdp><tmp>${t}</tmp><fluor>${f}</fluor></mdp>`)); x.push("</data>"); }); x.push("</react>"); });
+    x.push("</run></experiment></rdml>");
+    return writeZip([{ name: "rdml_data.xml", data: new TextEncoder().encode(x.join("\n")) }]);
+  }
+
+  /* ---------------- files → run ---------------- */
+  const PROPRIETARY = { pcrd: "Bio-Rad CFX .pcrd files are encrypted. In CFX Maestro use Export → Export All Data Sheets (CSV), or Export → RDML, and import those files.",
+    ixo: "LightCycler 480 .ixo files are proprietary. In the LightCycler software use Export → Experiment as RDML, or export the Abs Quant / Tm Calling tables as text.",
+    lc96p: "LightCycler 96 .lc96p files are proprietary. Use Export → RDML or Export → Excel in the LightCycler 96 software.",
+    rex: "Rotor-Gene .rex files are proprietary. Use File → Export → Excel/CSV (raw data and results) or RDML.",
+    sds: "7500/7900 .sds files are proprietary. Use File → Export → Results and Amplification Data (.txt or .xls).",
+    mxp: "AriaMx .amxd / Mx3000 .mxp files are proprietary. Export the amplification plots and Ct table as text or Excel.",
+    amxd: "AriaMx .amxd files are proprietary. Export the amplification plots and Ct table as text or Excel." };
+  async function readFiles(files, opts = {}) {
+    const run = opts.run || newRun(); run.useDrn = opts.useDrn; run.log = run.log || [];
+    const L = s => run.log.push(s);
+    for (const f of files) {
+      const ext = (f.name.split(".").pop() || "").toLowerCase();
+      try {
+        if (PROPRIETARY[ext]) { L("⚠ " + f.name + ": " + PROPRIETARY[ext]); continue; }
+        if (ext === "rdml" || ext === "rdm") { const z = await readZip(await f.arrayBuffer()), e = z.find(x => /\.xml$/i.test(x.name)); const r = parseRDML(new TextDecoder().decode(await e.read()), run); L("✓ " + f.name + ": RDML, " + r.n); continue; }
+        if (ext === "xml") { const t = await f.text(); if (/<rdml/i.test(t)) { const r = parseRDML(t, run); L("✓ " + f.name + ": RDML, " + r.n); continue; } }
+        if (ext === "eds" || ext === "zip") { const z = await readZip(await f.arrayBuffer()); let any = 0;
+          for (const e of z) { if (/\.(txt|csv|tsv)$/i.test(e.name)) { const t = new TextDecoder().decode(await e.read()), tb = textTable(t); Object.assign(run.meta, tb.meta); const r = ingest(run, tb.rows, e.name); if (r) { any++; L("✓ " + f.name + " › " + e.name + ": " + r.kind + " (" + r.n + ")"); } }
+            else if (/\.rdml$|rdml_data\.xml$/i.test(e.name)) { const d = /\.xml$/i.test(e.name) ? await e.read() : await (async () => { const z2 = await readZip((await e.read()).buffer); return z2.find(x => /\.xml$/i.test(x.name)).read(); })(); parseRDML(new TextDecoder().decode(d), run); any++; L("✓ " + f.name + " › " + e.name + ": RDML"); }
+            else if (/\.(xlsx|xls)$/i.test(e.name) && window.XLSX) { const wb = XLSX.read(await e.read()); wb.SheetNames.forEach(sn => { const r = ingest(run, XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, defval: "" }), e.name + " " + sn, sn); if (r) { any++; L("✓ " + f.name + " › " + sn + ": " + r.kind); } }); } }
+          if (!any) L("⚠ " + f.name + ": no readable tables inside (" + z.length + " entries). Newer QuantStudio .eds files store data in a binary form; use Export → Results, Amplification Data and Melt Curve Raw Data (.xls or .txt)."); continue; }
+        if (ext === "xlsx" || ext === "xls" || ext === "xlsm") { if (!window.XLSX) { L("⚠ " + f.name + ": the Excel reader did not load (offline?). Save the sheets as CSV."); continue; } const wb = XLSX.read(await f.arrayBuffer()); let any = 0;
+          wb.SheetNames.forEach(sn => { const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, defval: "" }); rows.forEach(r => { const m = /^\*\s*([^=]+?)\s*=\s*(.*)$/.exec(String(r[0] || "")); if (m) run.meta[m[1].trim()] = m[2].trim(); });
+            const r = ingest(run, rows.filter(r => !/^\*/.test(String(r[0] || ""))), f.name + " " + sn, sn); if (r) { any++; L("✓ " + f.name + " › sheet “" + sn + "”: " + r.kind + " (" + r.n + ")"); } });
+          if (!any) L("⚠ " + f.name + ": no qPCR tables recognised."); continue; }
+        const tb = textTable(await f.text()); Object.assign(run.meta, tb.meta); const r = ingest(run, tb.rows, f.name);
+        L(r ? "✓ " + f.name + ": " + r.kind + " (" + r.n + ")" : "⚠ " + f.name + ": no qPCR table recognised (needs a Well, Cycle or Temperature column).");
+      } catch (e) { console.error(e); L("✗ " + f.name + ": " + e.message); }
+    }
+    run.instrument = run.instrument || run.meta["Instrument Type"] || run.meta["Instrument Name"] || "";
+    run.name = run.name || run.meta["Experiment Name"] || (files[0] && files[0].name.replace(/\.[^.]+$/, "")) || "run";
+    run.wells.forEach(w => { w.amp.sort((a, b) => a[0] - b[0]); w.melt.sort((a, b) => a[0] - b[0]); w.meltD.sort((a, b) => a[0] - b[0]); if (!w.target) w.target = w.dye || "Target"; if (!w.sample) w.sample = w.well; });
+    return run;
+  }
+  return { readFiles, ingest, textTable, toRDML, parseRDML, readZip, writeZip, wellId, newRun, rec };
+})();
+
+</script>
+<script data-src="assets/qpcr.js">
+/* qPCR Data Analysis — baseline, Cq, LinRegPCR efficiency, melt, standard curves, ΔΔCq / Pfaffl, QC.
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function () {
+const { el, $, $$, fmt } = BW;
+let R = null;                 // run (see qpcr-io.js)
+let A = { byKey: {}, thr: {}, reps: [], std: {}, rq: [], groups: [], refs: [], calib: "", eff: {} };
+const TH = {};                // manual thresholds per target
+const MANUAL_E = {};          // manual efficiencies per target
+let sel = new Set();          // selected wells
+const PAL = ["#0969da", "#cf222e", "#1a7f37", "#8250df", "#bf8700", "#0a7ea4", "#d1242f", "#6e7781", "#e16f24", "#116329"];
+const HK = /gapdh|actb|b2m|18s|rn18s|hprt|tbp|rplp0|ppia|ywhaz|ubc|sdha|gusb|hmbs|tubb|rpl13a|36b4|beta.?actin|β.?actin|eef1a|pgk1|reference|housekeep/i;
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length, sd = a => a.length > 1 ? Math.sqrt(a.reduce((s, v) => s + (v - mean(a)) ** 2, 0) / (a.length - 1)) : 0;
+const median = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
+const targets = () => R ? [...new Set(R.wells.map(w => w.target))] : [];
+const samples = () => R ? [...new Set(R.wells.filter(w => w.task !== "NTC" && w.task !== "No-RT").map(w => w.sample))] : [];
+const colT = t => PAL[targets().indexOf(t) % PAL.length];
+const f3 = v => isFinite(v) ? v.toFixed(3) : "—", f2 = v => isFinite(v) ? v.toFixed(2) : "—";
+
+/* ---------------- curve maths ---------------- */
+function smooth(a, w) { const h = w >> 1; return a.map((_, i) => { let s = 0, n = 0; for (let j = i - h; j <= i + h; j++) if (j >= 0 && j < a.length) { s += a[j]; n++; } return s / n; }); }
+function sdmIndex(y) { // second-derivative maximum (fractional index)
+  const s = smooth(y, 3), mx = Math.max(...s), mn = Math.min(...s); let bi = -1, bv = -Infinity;
+  for (let i = 2; i < s.length - 2; i++) { if (s[i] > mn + .9 * (mx - mn)) break; const d = s[i + 1] - 2 * s[i] + s[i - 1]; if (d > bv) { bv = d; bi = i; } }
+  if (bi < 1) return NaN; const d = i => s[i + 1] - 2 * s[i] + s[i - 1], a = d(bi - 1), b = d(bi), c = d(bi + 1), den = a - 2 * b + c; return bi + (den ? (a - c) / (2 * den) : 0);
+}
+function baseline(cyc, y, method) {
+  const n = y.length; if (method === "none") { const win = y.slice(2, Math.min(n, 12)); return { corr: y.slice(), noise: sd(win.map((v, i) => i ? v - win[i - 1] : 0).slice(1)) / Math.SQRT2 || 1e-9, b0: 0, b1: 0 }; }
+  let s = Math.max(0, (+$("#bl0").value || 3) - 1), e = Math.min(n - 1, (+$("#bl1").value || 15) - 1);
+  if (method !== "manual") { const k = sdmIndex(y); s = 2; e = isFinite(k) ? Math.max(s + 3, Math.min(14, Math.floor(k) - 6)) : Math.min(14, n - 1); if (e - s < 3) { s = 1; e = Math.min(n - 1, s + 4); } }
+  const xs = [], ys = []; for (let i = s; i <= e; i++) { xs.push(cyc[i]); ys.push(y[i]); }
+  let b0 = mean(ys), b1 = 0; if (method !== "flat" && xs.length > 3) { const r = STATS.linreg(xs, ys); b0 = r.intercept; b1 = r.slope; } const fitb = c => b0 + b1 * c;
+  const res = ys.map((v, i) => v - fitb(xs[i])); return { corr: y.map((v, i) => v - fitb(cyc[i])), noise: sd(res) || 1e-9, range: [s + 1, e + 1], b0, b1 };
+}
+function crossing(cyc, y, th) { for (let i = 1; i < y.length; i++) { if (y[i] >= th && y[i - 1] < th && (i + 1 >= y.length || y[i + 1] >= th)) { const a = y[i - 1], b = y[i]; if (a > 0 && b > 0) return cyc[i - 1] + (Math.log(th) - Math.log(a)) / (Math.log(b) - Math.log(a)) * (cyc[i] - cyc[i - 1]); return cyc[i - 1] + (th - a) / (b - a) * (cyc[i] - cyc[i - 1]); } } return NaN; }
+function linreg(cyc, y, noise) { // LinRegPCR-style window of linearity on log fluorescence
+  const k = sdmIndex(y); if (!isFinite(k)) return { E: NaN }; let best = null;
+  for (let i = 1; i + 3 < y.length && i + 3 <= Math.ceil(k) + 1; i++) { const seg = y.slice(i, i + 4); if (seg.some(v => v <= Math.max(noise * 3, 0))) continue; const lx = cyc.slice(i, i + 4), ly = seg.map(Math.log10), r = STATS.linreg(lx, ly); if (r.r2 < .98) continue; if (!best || r.slope > best.slope) best = { slope: r.slope, r2: r.r2, i }; }
+  return best ? { E: 10 ** best.slope, r2: best.r2, win: [cyc[best.i], cyc[best.i + 3]] } : { E: NaN };
+}
+function meltPeaks(w) {
+  let T, D; const sm = +$("#mSm").value;
+  if (w.meltD.length > 4) { T = w.meltD.map(p => p[0]); D = smooth(w.meltD.map(p => p[1]), sm); }
+  else if (w.melt.length > 4) { T = w.melt.map(p => p[0]); const F = smooth(w.melt.map(p => p[1]), sm); D = F.map((_, i) => { const a = Math.max(0, i - 1), b = Math.min(F.length - 1, i + 1); return -(F[b] - F[a]) / ((T[b] - T[a]) || 1); }); D = smooth(D, sm); }
+  else return { T: [], D: [], peaks: [] };
+  const mx = Math.max(...D), th = mx * (+$("#mPk").value) / 100, peaks = [];
+  for (let i = 1; i < D.length - 1; i++) if (D[i] >= D[i - 1] && D[i] > D[i + 1] && D[i] >= th && D[i] > 0) { const a = D[i - 1], b = D[i], c = D[i + 1], den = a - 2 * b + c, off = den ? (a - c) / (2 * den) : 0; peaks.push({ tm: T[i] + off * ((T[i + 1] - T[i - 1]) / 2), h: b }); }
+  peaks.sort((p, q) => q.h - p.h); return { T, D, peaks };
+}
+
+/* ---------------- analysis ---------------- */
+function analyse() {
+  if (!R) return; const blM = $("#blM").value, cqM = $("#cqM").value, cqMax = +$("#cqMax").value; A.byKey = {}; A.thr = {};
+  for (const w of R.wells) { const cyc = w.amp.map(p => p[0]), y = w.amp.map(p => p[1]), r = { w, flags: [] };
+    if (y.length >= 8) { const b = baseline(cyc, y, R.corrected && blM === "auto" ? "none" : blM); r.cyc = cyc; r.corr = b.corr; r.noise = b.noise; r.blRange = b.range; r.plateau = Math.max(...b.corr); r.sdm = sdmIndex(b.corr); r.sdmCq = isFinite(r.sdm) ? cyc[0] + r.sdm * ((cyc[cyc.length - 1] - cyc[0]) / (cyc.length - 1)) : NaN; const lr = linreg(cyc, b.corr, b.noise); r.eff = lr.E; r.effWin = lr.win; }
+    const m = meltPeaks(w); r.melt = m; r.tm = m.peaks.map(p => p.tm); A.byKey[w.key] = r; }
+  for (const t of targets()) { const rs = R.wells.filter(w => w.target === t).map(w => A.byKey[w.key]).filter(r => r.corr);
+    const plat = median(rs.map(r => r.plateau).filter(v => v > 0)), noise = median(rs.map(r => r.noise)); let th = Math.max(10 * noise, .02 * plat); th = Math.min(th, .2 * plat); if (!(th > 0)) th = .1;
+    A.thr[t] = { auto: th, use: $("#thM").value === "manual" && TH[t] > 0 ? TH[t] : th, plat }; }
+  for (const w of R.wells) { const r = A.byKey[w.key], t = A.thr[w.target]; let cq = NaN;
+    if (cqM === "inst" || !r.corr) cq = w.cqInst; else { const amplified = r.plateau > Math.max(5 * r.noise, (t ? t.plat : 0) * .08); cq = !amplified ? NaN : cqM === "sdm" ? r.sdmCq : crossing(r.cyc, r.corr, t.use); }
+    r.cq = cq; const f = r.flags;
+    if (!isFinite(cq)) f.push(["Undetermined", "w1"]); else if (cq > cqMax) f.push(["Late Cq (> " + cqMax + ")", "w1"]);
+    if ((w.task === "NTC" || w.task === "No-RT") && isFinite(cq) && cq < cqMax + 5) f.push([w.task + " amplified", "e1"]);
+    if (isFinite(r.eff) && (r.eff < 1.75 || r.eff > 2.15) && isFinite(cq)) f.push(["Well efficiency " + r.eff.toFixed(2), "w1"]);
+    if (r.tm.length > 1 && w.task !== "NTC") f.push(["Multiple melt peaks", "e1"]);
+    if (!w.include) f.push(["Excluded", "w1"]); }
+  replicates(); stdCurves(); effTable(); relQuant(); renderAll();
+}
+function replicates() {
+  const lim = +$("#outl").value, sdMax = +$("#sdMax").value, G = new Map();
+  for (const w of R.wells) { const r = A.byKey[w.key]; r.outlier = false; if (w.task === "NTC" || w.task === "No-RT") continue; const k = w.sample + "\u0001" + w.target; if (!G.has(k)) G.set(k, []); G.get(k).push(r); }
+  A.reps = [...G].map(([k, rs]) => { const [s, t] = k.split("\u0001"); let use = rs.filter(r => r.w.include && isFinite(r.cq));
+    if (lim > 0 && use.length >= 3) { const devs = use.map(r => Math.abs(r.cq - mean(use.filter(q => q !== r).map(q => q.cq)))); const i = devs.indexOf(Math.max(...devs)); if (devs[i] > lim) { use[i].outlier = true; use[i].flags.push(["Replicate outlier (excluded)", "e1"]); use = use.filter((_, j) => j !== i); } }
+    const cqs = use.map(r => r.cq), m = cqs.length ? mean(cqs) : NaN, s2 = sd(cqs), task = rs[0].w.task, qtys = rs.map(r => r.w.qty).filter(isFinite);
+    const flags = []; if (cqs.length > 1 && s2 > sdMax) flags.push(["SD " + s2.toFixed(2) + " > " + sdMax, "w1"]); if (cqs.length < rs.length) flags.push([(rs.length - cqs.length) + " of " + rs.length + " not used", "w1"]);
+    return { sample: s, target: t, task, n: cqs.length, N: rs.length, cq: m, sd: s2, sem: cqs.length ? s2 / Math.sqrt(cqs.length) : NaN, qty: qtys.length ? qtys[0] : NaN, group: (rs.find(r => r.w.group) || { w: {} }).w.group || s, flags, rs }; });
+}
+function stdCurves() {
+  A.std = {}; for (const t of targets()) { const rs = R.wells.filter(w => w.target === t && w.task === "Standard" && isFinite(w.qty) && w.qty > 0 && w.include).map(w => A.byKey[w.key]).filter(r => isFinite(r.cq) && !r.outlier);
+    if (new Set(rs.map(r => r.w.qty)).size < 3) continue; const x = rs.map(r => Math.log10(r.w.qty)), y = rs.map(r => r.cq), f = STATS.linreg(x, y), E = 10 ** (-1 / f.slope);
+    A.std[t] = { slope: f.slope, int: f.intercept, r2: f.r2, E, pct: (E - 1) * 100, n: rs.length, x, y, se: f.seSlope, range: [Math.min(...rs.map(r => r.w.qty)), Math.max(...rs.map(r => r.w.qty))] }; }
+  A.reps.forEach(g => { const s = A.std[g.target]; g.calcQty = s && isFinite(g.cq) ? 10 ** ((g.cq - s.int) / s.slope) : NaN; });
+}
+function effOf(t) { const src = $("#effSrc").value; if ($("#rqM").value === "ddcq") return 2;
+  if (src === "manual") return +MANUAL_E[t] || 2; if (src === "std" && A.std[t]) return A.std[t].E; const e = R.wells.filter(w => w.target === t && w.include).map(w => A.byKey[w.key].eff).filter(v => v > 1.6 && v < 2.2); return e.length ? mean(e) : 2; }
+function effTable() { A.eff = {}; targets().forEach(t => A.eff[t] = effOf(t)); }
+function relQuant() {
+  const ts = targets(); A.refs = $$("#refs input:checked").map(i => i.value).filter(t => ts.includes(t)); A.calib = $("#calib").value || samples()[0];
+  const rep = (s, t) => A.reps.find(g => g.sample === s && g.target === t && g.task !== "Standard"), errOf = g => $("#errM").value === "sem" ? g.sem : g.sd;
+  A.rq = []; const unk = samples().filter(s => A.reps.some(g => g.sample === s && g.task !== "Standard"));
+  for (const t of ts.filter(t => !A.refs.includes(t))) { const cal = rep(A.calib, t), Et = A.eff[t];
+    for (const s of unk) { const g = rep(s, t); if (!g || !cal || !isFinite(g.cq) || !isFinite(cal.cq)) { if (g) A.rq.push({ sample: s, target: t, cq: g.cq, fold: NaN, note: !cal ? "calibrator has no " + t : "no Cq" }); continue; }
+      let l2 = (cal.cq - g.cq) * Math.log2(Et), v = (Math.log2(Et) ** 2) * (errOf(g) ** 2 || 0), refCq = [], ok = true;
+      for (const r of A.refs) { const gr = rep(s, r), cr = rep(A.calib, r); if (!gr || !cr || !isFinite(gr.cq) || !isFinite(cr.cq)) { ok = false; break; } const Er = A.eff[r]; l2 -= (cr.cq - gr.cq) * Math.log2(Er) / A.refs.length; v += (Math.log2(Er) ** 2) * (errOf(gr) ** 2 || 0) / (A.refs.length ** 2); refCq.push(gr.cq); }
+      if (!ok) { A.rq.push({ sample: s, target: t, cq: g.cq, fold: NaN, note: "reference gene missing" }); continue; }
+      const e = Math.sqrt(v), dcq = refCq.length ? g.cq - mean(refCq) : NaN;
+      A.rq.push({ sample: s, target: t, cq: g.cq, sd: g.sd, dcq, l2, err: e, fold: 2 ** l2, lo: 2 ** (l2 - e), hi: 2 ** (l2 + e), E: Et, group: g.group, n: g.n }); } }
+  // biological groups
+  A.groups = []; const calGroup = (A.reps.find(g => g.sample === A.calib) || {}).group || A.calib;
+  for (const t of [...new Set(A.rq.map(r => r.target))]) { const byG = new Map(); A.rq.filter(r => r.target === t && isFinite(r.l2)).forEach(r => { if (!byG.has(r.group)) byG.set(r.group, []); byG.get(r.group).push(r.l2); });
+    const ctl = byG.get(calGroup) || []; for (const [gname, v] of byG) { const m = mean(v); let p = NaN; if (gname !== calGroup && v.length >= 2 && ctl.length >= 2) p = STATS.ttest(v, ctl, true).p; A.groups.push({ target: t, group: gname, n: v.length, l2: m, sd: sd(v), fold: 2 ** m, p }); } }
+}
+
+/* ---------------- rendering ---------------- */
+const P = (id, data, lay) => { const d = $("#" + id); if (!window.Plotly) { d.innerHTML = '<div class="flash warn" style="margin:20px">The plotting library could not load (offline?). Tables and calculations still work.</div>'; return; }
+  Plotly.react(d, data, Object.assign({ margin: { l: 60, r: 20, t: 20, b: 50 }, font: { family: "Schibsted Grotesk, Arial", size: 13, color: "#000" }, paper_bgcolor: "#fff", plot_bgcolor: "#fff", showlegend: true, legend: { orientation: "h", y: -0.18 },
+    xaxis: { showline: true, linecolor: "#000", ticks: "outside", zeroline: false, gridcolor: "#eef1f4" }, yaxis: { showline: true, linecolor: "#000", ticks: "outside", zeroline: false, gridcolor: "#eef1f4" } }, lay), { responsive: true, displaylogo: false }); };
+function fillSelects() {
+  const ts = targets(), keep = (id, opts, first) => { const s = $("#" + id), v = s.value; s.innerHTML = ""; if (first) s.append(el("option", { value: "", text: first })); opts.forEach(o => s.append(el("option", { value: o, text: o }))); if ([...s.options].some(o => o.value === v)) s.value = v; };
+  keep("aTarget", ts, "All targets"); keep("mTarget", ts, "All targets"); keep("rqTarget", ts.filter(t => !A.refs.includes(t)), "All targets"); keep("stdT", ts.filter(t => A.std[t]).concat(ts.filter(t => !A.std[t])));
+  const sm = samples(); keep("calib", sm); if (!$("#calib").dataset.set) { const c = sm.find(s => /control|ctrl|untreat|vehicle|mock|^wt|day ?0|unstim|baseline/i.test(s)) || sm[0]; if (c) $("#calib").value = c; }
+  const rb = $("#refs"); if (!rb.dataset.init || rb.children.length !== ts.length) { const prev = new Set($$("#refs input:checked").map(i => i.value)); rb.innerHTML = ""; ts.forEach(t => rb.append(el("label", {}, [el("input", { type: "checkbox", value: t, checked: (rb.dataset.init ? prev.has(t) : (HK.test(t) || R.wells.some(w => w.target === t && w.refType === "ref"))) || null, onchange: () => { relQuant(); renderRQ(); } }), t]))); rb.dataset.init = 1; }
+  ["dlSamples", "dlTargets", "dlGroups"].forEach((id, k) => { const d = $("#" + id); d.innerHTML = ""; [...new Set(R.wells.map(w => [w.sample, w.target, w.group][k]).filter(Boolean))].forEach(v => d.append(el("option", { value: v }))); });
+}
+function renderAll() { fillSelects(); relQuant(); renderPlate(); renderAmp(); renderMelt(); renderRes(); renderRep(); renderStd(); renderRQ(); renderQC(); renderThr(); renderEff();
+  $("#runInfo").textContent = R.name + " · " + new Set(R.wells.map(w => w.well)).size + " wells · " + targets().length + " targets"; }
+function renderThr() { const b = $("#thrBox"); b.innerHTML = ""; const t = el("table", { class: "t" }); t.append(el("thead", {}, el("tr", {}, ["Target", "Auto threshold", "Threshold used"].map(h => el("th", { text: h })))));
+  const tb = el("tbody"); targets().forEach(tg => { const th = A.thr[tg] || {}; tb.append(el("tr", {}, [el("td", { text: tg }), el("td", { class: "n", text: th.auto ? th.auto.toPrecision(3) : "—" }), el("td", {}, el("input", { type: "number", step: "any", style: { width: "110px" }, value: TH[tg] || (th.use ? +th.use.toPrecision(3) : ""), onchange: e => { TH[tg] = +e.target.value; $("#thM").value = "manual"; analyse(); } }))])); }); t.append(tb); b.append(t); }
+function renderEff() { const b = $("#effBox"); b.innerHTML = ""; const t = el("table", { class: "t" }); t.append(el("thead", {}, el("tr", {}, ["Target", "Std curve E", "LinReg mean E", "Used"].map(h => el("th", { text: h })))));
+  const tb = el("tbody"); targets().forEach(tg => { const lr = R.wells.filter(w => w.target === tg && w.include).map(w => A.byKey[w.key].eff).filter(v => v > 1.6 && v < 2.2);
+    tb.append(el("tr", {}, [el("td", { text: tg + (A.refs.includes(tg) ? " (ref)" : "") }), el("td", { class: "n", text: A.std[tg] ? A.std[tg].E.toFixed(3) : "—" }), el("td", { class: "n", text: lr.length ? mean(lr).toFixed(3) : "—" }),
+      el("td", {}, $("#effSrc").value === "manual" && $("#rqM").value !== "ddcq" ? el("input", { type: "number", step: .01, style: { width: "80px" }, value: MANUAL_E[tg] || 2, onchange: e => { MANUAL_E[tg] = +e.target.value; effTable(); relQuant(); renderRQ(); } }) : el("span", { text: (A.eff[tg] || 2).toFixed(3) }))])); }); t.append(tb); b.append(t); }
+
+/* plate */
+let anchor = null, dragSel = null;
+function plateDims() { const ws = R.wells.filter(w => w.row >= 0); if (ws.length < R.wells.length * .5) return null; const big = ws.some(w => w.row > 7 || w.col > 11); return big ? [16, 24] : [8, 12]; }
+function cqColor(v) { if (!isFinite(v)) return "#f6f8fa"; const t = Math.max(0, Math.min(1, (v - 15) / 22)); const c = [[49, 54, 149], [69, 117, 180], [116, 173, 209], [171, 217, 233], [254, 224, 144], [253, 174, 97], [244, 109, 67], [215, 48, 39]], k = t * (c.length - 1), i = Math.floor(k), f = k - i, a = c[i], b = c[Math.min(c.length - 1, i + 1)]; return `rgb(${a.map((x, j) => Math.round(x + (b[j] - x) * f)).join(",")})`; }
+function renderPlate() {
+  const g = $("#plateG"); g.innerHTML = ""; const dims = plateDims(), byWell = {}; R.wells.forEach(w => (byWell[w.well] = byWell[w.well] || []).push(w)); const mode = $("#pColor").value, ts = targets(), ss = samples(), tasks = ["Unknown", "Standard", "NTC", "No-RT", "Positive"];
+  const colorOf = ws => { const w = ws[0], aT = $("#aTarget").value, ww = aT ? ws.find(x => x.target === aT) || w : w; return mode === "target" ? PAL[ts.indexOf(ww.target) % PAL.length] + "33" : mode === "sample" ? PAL[ss.indexOf(ww.sample) % PAL.length] + "33" : mode === "task" ? ["#ffffff", "#ddf4ff", "#ffebe9", "#fff8c5", "#dafbe1"][tasks.indexOf(ww.task)] : cqColor(A.byKey[ww.key].cq); };
+  const cell = id => { const ws = byWell[id]; if (!ws) return el("div", { class: "w empty", text: id, "data-w": id }); const aT = $("#aTarget").value, ww = aT ? ws.find(x => x.target === aT) || ws[0] : ws[0], r = A.byKey[ww.key];
+    return el("div", { class: "w" + (sel.has(id) ? " sel" : "") + (ws.every(w => !w.include) ? " ex" : ""), "data-w": id, style: { background: colorOf(ws) }, title: ws.map(w => `${w.well} ${w.sample} · ${w.target} · ${w.task}${isFinite(w.qty) ? " · " + w.qty : ""} · Cq ${f2(A.byKey[w.key].cq)}`).join("\n") },
+      [el("b", { text: id }), el("div", { text: ww.sample.slice(0, 10) }), el("div", { text: (ws.length > 1 ? ws.length + " tgt · " : ww.target.slice(0, 7) + " ") + f2(r.cq) })]); };
+  let ids = [];
+  if (dims) { const [nr, nc] = dims; g.className = "plate scroll" + (nr > 8 ? " p384" : ""); g.style.gridTemplateColumns = `24px repeat(${nc}, auto)`; g.append(el("div"));
+    for (let c = 1; c <= nc; c++) g.append(el("div", { class: "h", text: c })); for (let r = 0; r < nr; r++) { g.append(el("div", { class: "h", text: String.fromCharCode(65 + r) })); for (let c = 1; c <= nc; c++) { const id = String.fromCharCode(65 + r) + c; ids.push(id); g.append(cell(id)); } } }
+  else { g.className = "plate scroll"; g.style.gridTemplateColumns = "repeat(10, auto)"; ids = Object.keys(byWell); ids.forEach(id => g.append(cell(id))); }
+  g.onpointerdown = e => { const c = e.target.closest("[data-w]"); if (!c) return; const id = c.dataset.w; if (e.shiftKey && anchor) { rangeSel(anchor, id, ids, dims); } else { if (!(e.ctrlKey || e.metaKey)) sel.clear(); sel.has(id) && (e.ctrlKey || e.metaKey) ? sel.delete(id) : sel.add(id); anchor = id; dragSel = { a: id, base: new Set(sel) }; } renderPlate(); renderSelKv(); renderAmp(); };
+  g.onpointerover = e => { if (!dragSel || !(e.buttons & 1)) return; const c = e.target.closest("[data-w]"); if (!c) return; sel = new Set(dragSel.base); rangeSel(dragSel.a, c.dataset.w, ids, dims, true); $$("#plateG [data-w]").forEach(n => n.classList.toggle("sel", sel.has(n.dataset.w))); };
+  g.onpointerup = () => { if (dragSel) { dragSel = null; renderSelKv(); renderAmp(); } };
+  const leg = $("#pLeg"); leg.innerHTML = ""; if (mode === "cq") leg.append(el("span", {}, [el("i", { style: { background: cqColor(15) } }), "Cq 15"]), el("span", {}, [el("i", { style: { background: cqColor(26) } }), "26"]), el("span", {}, [el("i", { style: { background: cqColor(37) } }), "37+"]));
+  else (mode === "target" ? ts : mode === "sample" ? ss : tasks).forEach((v, i) => leg.append(el("span", {}, [el("i", { style: { background: mode === "task" ? ["#ffffff", "#ddf4ff", "#ffebe9", "#fff8c5", "#dafbe1"][i] : PAL[i % PAL.length] + "55" } }), v])));
+  $("#selN").textContent = sel.size ? sel.size + " selected" : "none selected";
+}
+function rangeSel(a, b, ids, dims, keep) { if (!dims) { const i = ids.indexOf(a), j = ids.indexOf(b); ids.slice(Math.min(i, j), Math.max(i, j) + 1).forEach(x => sel.add(x)); return; }
+  const r0 = a.charCodeAt(0) - 65, c0 = +a.slice(1), r1 = b.charCodeAt(0) - 65, c1 = +b.slice(1); for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) sel.add(String.fromCharCode(65 + r) + c); }
+function renderSelKv() { const k = $("#selKv"); k.innerHTML = ""; const ws = R.wells.filter(w => sel.has(w.well)); $("#selN").textContent = sel.size ? sel.size + " selected" : "none selected"; if (!ws.length) return;
+  const one = f => { const v = [...new Set(ws.map(f))]; return v.length === 1 ? v[0] : "(" + v.length + " values)"; };
+  [["Samples", one(w => w.sample)], ["Targets", one(w => w.target)], ["Tasks", one(w => w.task)], ["Mean Cq", f2(mean(ws.map(w => A.byKey[w.key].cq).filter(isFinite)))]].forEach(([a, b]) => k.append(el("b", { text: a }), el("span", { text: b }))); }
+
+/* amplification & melt */
+function renderAmp() {
+  const t = $("#aTarget").value, log = $("#aScale").value === "log", raw = $("#aData").value === "raw", tr = [], hasSel = sel.size > 0;
+  R.wells.filter(w => !t || w.target === t).forEach(w => { const r = A.byKey[w.key]; if (!w.amp.length) return; const y = raw ? w.amp.map(p => p[1]) : r.corr || w.amp.map(p => p[1]), on = sel.has(w.well);
+    tr.push({ type: "scattergl", mode: "lines", x: w.amp.map(p => p[0]), y: log ? y.map(v => v > 0 ? v : null) : y, name: w.target, legendgroup: w.target, showlegend: false, line: { color: hasSel && !on ? "#d0d7de" : colT(w.target), width: on ? 2.6 : 1.3, dash: w.include ? "solid" : "dot" },
+      hovertemplate: `${w.well} · ${w.sample} · ${w.target}<br>Cycle %{x}<br>F %{y:.4g}<br>Cq ${f2(r.cq)}<extra></extra>` }); });
+  targets().filter(x => !t || x === t).forEach(x => tr.push({ type: "scatter", mode: "lines", x: [null], y: [null], name: x, line: { color: colT(x), width: 3 } }));
+  const shapes = raw ? [] : targets().filter(x => (!t || x === t) && A.thr[x]).map(x => ({ type: "line", xref: "paper", x0: 0, x1: 1, y0: A.thr[x].use, y1: A.thr[x].use, line: { color: colT(x), dash: "dash", width: 1.5 } }));
+  P("ampPlot", tr, { xaxis: { title: "Cycle", showline: true, linecolor: "#000", ticks: "outside" }, yaxis: { title: raw ? "Fluorescence" : "ΔF (baseline-corrected)", type: log ? "log" : "linear", showline: true, linecolor: "#000", ticks: "outside", exponentformat: "power" }, shapes });
+}
+function renderMelt() {
+  const t = $("#mTarget").value, d = $("#mView").value === "d", tr = [], hasSel = sel.size > 0;
+  R.wells.filter(w => !t || w.target === t).forEach(w => { const m = A.byKey[w.key].melt; if (!m.T.length) return; const on = sel.has(w.well), y = d ? m.D : (w.melt.length ? w.melt.map(p => p[1]) : null); if (!y) return;
+    tr.push({ type: "scattergl", mode: "lines", x: d ? m.T : w.melt.map(p => p[0]), y, showlegend: false, line: { color: hasSel && !on ? "#d0d7de" : colT(w.target), width: on ? 2.6 : 1.3 }, hovertemplate: `${w.well} · ${w.sample} · ${w.target}<br>%{x:.1f} °C<br>%{y:.4g}<br>Tm ${m.peaks.map(p => p.tm.toFixed(1)).join(", ")}<extra></extra>` }); });
+  targets().filter(x => !t || x === t).forEach(x => tr.push({ type: "scatter", mode: "lines", x: [null], y: [null], name: x, line: { color: colT(x), width: 3 } }));
+  P("meltPlot", tr, { xaxis: { title: "Temperature (°C)", showline: true, linecolor: "#000", ticks: "outside" }, yaxis: { title: d ? "−dF/dT" : "Fluorescence", showline: true, linecolor: "#000", ticks: "outside" } });
+  const T = $("#tmT"); T.innerHTML = ""; T.append(el("thead", {}, el("tr", {}, ["Well", "Sample", "Target", "Tm 1 (°C)", "Tm 2", "Peaks"].map(h => el("th", { text: h })))));
+  const tb = el("tbody"); R.wells.filter(w => (!t || w.target === t) && A.byKey[w.key].melt.T.length).forEach(w => { const p = A.byKey[w.key].melt.peaks; tb.append(el("tr", {}, [w.well, w.sample, w.target, p[0] ? p[0].tm.toFixed(2) : "—", p[1] ? p[1].tm.toFixed(2) : "", p.length].map((v, i) => el("td", { class: i > 2 ? "n" : "", text: v })))); }); T.append(tb);
+  if (!tb.children.length) T.append(el("tbody", {}, el("tr", {}, el("td", { colspan: 6, class: "hint", text: "No melt data in the imported files." }))));
+}
+const flagHtml = fl => fl.length ? fl.map(([t, c]) => el("span", { class: "flag " + c, text: t })) : [el("span", { class: "flag ok", text: "OK" })];
+const resRows = () => R.wells.map(w => { const r = A.byKey[w.key]; return { w, r, cells: [w.well, w.sample, w.target, w.dye, w.task, isFinite(w.qty) ? w.qty : "", f3(r.cq), f3(w.cqInst), isFinite(r.eff) ? r.eff.toFixed(3) : "—", r.tm.length ? r.tm[0].toFixed(1) : "—", r.blRange ? r.blRange.join("–") : ""] }; });
+function renderRes() { const q = $("#rFilt").value.toLowerCase(), T = $("#resT"); T.innerHTML = "";
+  T.append(el("thead", {}, el("tr", {}, ["", "Well", "Sample", "Target", "Dye", "Task", "Quantity", "Cq", "Instrument Cq", "Efficiency", "Tm", "Baseline", "Flags"].map((h, i) => el("th", { class: i > 5 && i < 12 ? "n" : "", text: h })))));
+  const tb = el("tbody"); resRows().filter(x => !q || x.cells.join(" ").toLowerCase().includes(q)).forEach(({ w, r, cells }) => tb.append(el("tr", {}, [el("td", {}, el("input", { type: "checkbox", checked: w.include || null, title: "Include", onchange: e => { w.include = e.target.checked; analyse(); } }))]
+    .concat(cells.map((v, i) => el("td", { class: i > 4 ? "n" : "", text: v })), el("td", {}, flagHtml(r.flags)))))); T.append(tb); }
+function renderRep() { const T = $("#repT"); T.innerHTML = ""; T.append(el("thead", {}, el("tr", {}, ["Sample", "Target", "Task", "Group", "n used / total", "Mean Cq", "SD", "SEM", "Cq values", "Quantity (std curve)", "Flags"].map((h, i) => el("th", { class: i > 3 && i < 10 ? "n" : "", text: h })))));
+  const tb = el("tbody"); A.reps.forEach(g => tb.append(el("tr", {}, [g.sample, g.target, g.task, g.group, g.n + " / " + g.N, f3(g.cq), f3(g.sd), f3(g.sem), g.rs.map(r => (r.outlier ? "(" : "") + f2(r.cq) + (r.outlier ? ")" : "")).join(", "), isFinite(g.calcQty) ? g.calcQty.toPrecision(4) : isFinite(g.qty) ? "given " + g.qty : "—"].map((v, i) => el("td", { class: i > 3 ? "n" : "", text: v })).concat(el("td", {}, flagHtml(g.flags)))))); T.append(tb); }
+function renderStd() { const t = $("#stdT").value, s = A.std[t], k = $("#stdKv"); k.innerHTML = "";
+  if (!s) { k.append(el("span", { class: "hint", style: { gridColumn: "1/-1" }, text: "No standard curve for this target (needs ≥ 3 standard levels with quantities)." })); P("stdPlot", [], {}); $("#quantT").innerHTML = ""; return; }
+  [["Slope", s.slope.toFixed(4)], ["Intercept", s.int.toFixed(3)], ["R²", s.r2.toFixed(5)], ["Efficiency", s.E.toFixed(3) + " (" + s.pct.toFixed(1) + " %)"], ["Points", s.n], ["Dynamic range", s.range.map(v => v.toExponential(1)).join(" – ")], ["Status", s.pct >= 90 && s.pct <= 110 && s.r2 >= .98 ? "✓ within MIQE limits" : "⚠ outside 90–110 % or R² < 0.98"]].forEach(([a, b]) => k.append(el("b", { text: a }), el("span", { text: b })));
+  const xr = [Math.min(...s.x) - .3, Math.max(...s.x) + .3], unk = A.reps.filter(g => g.target === t && g.task !== "Standard" && isFinite(g.calcQty));
+  P("stdPlot", [{ type: "scatter", mode: "markers", x: s.x.map(v => 10 ** v), y: s.y, name: "Standards", marker: { color: "#0969da", size: 9 } }, { type: "scatter", mode: "lines", x: xr.map(v => 10 ** v), y: xr.map(v => s.int + s.slope * v), name: "Fit", line: { color: "#cf222e" } },
+    { type: "scatter", mode: "markers", x: unk.map(g => g.calcQty), y: unk.map(g => g.cq), text: unk.map(g => g.sample), name: "Unknowns", marker: { color: "#1a7f37", size: 9, symbol: "diamond" } }],
+    { xaxis: { type: "log", title: "Quantity", showline: true, linecolor: "#000", ticks: "outside", exponentformat: "power" }, yaxis: { title: "Cq", showline: true, linecolor: "#000", ticks: "outside" }, annotations: [{ xref: "paper", yref: "paper", x: .98, y: .98, xanchor: "right", showarrow: false, text: `y = ${s.slope.toFixed(3)}·log(x) + ${s.int.toFixed(2)}<br>R² = ${s.r2.toFixed(4)}, E = ${s.pct.toFixed(1)} %` }] });
+  const T = $("#quantT"); T.innerHTML = ""; T.append(el("thead", {}, el("tr", {}, ["Sample", "Mean Cq", "Quantity"].map(h => el("th", { text: h }))))); const tb = el("tbody"); unk.forEach(g => tb.append(el("tr", {}, [g.sample, f3(g.cq), g.calcQty.toPrecision(4)].map((v, i) => el("td", { class: i ? "n" : "", text: v }))))); T.append(tb); }
+function renderRQ() {
+  const t = $("#rqTarget").value, l2v = $("#rqView").value === "log2", rows = A.rq.filter(r => !t || r.target === t), ts = [...new Set(rows.map(r => r.target))], ss = [...new Set(rows.map(r => r.sample))];
+  P("rqPlot", ts.map(tg => { const rr = ss.map(s => rows.find(r => r.sample === s && r.target === tg) || {}); return { type: "bar", name: tg, x: ss, y: rr.map(r => l2v ? r.l2 : r.fold), marker: { color: colT(tg) },
+    error_y: l2v ? { type: "data", array: rr.map(r => r.err), color: "#000" } : { type: "data", symmetric: false, array: rr.map(r => r.hi - r.fold), arrayminus: rr.map(r => r.fold - r.lo), color: "#000" } }; }),
+    { barmode: "group", yaxis: { title: l2v ? "log₂ fold change" : "Fold change (relative to " + A.calib + ")", showline: true, linecolor: "#000", ticks: "outside", zeroline: l2v }, xaxis: { showline: true, linecolor: "#000" }, shapes: l2v ? [] : [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: 1, y1: 1, line: { dash: "dash", color: "#57606a" } }] });
+  const T = $("#rqT"); T.innerHTML = ""; T.append(el("thead", {}, el("tr", {}, ["Sample", "Target", "Mean Cq", "ΔCq", "E", "log₂ FC", "± error", "Fold change", "Range", "Note"].map((h, i) => el("th", { class: i > 1 && i < 9 ? "n" : "", text: h })))));
+  const tb = el("tbody"); rows.forEach(r => tb.append(el("tr", {}, [r.sample + (r.sample === A.calib ? " (calibrator)" : ""), r.target, f3(r.cq), f3(r.dcq), isFinite(r.E) ? r.E.toFixed(3) : "—", f3(r.l2), f3(r.err), isFinite(r.fold) ? r.fold.toPrecision(4) : "—", isFinite(r.lo) ? r.lo.toPrecision(3) + " – " + r.hi.toPrecision(3) : "", r.note || ""].map((v, i) => el("td", { class: i > 1 && i < 9 ? "n" : "", text: v }))))); T.append(tb);
+  if (!A.refs.length && A.rq.length) T.append(el("caption", { class: "flash warn", text: "No reference gene selected: values are not normalised." }));
+  const G = $("#grpT"); G.innerHTML = ""; G.append(el("thead", {}, el("tr", {}, ["Target", "Group", "n", "Mean log₂ FC", "SD", "Fold", "p vs calibrator group"].map((h, i) => el("th", { class: i > 1 ? "n" : "", text: h })))));
+  const gb = el("tbody"); A.groups.filter(g => !t || g.target === t).forEach(g => gb.append(el("tr", {}, [g.target, g.group, g.n, f3(g.l2), f3(g.sd), g.fold.toPrecision(4), isFinite(g.p) ? BW.fmtP(g.p) + " " + BW.stars(g.p) : "—"].map((v, i) => el("td", { class: i > 1 ? "n" : "", text: v }))))); G.append(gb); }
+function renderQC() {
+  const L = $("#qcList"); L.innerHTML = ""; const add = (ok, t, d) => L.append(el("div", { class: "row", style: { padding: "6px 0", borderBottom: "1px solid var(--line)", flexWrap: "nowrap", alignItems: "flex-start" } }, [el("span", { class: "flag " + (ok === true ? "ok" : ok === false ? "e1" : "w1"), text: ok === true ? "Pass" : ok === false ? "Fail" : "Check" }), el("div", {}, [el("b", { text: t }), el("div", { class: "hint", text: d })])]));
+  const ntc = R.wells.filter(w => w.task === "NTC"), ntcAmp = ntc.filter(w => isFinite(A.byKey[w.key].cq) && A.byKey[w.key].cq < +$("#cqMax").value + 5);
+  add(ntc.length ? !ntcAmp.length : null, "No-template controls", ntc.length ? (ntcAmp.length ? ntcAmp.map(w => w.well + " " + w.target + " Cq " + f2(A.byKey[w.key].cq)).join("; ") : ntc.length + " NTC wells, none amplified") : "No NTC wells defined — mark them on the Plate tab.");
+  const nrt = R.wells.filter(w => w.task === "No-RT"); add(nrt.length ? nrt.every(w => !isFinite(A.byKey[w.key].cq) || A.byKey[w.key].cq > 35) : null, "No-RT controls (gDNA)", nrt.length ? nrt.length + " wells checked" : "No no-RT wells defined.");
+  const badRep = A.reps.filter(g => g.n > 1 && g.sd > +$("#sdMax").value); add(!badRep.length, "Technical replicate agreement (SD ≤ " + $("#sdMax").value + ")", badRep.length ? badRep.map(g => g.sample + "/" + g.target + " SD " + g.sd.toFixed(2)).join("; ") : A.reps.length + " groups within limit");
+  Object.entries(A.std).forEach(([t, s]) => add(s.pct >= 90 && s.pct <= 110 && s.r2 >= .98, "Standard curve " + t, `E ${s.pct.toFixed(1)} %, R² ${s.r2.toFixed(4)}, slope ${s.slope.toFixed(3)}`));
+  const multi = R.wells.filter(w => w.task !== "NTC" && A.byKey[w.key].tm.length > 1); const hasMelt = R.wells.some(w => A.byKey[w.key].melt.T.length);
+  add(hasMelt ? !multi.length : null, "Melt curve specificity", hasMelt ? (multi.length ? multi.length + " wells with more than one peak: " + multi.slice(0, 8).map(w => w.well).join(", ") : "single peak in every well") : "No melt data imported.");
+  const tmSpread = targets().map(t => { const v = R.wells.filter(w => w.target === t && w.task !== "NTC").map(w => A.byKey[w.key].tm[0]).filter(isFinite); return [t, v.length > 1 ? Math.max(...v) - Math.min(...v) : 0]; }).filter(x => x[1] > 1);
+  if (hasMelt) add(!tmSpread.length, "Tm consistency within target (≤ 1 °C)", tmSpread.length ? tmSpread.map(([t, d]) => t + " spread " + d.toFixed(1) + " °C").join("; ") : "consistent");
+  const effs = targets().map(t => [t, A.eff[t]]); add(effs.every(([, e]) => e >= 1.8 && e <= 2.1), "Amplification efficiency used", effs.map(([t, e]) => t + " " + (e || 2).toFixed(2)).join(", "));
+  const refsStable = A.refs.length > 1 ? (() => { const sm = samples(); const d = sm.map(s => { const a = A.reps.find(g => g.sample === s && g.target === A.refs[0]), b = A.reps.find(g => g.sample === s && g.target === A.refs[1]); return a && b ? a.cq - b.cq : NaN; }).filter(isFinite); return sd(d); })() : NaN;
+  add(A.refs.length ? (A.refs.length > 1 ? refsStable < .5 : null) : false, "Reference genes", A.refs.length ? A.refs.join(", ") + (A.refs.length > 1 ? ` · SD of ΔCq between references across samples ${refsStable.toFixed(2)} (stable if < 0.5)` : " · MIQE recommends at least two validated reference genes") : "None selected on the Relative quantification tab.");
+  const late = R.wells.filter(w => w.task === "Unknown" && A.byKey[w.key].cq > +$("#cqMax").value); add(!late.length, "Late amplification in samples", late.length ? late.length + " wells above Cq " + $("#cqMax").value : "none");
+  const T = $("#qcT"); T.innerHTML = ""; T.append(el("thead", {}, el("tr", {}, ["Well", "Sample", "Target", "Flags"].map(h => el("th", { text: h }))))); const tb = el("tbody"); R.wells.filter(w => A.byKey[w.key].flags.length).forEach(w => tb.append(el("tr", {}, [el("td", { text: w.well }), el("td", { text: w.sample }), el("td", { text: w.target }), el("td", {}, flagHtml(A.byKey[w.key].flags))]))); T.append(tb); }
+
+/* ---------------- import ---------------- */
+const FORMATS = [
+  ["Any instrument — RDML (.rdml, .xml)", "Read directly: amplification, melt, Cq, samples, targets, standards", "Export → RDML in the instrument software (all major vendors support it)"],
+  ["Applied Biosystems QuantStudio 1–7, ViiA 7, 7500, StepOne, QuantStudio Design & Analysis", ".xls / .xlsx / .txt exports (Results, Amplification Data, Melt Curve Raw Data, Sample Setup sheets); older .eds that contain text tables", "File → Export → select Results, Amplification Data and Melt Curve Raw Data, format .xls(x) or .txt, one file or separate files"],
+  ["Bio-Rad CFX96 / CFX384 / CFX Opus (CFX Maestro, CFX Manager)", "CSV / XLSX: Quantification Amplification Results_<dye>, Quantification Cq Results, Melt Curve RFU / Derivative Results, Quantification Summary", "Export → Export All Data Sheets → CSV (select the whole folder of files) or Export → RDML. .pcrd is encrypted and cannot be read."],
+  ["Roche LightCycler 480 / 96 / PRO", "Text / Excel exports with Pos, Name, Cp, Concentration/Standard; amplification tables (Cycle + well columns); RDML", "LightCycler 480: Export → Text (Abs Quant, Tm Calling) or RDML. LightCycler 96: Export → Excel or RDML."],
+  ["Qiagen Rotor-Gene Q / 6000", "CSV / Excel raw-data tables (Cycle + one column per tube) and the results table", "File → Export → Excel/CSV for raw data and results, or RDML"],
+  ["Agilent AriaMx / Mx3005P, Analytik Jena qTOWER, Bioer, Azure, Thermo PikoReal, others", "Any table with a Well (or Pos) column and Cycle/Temperature data, wide or long, plus a results table with Cq/Ct/Cp", "Export amplification data, melt data and the Ct table as CSV, TXT or Excel"],
+  ["Plate setup from your own sheet", "CSV with Well, Sample, Target, Task, Quantity, Group", "Use “Import plate setup CSV” on the Plate tab"]];
+FORMATS.forEach(r => $("#fmtT").append(el("tr", {}, r.map(c => el("td", { text: c })))));
+async function importFiles(files) {
+  files = [...files]; if (!files.length) return; const js = files.find(f => /\.json$/i.test(f.name));
+  if (js) { try { const j = JSON.parse(await js.text()); if (!j.run) throw 0; R = j.run; Object.assign(TH, j.TH || {}); Object.assign(MANUAL_E, j.ME || {}); Object.entries(j.settings || {}).forEach(([k, v]) => { const n = $("#" + k); if (n) n.value = v; }); $("#refs").dataset.init = ""; afterLoad(["✓ " + js.name + ": saved analysis"]); return; } catch (e) { BW.toast("Not a saved qPCR analysis."); return; } }
+  const run = await QIO.readFiles(files, { run: QIO.newRun() });
+  if (!run.wells.length) { $("#log").textContent = run.log.join("\n") || "Nothing readable."; return BW.toast("No qPCR data found in these files."); }
+  R = run; $("#refs").dataset.init = ""; $("#calib").dataset.set = ""; afterLoad(run.log);
+}
+function afterLoad(log) { sel.clear(); $("#log").textContent = log.join("\n");
+  const ampN = R.wells.filter(w => w.amp.length).length, meltN = R.wells.filter(w => w.melt.length || w.meltD.length).length, k = $("#runKv"); k.innerHTML = "";
+  [["Run", R.name], ["Instrument", R.instrument || "—"], ["Traces", R.wells.length], ["With amplification", ampN], ["With melt", meltN], ["Targets", targets().join(", ")], ["Samples", samples().length], ["Standards", R.wells.filter(w => w.task === "Standard").length], ["NTC", R.wells.filter(w => w.task === "NTC").length]].forEach(([a, b]) => k.append(el("b", { text: a }), el("span", { text: String(b) })));
+  if (!ampN) { $("#cqM").value = "inst"; } analyse(); }
+$("#bOpen").onclick = $("#bOpen2").onclick = async () => importFiles(await BW.pickFiles(".csv,.txt,.tsv,.xls,.xlsx,.xlsm,.rdml,.rdm,.xml,.eds,.zip,.json,.pcrd,.ixo,.lc96p,.rex,.sds", true));
+BW.onFileDrop(importFiles);
+$("#bPaste").onclick = () => { const ta = el("textarea", { style: { width: "100%", minHeight: "240px", fontFamily: "var(--mono)" }, placeholder: "Paste a table copied from Excel or instrument software (amplification, melt or results)." });
+  const m = BW.modal("Paste a table", [ta], [el("button", { class: "btn pri", text: "Import", onclick: () => { const run = R || QIO.newRun(); run.log = run.log || []; const r = QIO.ingest(run, QIO.textTable(ta.value).rows, "pasted"); if (!r) return BW.toast("No Well, Cycle or Temperature column found.");
+    run.wells.forEach(w => { if (!w.target) w.target = w.dye || "Target"; if (!w.sample) w.sample = w.well; w.amp.sort((a, b) => a[0] - b[0]); }); run.name = run.name || "pasted"; R = run; run.log.push("✓ pasted: " + r.kind + " (" + r.n + ")"); m.close(); afterLoad(run.log); } })], { width: "760px" }); };
+
+/* ---------------- plate setup editing ---------------- */
+$("#pColor").onchange = renderPlate;
+$("#bApply").onclick = () => { if (!sel.size) return BW.toast("Select wells on the plate first."); const s = $("#sSample").value.trim(), t = $("#sTarget").value.trim(), k = $("#sTask").value, q = $("#sQty").value, g = $("#sGroup").value.trim();
+  R.wells.filter(w => sel.has(w.well)).forEach(w => { if (s) w.sample = s; if (t && R.wells.filter(x => x.well === w.well).length === 1) w.target = t; if (k) w.task = k; if (q !== "") w.qty = +q; if (g) w.group = g; });
+  $("#refs").dataset.init = ""; analyse(); BW.toast("Updated " + sel.size + " wells"); };
+$("#bExcl").onclick = () => { R.wells.filter(w => sel.has(w.well)).forEach(w => w.include = false); analyse(); };
+$("#bIncl").onclick = () => { R.wells.filter(w => sel.has(w.well)).forEach(w => w.include = true); analyse(); };
+$("#bSelAll").onclick = () => { R.wells.forEach(w => sel.add(w.well)); renderPlate(); renderSelKv(); renderAmp(); };
+$("#bSelNone").onclick = () => { sel.clear(); renderPlate(); renderSelKv(); renderAmp(); };
+const setupRows = () => [["Well", "Sample", "Target", "Dye", "Task", "Quantity", "Group"]].concat(R.wells.map(w => [w.well, w.sample, w.target, w.dye, w.task, isFinite(w.qty) ? w.qty : "", w.group]));
+$("#bSetupExp").onclick = () => R && BW.saveText(BW.toCSV(setupRows()), R.name + "_plate_setup.csv", "text/csv");
+$("#bSetupImp").onclick = async () => { if (!R) return BW.toast("Import run data first."); const [f] = await BW.pickFiles(".csv,.txt,.tsv,.xlsx", false); if (!f) return; await QIO.readFiles([f], { run: R }); R.wells.forEach(w => { if (!w.target) w.target = w.dye || "Target"; if (!w.sample) w.sample = w.well; }); $("#refs").dataset.init = ""; afterLoad(R.log); };
+
+/* ---------------- settings wiring ---------------- */
+["blM", "bl0", "bl1", "cqM", "thM", "cqMax", "sdMax", "outl", "mPk", "mSm"].forEach(id => $("#" + id).addEventListener("change", () => R && analyse()));
+$("#bReanalyse").onclick = () => R && analyse();
+["aScale", "aData", "aTarget"].forEach(id => $("#" + id).addEventListener("change", () => { renderAmp(); renderPlate(); }));
+["mView", "mTarget"].forEach(id => $("#" + id).addEventListener("change", renderMelt));
+$("#rFilt").oninput = renderRes; $("#stdT").onchange = renderStd; ["rqView", "rqTarget"].forEach(id => $("#" + id).addEventListener("change", renderRQ));
+$("#calib").onchange = () => { $("#calib").dataset.set = 1; relQuant(); renderRQ(); };
+["rqM", "effSrc", "errM"].forEach(id => $("#" + id).addEventListener("change", () => { effTable(); relQuant(); renderEff(); renderRQ(); renderQC(); }));
+
+/* ---------------- export ---------------- */
+const nm = () => (R && R.name || "qpcr").replace(/[^\w.-]+/g, "_");
+const repRows = () => [["Sample", "Target", "Task", "Group", "n", "Mean Cq", "SD", "SEM", "Quantity (std curve)"]].concat(A.reps.map(g => [g.sample, g.target, g.task, g.group, g.n, g.cq, g.sd, g.sem, g.calcQty]));
+const rqRows = () => [["Sample", "Target", "Group", "Mean Cq", "ΔCq", "Efficiency", "log2 fold change", "Error (" + $("#errM").value + ")", "Fold change", "Lower", "Upper", "Calibrator", "Reference genes", "Method"]].concat(A.rq.map(r => [r.sample, r.target, r.group || "", r.cq, r.dcq, r.E, r.l2, r.err, r.fold, r.lo, r.hi, A.calib, A.refs.join("+"), $("#rqM").selectedOptions[0].text]));
+const resCsv = () => [["Well", "Sample", "Target", "Dye", "Task", "Quantity", "Cq", "Instrument Cq", "Efficiency", "Tm", "Included", "Flags"]].concat(R.wells.map(w => { const r = A.byKey[w.key]; return [w.well, w.sample, w.target, w.dye, w.task, isFinite(w.qty) ? w.qty : "", isFinite(r.cq) ? +r.cq.toFixed(3) : "Undetermined", isFinite(w.cqInst) ? w.cqInst : "", isFinite(r.eff) ? +r.eff.toFixed(4) : "", r.tm.map(t => t.toFixed(2)).join(" / "), w.include ? "yes" : "no", r.flags.map(f => f[0]).join("; ")]; }));
+const need = f => () => { if (!R) return BW.toast("Import data first."); f(); };
+$("#xRes").onclick = $("#bResCsv").onclick = need(() => BW.saveText(BW.toCSV(resCsv()), nm() + "_wells.csv", "text/csv"));
+$("#xRep").onclick = $("#bRepCsv").onclick = need(() => BW.saveText(BW.toCSV(repRows()), nm() + "_replicates.csv", "text/csv"));
+$("#xRq").onclick = need(() => BW.saveText(BW.toCSV(rqRows()), nm() + "_relative_quantification.csv", "text/csv"));
+$("#bRqCsv").onclick = need(() => BW.copyText(BW.toCSV(rqRows())));
+$("#xAmp").onclick = need(() => { const cyc = [...new Set(R.wells.flatMap(w => w.amp.map(p => p[0])))].sort((a, b) => a - b), ws = R.wells.filter(w => w.amp.length); BW.saveText(BW.toCSV([["Cycle"].concat(ws.map(w => w.well + " " + w.target))].concat(cyc.map(c => [c].concat(ws.map(w => { const p = w.amp.find(q => q[0] === c); return p ? p[1] : ""; }))))), nm() + "_amplification.csv", "text/csv"); });
+$("#xMelt").onclick = need(() => { const rows = [["Well", "Sample", "Target", "Temperature", "-dF/dT"]]; R.wells.forEach(w => { const m = A.byKey[w.key].melt; m.T.forEach((t, i) => rows.push([w.well, w.sample, w.target, t, m.D[i]])); }); BW.saveText(BW.toCSV(rows), nm() + "_melt.csv", "text/csv"); });
+$("#xRdml").onclick = need(() => { const blob = QIO.toRDML(R, { byKey: A.byKey, refs: A.refs }); BW.modal("Export RDML", [el("div", { text: "RDML 1.3 file with " + R.wells.length + " reactions, amplification and melt data, Cq values, samples and targets (" + Math.round(blob.size / 1024) + " KB)." }), el("div", { class: "hint", text: "If the download is blocked where this page is open, open BioWorkbench from GitHub Pages or your computer." })], [el("button", { class: "btn pri", text: "Download " + nm() + ".rdml", onclick: () => BW.tryDownload(blob, nm() + ".rdml") })]); });
+const toGraph = () => { if (!A.rq.length) return BW.toast("Nothing to send."); BW.store.set("graph-import", [["Sample"].concat([...new Set(A.rq.map(r => r.target))])].concat([...new Set(A.rq.map(r => r.sample))].map(s => [s].concat([...new Set(A.rq.map(r => r.target))].map(t => { const r = A.rq.find(q => q.sample === s && q.target === t); return r && isFinite(r.fold) ? r.fold : ""; }))))); parent.postMessage({ bw: "go", to: "graph" }, "*"); };
+$("#xGraph").onclick = $("#bRqGraph").onclick = need(toGraph);
+$("#bSaveA").onclick = need(() => BW.saveText(JSON.stringify({ app: "BioWorkbench qPCR", version: 1, run: R, TH, ME: MANUAL_E, settings: Object.fromEntries(["blM", "bl0", "bl1", "cqM", "thM", "cqMax", "sdMax", "outl", "mPk", "mSm", "rqM", "effSrc", "errM", "calib"].map(k => [k, $("#" + k).value])) }), nm() + ".qpcr.json", "application/json"));
+async function report() { if (!R) return BW.toast("Import data first."); const img = async id => { try { return await Plotly.toImage($("#" + id), { format: "png", width: 900, height: 450 }); } catch (e) { return ""; } };
+  const tabs = ["amp", "std", "rq"]; const imgs = {}; for (const t of tabs) { const id = t + "Plot", pane = $("#" + t), was = pane.classList.contains("on"); if (!was) { pane.style.display = "flex"; } if (window.Plotly) Plotly.Plots.resize($("#" + id)); imgs[t] = await img(id); if (!was) pane.style.display = ""; }
+  const T = rows => "<table><thead><tr>" + rows[0].map(h => "<th>" + BW.esc(h) + "</th>").join("") + "</tr></thead><tbody>" + rows.slice(1).map(r => "<tr>" + r.map(v => "<td>" + BW.esc(typeof v === "number" ? (isFinite(v) ? +v.toPrecision(5) : "—") : String(v ?? "")) + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+  const qc = [...$$("#qcList > div")].map(d => "<li>" + BW.esc(d.textContent) + "</li>").join("");
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>qPCR report — ${BW.esc(R.name)}</title><style>body{font:13px/1.45 Arial,sans-serif;color:#000;max-width:1000px;margin:24px auto;padding:0 16px}h1{font-size:20px}h2{font-size:15px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%;font-size:11.5px}th,td{border:1px solid #bbb;padding:3px 6px;text-align:left}th{background:#f1f1f1}img{max-width:100%;border:1px solid #ddd}footer{margin-top:24px;font-size:11px;color:#555}</style></head><body>
+<h1>qPCR analysis: ${BW.esc(R.name)}</h1><div>${new Date().toLocaleString()} · ${BW.esc(R.instrument || "")} · Cq: ${$("#cqM").selectedOptions[0].text} · baseline: ${$("#blM").selectedOptions[0].text} · method: ${$("#rqM").selectedOptions[0].text} · calibrator: ${BW.esc(A.calib)} · references: ${BW.esc(A.refs.join(", ") || "none")}</div>
+<h2>Quality control</h2><ul>${qc}</ul>${imgs.amp ? `<h2>Amplification</h2><img src="${imgs.amp}">` : ""}${Object.keys(A.std).length ? `<h2>Standard curves</h2>${T([["Target", "Slope", "Intercept", "R²", "Efficiency %"]].concat(Object.entries(A.std).map(([t, s]) => [t, s.slope, s.int, s.r2, s.pct])))}${imgs.std ? `<img src="${imgs.std}">` : ""}` : ""}
+<h2>Relative quantification</h2>${imgs.rq ? `<img src="${imgs.rq}">` : ""}${T(rqRows())}${A.groups.length ? "<h2>Group statistics</h2>" + T([["Target", "Group", "n", "Mean log2 FC", "SD", "Fold", "p"]].concat(A.groups.map(g => [g.target, g.group, g.n, g.l2, g.sd, g.fold, g.p]))) : ""}
+<h2>Technical replicates</h2>${T(repRows())}<h2>Wells</h2>${T(resCsv())}${$("#notes").value ? "<h2>Notes</h2><p>" + BW.esc($("#notes").value).replace(/\n/g, "<br>") + "</p>" : ""}<footer>BioWorkbench qPCR Data Analysis · © 2026 Dr. Maynak Pal</footer></body></html>`;
+  BW.saveText(html, nm() + "_report.html", "text/html"); }
+$("#bRep").onclick = $("#xRep2").onclick = report;
+
+/* ---------------- example run ---------------- */
+function example() {
+  let s = 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  const run = QIO.newRun(); run.name = "Example — LPS time course (synthetic)"; run.instrument = "Simulated 96-well SYBR run";
+  const T = { GAPDH: { E: 1.97, tm: 84.6 }, ACTB: { E: 1.98, tm: 86.2 }, IL6: { E: 1.94, tm: 82.1 }, TNF: { E: 1.96, tm: 85.3 } }, cq = { Control: { GAPDH: 18.1, ACTB: 19.2, IL6: 29.4, TNF: 30.2 }, "LPS 1 h": { GAPDH: 18.0, ACTB: 19.3, IL6: 25.2, TNF: 25.0 }, "LPS 4 h": { GAPDH: 18.3, ACTB: 19.4, IL6: 22.1, TNF: 27.1 } };
+  const curve = (Cq, E, amp = 1) => { const k = 1 / Math.log(E), c50 = Cq + k * Math.log(1 / .02), b = .55 + rnd() * .1, dr = .002 * rnd(); return Array.from({ length: 40 }, (_, i) => { const c = i + 1; return [c, b + dr * c + amp / (1 + Math.exp(-(c - c50) / k)) + gauss() * .004]; }); };
+  const melt = (peaks) => Array.from({ length: 121 }, (_, i) => { const t = 65 + i * .25; let f = .15 * (1 - (t - 65) / 30); peaks.forEach(([tm, a]) => f += a / (1 + Math.exp((t - tm) / .55))); return [t, f + gauss() * .002]; });
+  const add = (well, sample, target, task, Cq, qty, group) => { const w = QIO.rec(run, well, target); Object.assign(w, { sample, target, dye: "SYBR", task, qty: qty ?? NaN, group: group || "" }); const t = T[target];
+    w.amp = isFinite(Cq) ? curve(Cq + gauss() * .12, t.E) : Array.from({ length: 40 }, (_, i) => [i + 1, .55 + gauss() * .004]); w.melt = melt(isFinite(Cq) ? (task === "NTC" ? [[74.2, .35]] : [[t.tm, 1]]) : [[t.tm, .02]]); };
+  const groups = { Control: "Control", "LPS 1 h": "LPS", "LPS 4 h": "LPS" }; let row = 0;
+  Object.keys(cq).forEach(sm => { Object.keys(T).forEach((tg, ti) => { for (let r = 0; r < 3; r++) add(String.fromCharCode(65 + row) + (ti * 3 + r + 1), sm, tg, "Unknown", cq[sm][tg], null, groups[sm]); }); row++; });
+  [1e6, 1e5, 1e4, 1e3, 1e2].forEach((q, i) => [0, 1].forEach(r => add("D" + (i * 2 + r + 1), "Std " + q.toExponential(0), "IL6", "Standard", 37.9 - 3.46 * Math.log10(q), q)));
+  Object.keys(T).forEach((tg, i) => add("E" + (i + 1), "NTC", tg, "NTC", tg === "IL6" ? 36.4 : NaN));
+  add("E5", "Control", "GAPDH", "Unknown", 19.6, null, "Control"); // an outlier replicate for the QC demo
+  R = run; $("#refs").dataset.init = ""; $("#calib").dataset.set = ""; afterLoad(["✓ Synthetic example: 3 samples × 4 targets in triplicate, IL6 standard curve (5 levels × 2), NTCs, melt curves."]);
+}
+$("#bEx").onclick = example;
+BW.bindTabs(document, id => { if (!R) return; setTimeout(() => { if (window.Plotly) ["ampPlot", "meltPlot", "stdPlot", "rqPlot"].forEach(p => { try { Plotly.Plots.resize($("#" + p)); } catch (e) {} }); }, 30); });
+window.QPCR = { get run() { return R; }, get A() { return A; }, analyse, example, importFiles };
+})();
+
+</script>
+</body></html>
