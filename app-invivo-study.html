@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- © 2026 Dr. Maynak Pal. All rights reserved. -->
+<title>Animal Study Randomiser &amp; Tumour Tracker — BioWorkbench</title>
+<style data-src="assets/bw.css">
+@import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* BioWorkbench — shared design system (Primer-inspired: grey panels, black text)
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+:root{
+  --bg:#ffffff; --panel:#f6f8fa; --panel-2:#eaeef2; --line:#d0d7de; --line-2:#afb8c1;
+  --ink:#000000; --ink-2:#1f2328; --muted:#3d444d;
+  --accent:#0969da; --accent-soft:#ddf4ff; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  --r:8px; --sh:0 1px 0 rgba(31,35,40,.04),0 1px 3px rgba(31,35,40,.08);
+  --font:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;color:var(--ink);font-weight:600}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:14px} h4{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+[hidden]{display:none!important}
+
+/* buttons & inputs */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;font:500 13px var(--font);
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(31,35,40,.04)}
+.btn:hover{background:var(--panel-2);border-color:var(--line-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#1f883d;border-color:rgba(31,35,40,.15);color:#fff}
+.btn.pri:hover{background:#1a7f37}
+.btn.blue{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:24px;padding:0 8px;font-size:12px}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:#0550ae}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--panel-2)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:13px var(--font);color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-height:30px}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:120px;resize:vertical;padding:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+input[type=range]{accent-color:var(--accent)}
+input[type=number]{width:90px}
+label{color:var(--ink)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* layout */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.topbar .title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.topbar .sp{flex:1}
+.work{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;min-height:0}
+.work.two{grid-template-columns:300px minmax(0,1fr)}
+.work.one{grid-template-columns:minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side.right{border-right:none;border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.box>h3{font-size:13px;display:flex;align-items:center;gap:6px}
+.box>h3 .r{margin-left:auto;display:flex;gap:4px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>.grow{flex:1}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scroll{overflow:auto;min-height:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* tabs (underline, GitHub style) */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;background:var(--panel);flex:none;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font:500 13px var(--font);color:var(--ink);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{background:var(--panel-2);border-radius:6px 6px 0 0}
+.tab.on{border-bottom-color:#fd8c73;font-weight:600}
+.pane{display:none;flex:1;min-height:0}
+.pane.on{display:flex}
+
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap;color:var(--ink)}
+table.t th{background:var(--panel);font-weight:600;position:sticky;top:0;z-index:1}
+table.t td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f6f8fa}
+
+/* label / counter pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;height:20px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pill.g{background:#dafbe1;border-color:#4ac26b66} .pill.r{background:#ffebe9;border-color:#ff818266}
+.pill.b{background:var(--accent-soft);border-color:#54aeff66} .pill.y{background:#fff8c5;border-color:#d4a72c66}
+.chip{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+/* canvas viewer */
+.viewer{flex:1;position:relative;background:#0d1117;overflow:hidden;min-height:0}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.viewer .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e6edf3;padding:24px}
+.viewer .empty b{font-size:16px;display:block;margin-bottom:6px}
+.statusbar{display:flex;gap:8px;align-items:center;padding:5px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;flex:none;flex-wrap:wrap}
+
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(31,35,40,.5);display:grid;place-items:center;z-index:100;padding:20px}
+.modal{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(140,149,159,.3);max-width:min(860px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+.modal header h2{font-size:15px;flex:1}
+.modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--panel)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:200;box-shadow:var(--sh)}
+.drop{position:fixed;inset:0;border:3px dashed var(--accent);background:rgba(221,244,255,.85);display:grid;place-items:center;font-size:20px;font-weight:600;color:#0550ae;z-index:150}
+
+.flash{padding:10px 14px;border:1px solid #54aeff66;background:var(--accent-soft);border-radius:6px;color:var(--ink)}
+.flash.warn{border-color:#d4a72c66;background:#fff8c5}
+.flash.err{border-color:#ff818266;background:#ffebe9}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px}
+.kv b{font-weight:600}
+.result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
+.big{font-size:22px;font-weight:600;font-family:var(--mono)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+/* A card's field row is label | value | unit. Every column may shrink (min-width:0),
+   and the unit selector is sized to its longest option, so the unit can never be
+   pushed past the card edge however narrow the column gets. */
+.calc .f{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(64px,1fr) auto;gap:6px;align-items:center;font-size:13px}
+.calc .f>*{min-width:0}
+.calc .f input,.calc .f>select{width:100%}
+.calc .f>select:last-child{width:auto;max-width:11ch;padding-right:18px}
+/* A field with no unit keeps the three-column track so every input in a card
+   lines up, and its control spans the value and unit columns so a long option
+   label ('% w/v (g/100 mL)') is readable instead of truncated. */
+.calc .f:has(>span:last-child:empty)>:nth-child(2){grid-column:2/4}
+.calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.calc h3{font-size:14px}
+.calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
+.copyright{font-size:11px;color:var(--muted)}
+@media (max-width:1000px){.work{grid-template-columns:1fr}.side{max-height:40vh}}
+@media print{.topbar,.side,.tabs,.statusbar{display:none!important}}
+
+/* motion: respond to user actions only */
+.mask{animation:bwFade .14s ease-out}
+.modal{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes bwFade{from{opacity:0}}
+@keyframes bwRise{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.btn{transition:background-color .12s,border-color .12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── likes, feedback and privacy (bw-engage.js) ── */
+.bwe-bar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 20px rgba(31,35,40,.18);font:600 13px var(--font);color:var(--ink)}
+.bwe-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;color:var(--ink);transition:background .12s}
+.bwe-bar button:hover{background:var(--panel-2)}
+.bwe-bar button:focus-visible,.bwe-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bwe-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.bwe-like.on{color:#cf222e}.bwe-like.on svg{fill:#cf222e;stroke:#cf222e}
+.bwe-like.pop svg{animation:bwePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bwePop{0%{transform:scale(.7)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+.bwe-rating{display:inline-flex;align-items:center;gap:4px;padding:0 8px;color:var(--ink)}
+.bwe-rating[hidden]{display:none}.bwe-rating svg{fill:#d4a72c;stroke:#d4a72c;width:15px;height:15px}.bwe-rating small{color:var(--muted);font-weight:500}
+.bwe-bar .bwe-fb{background:#1f2328;color:#fff}.bwe-bar .bwe-fb:hover{background:#000}
+@media (max-width:640px){.bwe-fb span{display:none}.bwe-bar{right:10px;bottom:10px}}
+@media print{.bwe-bar{display:none}}
+.bwe-back{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(31,35,40,.5);animation:bwFade .14s ease-out}
+.bwe-modal{position:relative;width:min(520px,100%);max-height:94vh;overflow:auto;padding:24px 24px 18px;border-radius:12px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 36px rgba(31,35,40,.3)}
+.bwe-modal h2{margin:0 0 4px;font-size:18px}.bwe-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.bwe-x{all:unset;position:absolute;top:12px;right:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:22px}.bwe-x:hover{background:var(--panel-2)}
+.bwe-stars{display:flex;gap:2px;margin-bottom:10px}
+.bwe-star{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:#d0d7de;transition:transform .12s,color .12s}.bwe-star svg{width:28px;height:28px;fill:currentColor}.bwe-star:hover{transform:scale(1.12)}.bwe-star.on{color:#d4a72c}
+.bwe-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bwe-cat{all:unset;cursor:pointer;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:#fff;color:var(--ink)}.bwe-cat.on{background:var(--panel-2);border-color:#000}
+.bwe-text,.bwe-contact{width:100%;margin-bottom:8px;padding:9px 11px;border-radius:6px;font:13px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);resize:vertical}
+.bwe-text:focus,.bwe-contact:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+.bwe-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.bwe-note{font-size:12px;color:var(--muted)}
+.bwe-err{margin:0 0 8px;padding:8px 10px;border-radius:6px;background:#ffebe9;border:1px solid #ff818266;font-size:12.5px}
+.bwe-send{all:unset;cursor:pointer;flex:none;padding:8px 18px;border-radius:6px;font-weight:600;font-size:13px;background:#1f883d;color:#fff}.bwe-send:hover{background:#1a7f37}.bwe-send[disabled]{opacity:.6;cursor:progress}
+.bwe-done{text-align:center;padding:14px 0 4px}.bwe-tick{width:54px;height:54px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;font-size:26px;color:#fff;background:#1a7f37}
+.bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
+
+/* ── Touch-screen fit: phones and tablets ─────────────────────────────────
+ * BioWorkbench tool pages are standalone documents, so the rules that keep
+ * them inside a narrow viewport live here, next to the shared styles. */
+@media (max-width: 900px) {
+  /* Wide result tables scroll inside their panel rather than widening the page. */
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  /* Long option labels must not force a select wider than the screen. */
+  select, input, textarea { max-width: 100%; }
+  select { text-overflow: ellipsis; }
+  /* 16px stops iOS Safari zooming the page when a field takes focus. */
+  input, select, textarea { font-size: 16px; }
+  /* 38px keeps controls comfortably tappable (WCAG 2.5.5 target size). */
+  .btn, button, .tab, label > input[type=checkbox], label > input[type=radio] { min-height: 38px; }
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-wrap: nowrap; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > * { flex: 0 0 auto; }
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .work { grid-template-columns: 1fr; }
+  .side { max-height: none; }
+  canvas, svg, img { max-width: 100%; }
+  .bwe-bar { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); opacity: .62; }
+  .bwe-bar:hover, .bwe-bar:focus-within { opacity: 1; }
+}
+@media (max-width: 560px) {
+  body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
+
+</style>
+<style>
+ html,body{height:auto;min-height:100%} body{display:flex;flex-direction:column;min-height:100vh}
+ .qtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+ .qtop .title{font-weight:700;font-size:16px;margin-right:6px}
+ .btn.act{background:var(--panel-2);border-color:#000;font-weight:600}
+ .tabs{position:sticky;top:0;z-index:10}
+ .pane{padding:14px 18px;flex-direction:column;gap:14px}
+ .cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px} @media(max-width:1100px){.cols{grid-template-columns:1fr}}
+ .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px} @media(max-width:1100px){.cols2{grid-template-columns:1fr}}
+ .card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:12px 14px}
+ .card h3{display:flex;align-items:center;gap:8px;margin-bottom:8px}.card h3 .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+ .grid2 input,.grid2 select{width:100%}
+ table.t td.n,table.t th.n{text-align:right}
+ .flag{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;margin:1px 2px;border:1px solid;color:#000}
+ .flag.w1{background:#fff8c5;border-color:#d4a72c}.flag.e1{background:#ffebe9;border-color:#cf222e;font-weight:700}.flag.ok{background:#dafbe1;border-color:#4ac26b}
+ .endhit{border:3px solid #cf222e;background:#ffebe9;color:#000;font-weight:700;padding:8px 12px;border-radius:6px;margin-bottom:6px}
+ tr.rowhit td{background:#ffebe9!important;font-weight:600}
+ .sw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0004}
+ .scroll{overflow:auto}
+ .plot svg{max-width:760px}
+ .formula{border:1px solid #000;background:var(--panel);padding:6px 10px;border-radius:6px;font-family:var(--mono);font-size:13px;display:inline-block}
+ .method h3{margin:12px 0 4px} .method p,.method li{max-width:880px} .method code{background:var(--panel);padding:0 4px;border-radius:3px}
+
+/* ── Touch-screen fit (phones and tablets) ───────────────────────────────
+ * This page sets its own column layout, which would otherwise override the
+ * shared rules in assets/bw.css because it is declared later. */
+@media (max-width: 900px) {
+  main, .work, .shell, .cols, .panes { grid-template-columns: minmax(0, 1fr) !important; }
+  main.solo { grid-template-columns: minmax(0, 1fr) !important; }
+  .side, .tool, .lib, .inspector { max-height: none; }
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  select, input, textarea { max-width: 100%; font-size: 16px; }
+  canvas, svg, img { max-width: 100%; }
+  .btn, button { min-height: 38px; }
+}
+</style></head>
+<body id="ivsRoot">
+<div class="qtop">
+ <span class="title">🐭 Animal Study Randomiser &amp; Tumour Tracker</span>
+ <button class="btn act" id="bExample">Load example</button><button class="btn" id="bNew">New study</button>
+ <input type="text" id="studyName" value="My study" style="width:200px" aria-label="Study name"><span class="chip" id="studyInfo">no animals</span><span style="flex:1"></span>
+ <button class="btn" id="bRep">Printable report</button>
+</div>
+<nav class="tabs">
+ <button class="tab" data-pane="animals">Animals</button><button class="tab" data-pane="randomise">Randomise</button><button class="tab" data-pane="measure">Measurements</button><button class="tab" data-pane="growth">Growth curves</button><button class="tab" data-pane="response">Best response</button>
+ <button class="tab" data-pane="endpoints">Humane endpoints</button><button class="tab" data-pane="survival">Time to endpoint</button><button class="tab" data-pane="export">Export</button><button class="tab" data-pane="method">Method &amp; limits</button>
+</nav>
+
+<section class="pane" id="animals">
+ <div class="cols">
+  <div class="card"><h3>Animals and baseline <span class="r"><button class="btn act" id="bAnim">Read animal list</button></span></h3>
+   <textarea id="animText" style="min-height:200px" placeholder="One animal per line, tab / comma / semicolon separated:&#10;Animal ID, Baseline value, Stratum (optional, e.g. sex or cage), Group (optional)&#10;&#10;M01&#9;98.4&#10;M02&#9;112.0&#10;…"></textarea>
+   <div class="row" style="margin-top:8px"><span class="lbl">Baseline is</span><select id="kind"><option value="volume">tumour volume (mm³)</option><option value="weight">body weight (g)</option><option value="other">other measurement</option></select>
+    <span class="hint">Used to balance the groups and, if there is no day-0 measurement, as the baseline for % change.</span></div>
+   <div id="animLog" style="margin-top:8px"></div></div>
+  <div class="card"><h3>Read so far</h3><div class="scroll" style="max-height:420px"><table class="t" id="animT"></table></div></div>
+ </div>
+</section>
+
+<section class="pane" id="randomise">
+ <div class="cols">
+  <div class="card"><h3>Proposed allocation</h3><div id="propOut"><div class="hint">Choose a method and press Randomise. The result is only a proposal until you accept and record it.</div></div></div>
+  <div class="stack">
+   <div class="card"><h3>Settings</h3>
+    <div class="grid2"><span class="lbl">Method</span><select id="method"><option value="stratified">Stratified block randomisation on baseline</option><option value="equal">Simple randomisation, equal group sizes (shuffle, then deal)</option><option value="indep">Simple randomisation, independent draw (sizes may differ)</option></select>
+     <span class="lbl">Group names</span><input id="gNames" type="text" value="Vehicle, Treatment A, Treatment B">
+     <span class="lbl">Seed</span><span class="row"><input id="seed" type="text" placeholder="any number or text" style="flex:1"><button class="btn" id="bSeed">New seed</button></span>
+     <span class="lbl">Strata</span><label class="row" style="gap:4px"><input type="checkbox" id="useStratum"> also stratify on the Stratum column</label></div>
+    <div class="row" style="margin-top:8px"><button class="btn act" id="bRand">Randomise</button></div>
+    <div class="hint" style="margin-top:8px"><b>Stratified blocks:</b> animals are sorted by baseline and cut into consecutive blocks of one animal per group; within each block the groups are assigned in random order, so every group gets one animal from each baseline band. <b>Equal-size simple:</b> all animals shuffled, then dealt out in turn. <b>Independent draw:</b> each animal is assigned by chance alone; group sizes will usually differ. A seed makes any of them reproducible.</div></div>
+   <div class="card"><h3>Allocation record <span class="r"><button class="btn sm" id="bUnlock" hidden>Unlock</button></span></h3><div id="allocRec"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="pane" id="measure">
+ <div class="cols">
+  <div class="card"><h3>Measurements <span class="r"><button class="btn act" id="bMeas">Read measurements</button></span></h3>
+   <textarea id="measText" style="min-height:170px" placeholder="Animal, Day, Length (mm), Width (mm), Weight (g)   — one row per animal per day; header row optional.&#10;Optional extra column: Volume (mm³) when you have no calliper readings.&#10;&#10;M01&#9;0&#9;7.4&#9;5.1&#9;22.3"></textarea>
+   <div id="measLog" style="margin-top:8px"></div>
+   <div class="scroll" style="max-height:44vh;margin-top:8px"><table class="t" id="measT"></table></div><div class="hint" id="measMore"></div></div>
+  <div class="stack">
+   <div class="card"><h3>Tumour volume formula</h3>
+    <div class="formula">V = 0.5 × L × W²</div>
+    <div class="hint" style="margin:6px 0">The common ellipsoid approximation. L = longest diameter, W = the perpendicular (shorter) diameter, both in mm, giving V in mm³. It assumes the tumour is an ellipsoid whose depth equals its width, which real tumours (irregular, flat, necrotic or ulcerated) only roughly satisfy, and calliper readings include the skin. Treat volumes as relative measures.</div>
+    <div class="grid2"><span class="lbl">Coefficient</span><select id="fk"><option value="ellipsoid">0.5: V = 0.5 × L × W² (ellipsoid approximation, default)</option><option value="spheroid">π/6 ≈ 0.5236: V = π/6 × L × W² (spheroid with two equal short axes)</option><option value="custom">Custom k: V = k × L × W²</option></select>
+     <span class="lbl">Custom k</span><input id="fkc" type="number" step="any" value="0.5" hidden></div>
+    <div class="hint" style="margin-top:6px">Rows that give a volume directly (no L and W) are used as entered and labelled “entered”.</div></div>
+   <div class="card"><h3>Baseline day</h3><div class="grid2"><span class="lbl">Baseline = study day</span><input id="baseDay" type="number" value="0"></div>
+    <div class="hint" style="margin-top:6px">Volume and weight on this day are the 100 % reference for % change. If an animal has no measurement on that day, the animal list baseline (when it is a volume or weight) or its earliest measurement is used and noted.</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="pane" id="growth">
+ <div class="row"><span class="lbl">Show</span><select id="gMetric"><option value="vol">Tumour volume (mm³)</option><option value="rel">Volume relative to baseline (%)</option><option value="dia">Longest diameter (mm)</option><option value="wt">Body weight (g)</option><option value="wtchg">Body-weight change (%)</option></select>
+  <span class="lbl">Error bars</span><select id="gErr"><option value="sem">SEM</option><option value="sd">SD</option></select><label class="row" style="gap:4px"><input type="checkbox" id="gLog"> log y-axis</label><button class="btn" id="xGrow">Export growth figure (SVG)</button></div>
+ <div class="cols2">
+  <div class="card"><h3>Group mean ± error</h3><div class="plot" id="growthPlot"></div></div>
+  <div class="card"><h3>Individual animals <span class="r"><select id="sGroup"></select></span></h3><div class="plot" id="spagPlot"></div></div>
+ </div>
+ <div class="hint">Animals that reach an endpoint (or otherwise leave the study) stop contributing, so late group means rest on fewer animals and can drop or flatten because the largest tumours are missing. Check the n in the table; red crosses mark endpoint animals. Error bars appear only where n ≥ 2.</div>
+ <div class="card"><h3>Mean ± error (n) by day</h3><div class="scroll" style="max-height:340px"><table class="t" id="nT"></table></div></div>
+</section>
+
+<section class="pane" id="response">
+ <div class="row"><span class="lbl">Response</span><select id="wMode"><option value="best">Best (lowest) % change in volume from baseline</option><option value="day">% change at a chosen day</option></select><input id="wDay" type="number" value="21" hidden style="width:70px">
+  <span class="lbl">Reference lines (%)</span><input id="wUp" type="number" value="20" style="width:70px"><input id="wDown" type="number" value="-30" style="width:70px"><button class="btn" id="xWater">Export (SVG)</button></div>
+ <div id="waterMiss"></div>
+ <div class="card"><h3>Waterfall: per-animal response</h3><div class="plot" id="waterPlot"></div>
+  <div class="hint" style="margin-top:6px">% change = 100 × (V − V₀) / V₀ with V₀ the baseline volume. “Best” takes the lowest value at any measurement after the baseline day, so an animal that shrank and then regrew keeps its best value. The +20 % / −30 % dashed lines are optional reference levels adapted by convention from clinical RECIST criteria; they are not validated cut-offs for animal models, so change or clear them. Animals whose tumour is large at the baseline or that left the study early have a best response that depends on when they were measured.</div></div>
+</section>
+
+<section class="pane" id="endpoints">
+ <div class="card"><h3>Humane-endpoint limits <span class="hint">(your approved protocol's values; nothing is assumed)</span></h3>
+  <div class="grid2" style="grid-template-columns:auto 130px auto 1fr"><span class="lbl">Tumour volume ≥ (mm³)</span><input id="lVol" type="number" step="any" placeholder="not set"><span class="lbl">Longest diameter ≥ (mm)</span><input id="lDia" type="number" step="any" placeholder="not set">
+   <span class="lbl">Body-weight loss ≥ (%)</span><input id="lWt" type="number" step="any" placeholder="not set"><span class="lbl">“Approaching” at (% of limit)</span><input id="lWarn" type="number" value="80"></div>
+  <div class="hint" style="margin-top:6px">A criterion is only applied when you enter a value. Weight loss is measured from the baseline-day weight. An animal is flagged on the first measurement that meets any criterion. “Approaching” uses the latest measurement; 80 % is just a starting point for how early to warn, not a welfare standard. This page supports monitoring; it does not replace your institution's procedures or the judgement of the responsible person.</div></div>
+ <div id="endBanner"></div>
+ <div class="card"><h3>Monitor: latest status of every animal</h3><div class="scroll" style="max-height:60vh"><table class="t" id="endT"></table></div></div>
+</section>
+
+<section class="pane" id="survival">
+ <div class="cols">
+  <div class="card"><h3>Kaplan–Meier: time to humane endpoint <span class="r"><button class="btn sm" id="xKMsvg">SVG</button></span></h3><div class="plot" id="kmPlot"></div>
+   <div class="scroll"><table class="t" id="riskT"></table></div></div>
+  <div class="stack"><div class="card"><h3>Summary</h3><div class="scroll"><table class="t" id="kmT"></table></div><div id="lrOut" style="margin-top:8px"></div>
+   <div class="hint" style="margin-top:8px">Event = first measurement that meets a set endpoint criterion; animals without one are censored at their last measurement. The true crossing lies between that measurement and the one before, so times are as coarse as your measuring interval. Calculations use the log-rank and Kaplan–Meier routines already in BioWorkbench (<code>STATS.kaplanMeier</code>, <code>STATS.logrank</code>). Median = first time the curve reaches 0.5 or below. Set endpoint limits first; with none set there are no events.</div></div></div>
+ </div>
+ <div class="card"><h3>Per-animal basis and overrides</h3><div class="hint" style="margin-bottom:6px">Use an override when an animal was removed for a reason unrelated to the tumour (censor it) or reached an endpoint that is not in the measurements (event).</div><div class="scroll" style="max-height:50vh"><table class="t" id="ovT"></table></div></div>
+</section>
+
+<section class="pane" id="export">
+ <div class="card"><h3>Export</h3>
+  <div class="row" style="flex-wrap:wrap"><button class="btn" id="xAlloc">Allocation (CSV)</button><button class="btn" id="xMeas">Measurements with volumes and flags (CSV)</button><button class="btn" id="xSum">Per-animal summary (CSV)</button><button class="btn" id="xKM">Kaplan–Meier table (CSV)</button><button class="btn act" id="xRep">Printable report (HTML)</button></div>
+  <div class="row" style="flex-wrap:wrap;margin-top:8px"><button class="btn" id="xSave">Save study (.json)</button><button class="btn" id="xOpen">Open saved study</button></div>
+  <div class="hint" style="margin-top:8px">The study is also kept in this browser automatically (local storage on this computer only). Use Save study or the BioWorkbench backup page for a copy you control.</div></div>
+ <div class="card"><h3>Notes (included in the report)</h3><textarea id="notes" style="min-height:100px"></textarea></div>
+</section>
+
+<section class="pane method" id="method"><div class="card">
+ <h2>Method, formulas and limits</h2>
+ <h3>Allocation</h3>
+ <ul><li>Random numbers come from a seeded 32-bit generator (mulberry32) with Fisher–Yates shuffling, so the same seed, animal list order, group-name order and method give the same allocation. The record stores the seed, method and a fingerprint of the ID→group list. A text seed is turned into a number by a hash.</li>
+  <li>Stratified blocks: sort by baseline (ties by list order), cut into consecutive blocks of size = number of groups, shuffle the group order inside each block. If the number of animals is not a multiple of the group number, the left-over animals go to the least-filled groups chosen at random. Optional extra strata (for example sex) are blocked separately.</li>
+  <li>Group sizes are equal (±1) for stratified and equal-size simple randomisation. The independent draw gives unequal sizes by design.</li>
+  <li>No hypothesis test of baseline balance is offered: after randomisation, differences are due to chance, so a p-value does not tell you whether the groups are usable. Look at the means, SDs and the dot plot. If you are unhappy with the balance, decide that rule before looking (pre-specify it) rather than re-drawing until the numbers look good.</li>
+  <li>Blinding, concealment of allocation, sample-size and power calculations are outside this tool.</li></ul>
+ <h3>Tumour volume</h3>
+ <ul><li><code>V = 0.5 × L × W²</code> (ellipsoid approximation; L longest, W perpendicular diameter, mm → mm³). Alternatives offered are labelled: π/6 × L × W² and a user-chosen k. The 0.5 and π/6 forms differ by about 4.7 %.</li><li>% of baseline = 100 × V / V₀. Weight change = 100 × (W − W₀) / W₀.</li></ul>
+ <h3>Curves and responses</h3>
+ <ul><li>Group curves are the mean (and SEM = SD/√n, or SD) of the animals measured on each day. No imputation (no last-observation-carried-forward) is done, so animals that leave the study simply stop contributing; this is informative dropout and can bias late means.</li><li>Best response = lowest % change from baseline at any later measurement; the waterfall sorts animals from highest to lowest.</li></ul>
+ <h3>Time to endpoint</h3>
+ <ul><li>Kaplan–Meier estimator and log-rank test from <code>assets/stats.js</code>. For more than two groups a global log-rank test and Bonferroni-adjusted pairwise log-rank tests are shown. The hazard ratio for two groups is the observed/expected approximation, not a Cox regression estimate.</li><li>Endpoint times are interval-censored (known only to the measurement interval) but are analysed as exact. With few events (as is common), medians and p-values are unstable.</li></ul>
+ <h3>Not implemented</h3>
+ <ul><li>Tumour growth inhibition (%TGI), mixed-effects or repeated-measures statistics for growth curves (analyse these in Graph Studio or a statistics package; see the Statistics Advisor), power calculations, Cox regression, and calliper-versus-imaging comparison.</li><li>Tested on synthetic data only, with the numerical code checked against hand-calculated examples; no real study data have been used.</li></ul>
+</div></section>
+
+<div class="copyright" style="padding:6px 16px;border-top:1px solid var(--line)">© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved</div>
+<script data-src="assets/core.js">
+/* BioWorkbench core helpers — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function (G) {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function el(t, a = {}, kids = []) {
+    const n = document.createElement(t);
+    for (const k in a) {
+      const v = a[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of [].concat(kids)) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : String(c));
+    return n;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function fmt(v, d = 3) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    if (a !== 0 && (a >= 1e6 || a < 1e-3)) return v.toExponential(Math.max(1, d - 1));
+    return (+v.toFixed(d)).toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+  const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "<0.0001" : p.toFixed(4);
+  const stars = p => p < 1e-4 ? "****" : p < 1e-3 ? "***" : p < .01 ? "**" : p < .05 ? "*" : "ns";
+
+  function toast(msg, ms = 2200) {
+    const t = el("div", { class: "toast", text: msg }); document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function modal(title, body, actions = [], opts = {}) {
+    const m = el("div", { class: "mask" });
+    const close = () => { m.remove(); opts.onclose && opts.onclose(); };
+    m.addEventListener("mousedown", e => { if (e.target === m) close(); });
+    const box = el("div", { class: "modal", style: { width: opts.width || "auto" } }, [
+      el("header", {}, [el("h2", { text: title }), el("button", { class: "btn ghost sm", text: "✕", onclick: close, "aria-label": "Close" })]),
+      el("div", { class: "body" }, body),
+      el("footer", {}, actions.concat(el("button", { class: "btn", text: "Close", onclick: close })))
+    ]);
+    m.append(box); document.body.append(m);
+    m.close = close; return m;
+  }
+  /* sandboxed viewers block downloads: try a real download, and always offer copy / preview */
+  function saveText(text, filename, mime = "text/plain") {
+    const ta = el("textarea", { style: { minHeight: "260px" } }); ta.value = text;
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => tryDownload(new Blob([text], { type: mime }), filename) });
+    const cp = el("button", { class: "btn", text: "Copy", onclick: () => copyText(text, cp) });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "Download the file, or copy the text if downloads are blocked where this page is open." }), ta], [cp, dl], { width: "760px" });
+  }
+  function saveImage(dataUrl, filename) {
+    const img = el("img", { src: dataUrl, style: { maxWidth: "100%", maxHeight: "60vh", border: "1px solid var(--line)", background: "#fff" } });
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => fetch(dataUrl).then(r => r.blob()).then(b => tryDownload(b, filename)) });
+    const cp = el("button", { class: "btn", text: "Copy image", onclick: async () => {
+      try { const b = await (await fetch(dataUrl)).blob(); await navigator.clipboard.write([new ClipboardItem({ [b.type]: b })]); cp.textContent = "Copied"; }
+      catch (e) { toast("Copy blocked — right-click the image and choose Save image as…"); } } });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "If the download is blocked here, right-click the image → Save image as…" }), img], [cp, dl]);
+  }
+  function tryDownload(blob, filename) {
+    try {
+      const a = el("a", { href: URL.createObjectURL(blob), download: filename });
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { toast("Download blocked here — use Copy instead."); }
+  }
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "Copied"; else toast("Copied"); }
+    catch (e) { toast("Clipboard blocked — select the text and press Ctrl+C."); }
+  }
+
+  /* CSV / TSV */
+  function parseDelimited(text) {
+    text = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const first = text.split("\n")[0] || "";
+    const d = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && first.includes("\t") ? "\t"
+      : (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === d) { row.push(cur); cur = ""; }
+      else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+  const toCSV = rows => rows.map(r => r.map(c => { const s = String(c ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+
+  /* colour maps (shared by imaging modules) */
+  const CMAPS = {
+    Grays: ["#000000", "#ffffff"], Red: ["#000000", "#ff0000"], Green: ["#000000", "#00ff00"], Blue: ["#000000", "#0000ff"],
+    Cyan: ["#000000", "#00ffff"], Magenta: ["#000000", "#ff00ff"], Yellow: ["#000000", "#ffff00"],
+    Fire: ["#000000", "#2a0068", "#7b00a6", "#c3005c", "#f02c00", "#ff8a00", "#ffd400", "#ffffff"],
+    Ice: ["#000000", "#0b1b4a", "#1d4f9c", "#2aa0d8", "#8fe3f2", "#ffffff"],
+    "Yellow Hot": ["#000000", "#7a0000", "#e03c00", "#ffb000", "#ffff60", "#ffffff"],
+    Rainbow: ["#000080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff8000", "#ff0000"],
+    Turbo: ["#30123b", "#4145ab", "#4675ed", "#39a2fc", "#1bcfd4", "#24eca6", "#61fc6c", "#a4fc3b", "#d1e834", "#f3c53a", "#fe9b2d", "#f36315", "#d93806", "#b11901", "#7a0403"],
+    Viridis: ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"],
+    Magma: ["#000004", "#180f3d", "#440f76", "#721f81", "#9e2f7f", "#cd4071", "#f1605d", "#fd9668", "#feca8d", "#fcfdbf"],
+    Inferno: ["#000004", "#1b0c41", "#4a0c6b", "#781c6d", "#a52c60", "#cf4446", "#ed6925", "#fb9b06", "#f7d13d", "#fcffa4"],
+    Plasma: ["#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90", "#cc4778", "#e16462", "#f2844b", "#fca636", "#fcce25"],
+    Jet: ["#00007f", "#0000ff", "#007fff", "#00ffff", "#7fff7f", "#ffff00", "#ff7f00", "#ff0000", "#7f0000"],
+    Thermal: ["#000000", "#3b0f70", "#8c2981", "#de4968", "#fe9f6d", "#fcfdbf"],
+    "Green Fire Blue": ["#000000", "#002a6b", "#0068a8", "#00a3a0", "#3fd27a", "#d6f33b", "#ffffff"],
+    HiLo: "HILO", "Planet Earth": ["#000000", "#002060", "#0060c0", "#00a0a0", "#40c040", "#c0c040", "#c08040", "#ffffff"]
+  };
+  const lutCache = {};
+  function lut(name) {
+    if (lutCache[name]) return lutCache[name];
+    const out = new Uint8Array(256 * 3);
+    let stops = CMAPS[name] || CMAPS.Grays;
+    if (stops === "HILO") stops = CMAPS.Grays;
+    const rgb = stops.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (rgb.length - 1), k = Math.min(rgb.length - 2, Math.floor(t)), f = t - k;
+      for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[k][c] + (rgb[k + 1][c] - rgb[k][c]) * f);
+    }
+    if (CMAPS[name] === "HILO") { out[0] = 0; out[1] = 0; out[2] = 255; out[765] = 255; out[766] = 0; out[767] = 0; }
+    return lutCache[name] = out;
+  }
+  function lutFromHex(hex) {
+    const k = "hex:" + hex; if (lutCache[k]) return lutCache[k];
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const o = new Uint8Array(768); for (let i = 0; i < 256; i++) { o[i * 3] = r * i / 255; o[i * 3 + 1] = g * i / 255; o[i * 3 + 2] = b * i / 255; }
+    return lutCache[k] = o;
+  }
+  function lutGradientCSS(name) {
+    const L = lut(name), s = [];
+    for (let i = 0; i <= 8; i++) { const j = Math.round(i * 255 / 8) * 3; s.push(`rgb(${L[j]},${L[j + 1]},${L[j + 2]})`); }
+    return "linear-gradient(90deg," + s.join(",") + ")";
+  }
+
+  /* file drop helper */
+  function onFileDrop(handler, accept) {
+    let ui = null;
+    addEventListener("dragover", e => { e.preventDefault(); if (!ui) { ui = el("div", { class: "drop", text: "Drop files to open" }); document.body.append(ui); } });
+    addEventListener("dragleave", e => { if (e.relatedTarget === null && ui) { ui.remove(); ui = null; } });
+    addEventListener("drop", e => { e.preventDefault(); if (ui) { ui.remove(); ui = null; }
+      const fs = [...e.dataTransfer.files].filter(f => !accept || accept.test(f.name)); if (fs.length) handler(fs); });
+  }
+  function pickFiles(accept, multiple = true) {
+    return new Promise(res => {
+      const i = el("input", { type: "file", accept, multiple: multiple || null, style: { display: "none" } });
+      i.onchange = () => { res([...i.files]); i.remove(); };
+      document.body.append(i); i.click();
+    });
+  }
+
+  /* tabs: .tab[data-pane] + .pane#id ; location hash support for deep links */
+  function bindTabs(root = document, onChange) {
+    const tabs = $$(".tab[data-pane]", root);
+    const show = id => {
+      tabs.forEach(t => t.classList.toggle("on", t.dataset.pane === id));
+      $$(".pane", root).forEach(p => p.classList.toggle("on", p.id === id));
+      onChange && onChange(id);
+    };
+    tabs.forEach(t => t.addEventListener("click", () => { show(t.dataset.pane); try { history.replaceState(null, "", "#" + t.dataset.pane); } catch (e) {} }));
+    const h = (location.hash || "").slice(1);
+    show(tabs.some(t => t.dataset.pane === h) ? h : tabs[0] && tabs[0].dataset.pane);
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (tabs.some(t => t.dataset.pane === k)) show(k); });
+    return show;
+  }
+
+
+  /* light deterrent against casual copying of the interface; © 2026 Dr. Maynak Pal */
+  document.addEventListener("contextmenu", e => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bw:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  G.BW = { $, $$, el, esc, fmt, fmtP, stars, toast, modal, saveText, saveImage, tryDownload, copyText,
+    parseDelimited, toCSV, CMAPS, lut, lutFromHex, lutGradientCSS, onFileDrop, pickFiles, bindTabs, store,
+    COPY: "© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved" };
+})(window);
+
+</script>
+<script data-src="assets/stats.js">
+/* BioWorkbench statistics library — © 2026 Dr. Maynak Pal. All rights reserved.
+   Distributions, hypothesis tests, post-hoc comparisons, survival and Levenberg–Marquardt fitting. */
+"use strict";
+(function (G) {
+const ST = {};
+/* ---------- special functions ---------- */
+function gammaln(x) { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, .1208650973866179e-2, -.5395239384953e-5];
+  let y = x, t = x + 5.5; t -= (x + .5) * Math.log(t); let s = 1.000000000190015; for (const k of c) s += k / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+function betacf(a, b, x) { let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+  for (let m = 1; m <= 300; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-14) break; } return h; }
+function ibeta(x, a, b) { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
+function gammp(a, x) { if (x <= 0) return 0; if (x < a + 1) { let ap = a, s = 1 / a, d = s; for (let n = 0; n < 500; n++) { ap++; d *= x / ap; s += d; if (Math.abs(d) < Math.abs(s) * 1e-15) break; } return s * Math.exp(-x + a * Math.log(x) - gammaln(a)); }
+  let b = x + 1 - a, c = 1e300, d = 1 / b, h = d; for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-15) break; }
+  return 1 - Math.exp(-x + a * Math.log(x) - gammaln(a)) * h; }
+const erf = x => { const t = 1 / (1 + .5 * Math.abs(x)), y = 1 - t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (.37409196 + t * (.09678418 + t * (-.18628806 + t * (.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-.82215223 + t * .17087277))))))))); return x >= 0 ? y : -y; };
+ST.normCdf = z => .5 * (1 + erf(z / Math.SQRT2));
+ST.normInv = p => { if (p <= 0) return -Infinity; if (p >= 1) return Infinity; const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572], c = [-.007784894002430293, -.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [.007784695709041462, .3224671290700398, 2.445134137142996, 3.754408661907416];
+  const q = p < .02425 ? Math.sqrt(-2 * Math.log(p)) : p > 1 - .02425 ? Math.sqrt(-2 * Math.log(1 - p)) : null;
+  if (q === null) { const r = (p - .5), s = r * r; return (((((a[0] * s + a[1]) * s + a[2]) * s + a[3]) * s + a[4]) * s + a[5]) * r / (((((b[0] * s + b[1]) * s + b[2]) * s + b[3]) * s + b[4]) * s + 1); }
+  const v = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); return p < .5 ? v : -v; };
+ST.tCdf = (t, df) => { const x = df / (df + t * t), p = .5 * ibeta(x, df / 2, .5); return t > 0 ? 1 - p : p; };
+ST.tP2 = (t, df) => Math.min(1, ibeta(df / (df + t * t), df / 2, .5));
+ST.tInv = (p, df) => { let lo = -1e3, hi = 1e3; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; ST.tCdf(m, df) < p ? lo = m : hi = m; } return (lo + hi) / 2; };
+ST.fP = (F, d1, d2) => F <= 0 ? 1 : ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2);
+ST.chiP = (x, k) => 1 - gammp(k / 2, x / 2);
+/* studentized range p-value: jStat if loaded, else Bonferroni-equivalent bound */
+ST.tukeyP = (q, k, df) => { try { if (G.jStat && jStat.tukey) return Math.max(0, Math.min(1, 1 - jStat.tukey.cdf(q, k, df))); } catch (e) {} const pairs = k * (k - 1) / 2; return Math.min(1, pairs * ST.tP2(q / Math.SQRT2, df)); };
+
+/* ---------- descriptive ---------- */
+const sum = a => a.reduce((s, v) => s + v, 0), mean = a => sum(a) / a.length;
+const variance = a => { const m = mean(a); return a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1); };
+const sd = a => Math.sqrt(variance(a));
+const quant = (a, p) => { const s = a.slice().sort((x, y) => x - y), i = (s.length - 1) * p, l = Math.floor(i); return s[l] + (s[Math.ceil(i)] - s[l]) * (i - l); };
+Object.assign(ST, { sum, mean, variance, sd, quant, sem: a => sd(a) / Math.sqrt(a.length) });
+ST.describe = a => { const n = a.length, m = mean(a), s = n > 1 ? sd(a) : NaN, se = s / Math.sqrt(n), tc = n > 1 ? ST.tInv(.975, n - 1) : NaN;
+  const sk = n > 2 ? a.reduce((x, v) => x + ((v - m) / s) ** 3, 0) * n / ((n - 1) * (n - 2)) : NaN;
+  return { n, mean: m, sd: s, sem: se, ci95: [m - tc * se, m + tc * se], median: quant(a, .5), q1: quant(a, .25), q3: quant(a, .75), min: Math.min(...a), max: Math.max(...a), cv: 100 * s / m, skew: sk, geomean: a.every(v => v > 0) ? Math.exp(mean(a.map(Math.log))) : NaN }; };
+
+/* ---------- Shapiro–Wilk (Royston 1995) ---------- */
+ST.shapiro = x => {
+  const n = x.length; if (n < 3) return { W: NaN, p: NaN }; const s = x.slice().sort((a, b) => a - b), m = [], nn = n;
+  for (let i = 1; i <= n; i++) m.push(ST.normInv((i - .375) / (n + .25)));
+  const ssm = sum(m.map(v => v * v)), u = 1 / Math.sqrt(n), a = new Array(n);
+  const poly = (c, v) => c.reduce((r, k, i) => r + k * v ** i, 0);
+  const an = poly([0, .221157, -.147981, -2.071190, 4.434685, -2.706056].map((k, i) => i ? k : 0), u) + m[n - 1] / Math.sqrt(ssm);
+  if (n === 3) { a[0] = -Math.SQRT1_2; a[2] = Math.SQRT1_2; a[1] = 0; }
+  else { let phi, an1 = null;
+    if (n > 5) { an1 = poly([0, .042981, -.293762, -1.752461, 5.682633, -3.582633].map((k, i) => i ? k : 0), u) + m[n - 2] / Math.sqrt(ssm);
+      phi = (ssm - 2 * m[n - 1] ** 2 - 2 * m[n - 2] ** 2) / (1 - 2 * an ** 2 - 2 * an1 ** 2); }
+    else phi = (ssm - 2 * m[n - 1] ** 2) / (1 - 2 * an ** 2);
+    for (let i = 0; i < n; i++) a[i] = m[i] / Math.sqrt(phi);
+    a[n - 1] = an; a[0] = -an; if (an1 !== null) { a[n - 2] = an1; a[1] = -an1; } }
+  const mu = mean(s); let num = 0; for (let i = 0; i < n; i++) num += a[i] * s[i]; const W = Math.min(1, num * num / s.reduce((r, v) => r + (v - mu) ** 2, 0));
+  let p;
+  if (n === 3) p = Math.max(0, 6 / Math.PI * (Math.asin(Math.sqrt(W)) - Math.asin(Math.sqrt(.75))));
+  else if (n <= 11) { const g = -2.273 + .459 * nn, mm = .544 - .39978 * nn + .025054 * nn * nn - .0006714 * nn ** 3, ss = Math.exp(1.3822 - .77857 * nn + .062767 * nn * nn - .0020322 * nn ** 3); const w = -Math.log(g - Math.log(1 - W)); p = 1 - ST.normCdf((w - mm) / ss); }
+  else { const ln = Math.log(nn), mm = -1.5861 - .31082 * ln - .083751 * ln * ln + .0038915 * ln ** 3, ss = Math.exp(-.4803 - .082676 * ln + .0030302 * ln * ln); p = 1 - ST.normCdf((Math.log(1 - W) - mm) / ss); }
+  return { W, p: Math.max(0, Math.min(1, p)) };
+};
+
+/* ---------- two-group tests ---------- */
+ST.ttest = (a, b, welch) => { const na = a.length, nb = b.length, ma = mean(a), mb = mean(b), va = variance(a), vb = variance(b);
+  let t, df, se; if (welch) { se = Math.sqrt(va / na + vb / nb); t = (ma - mb) / se; df = (va / na + vb / nb) ** 2 / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1)); }
+  else { const sp = ((na - 1) * va + (nb - 1) * vb) / (na + nb - 2); se = Math.sqrt(sp * (1 / na + 1 / nb)); t = (ma - mb) / se; df = na + nb - 2; }
+  const tc = ST.tInv(.975, df), d = (ma - mb) / Math.sqrt(((na - 1) * va + (nb - 1) * vb) / (na + nb - 2));
+  return { t, df, p: ST.tP2(t, df), diff: ma - mb, ci: [ma - mb - tc * se, ma - mb + tc * se], cohenD: d }; };
+ST.paired = (a, b) => { const d = a.map((v, i) => v - b[i]).filter(Number.isFinite), n = d.length, m = mean(d), se = sd(d) / Math.sqrt(n), t = m / se, tc = ST.tInv(.975, n - 1); return { t, df: n - 1, p: ST.tP2(t, n - 1), diff: m, ci: [m - tc * se, m + tc * se] }; };
+ST.oneSample = (a, mu = 0) => { const n = a.length, se = sd(a) / Math.sqrt(n), t = (mean(a) - mu) / se; return { t, df: n - 1, p: ST.tP2(t, n - 1) }; };
+function ranks(vals) { const o = vals.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = new Array(vals.length); let ties = 0;
+  for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; const rk = (i + j) / 2 + 1, t = j - i + 1; if (t > 1) ties += t ** 3 - t; for (let k = i; k <= j; k++) r[o[k][1]] = rk; i = j + 1; } return { r, ties }; }
+ST.mannWhitney = (a, b) => { const { r, ties } = ranks(a.concat(b)), na = a.length, nb = b.length, Ra = sum(r.slice(0, na)), U = Ra - na * (na + 1) / 2, mu = na * nb / 2, N = na + nb;
+  const s = Math.sqrt(na * nb / 12 * ((N + 1) - ties / (N * (N - 1)))), z = (Math.abs(U - mu) - .5) / s; return { U: Math.min(U, na * nb - U), z, p: Math.min(1, 2 * (1 - ST.normCdf(z))) }; };
+ST.wilcoxon = (a, b) => { const d = a.map((v, i) => v - b[i]).filter(v => v !== 0 && Number.isFinite(v)), n = d.length, { r, ties } = ranks(d.map(Math.abs)); let Wp = 0; d.forEach((v, i) => { if (v > 0) Wp += r[i]; });
+  const mu = n * (n + 1) / 4, s = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24 - ties / 48), z = (Math.abs(Wp - mu) - .5) / s; return { W: Wp, n, z, p: Math.min(1, 2 * (1 - ST.normCdf(z))) }; };
+
+/* ---------- ANOVA family ---------- */
+ST.anova1 = groups => { const all = groups.flat(), gm = mean(all), k = groups.length, N = all.length;
+  const ssb = sum(groups.map(g => g.length * (mean(g) - gm) ** 2)), ssw = sum(groups.map(g => { const m = mean(g); return sum(g.map(v => (v - m) ** 2)); }));
+  const dfb = k - 1, dfw = N - k, F = (ssb / dfb) / (ssw / dfw); return { F, dfb, dfw, p: ST.fP(F, dfb, dfw), msw: ssw / dfw, ssb, ssw, eta2: ssb / (ssb + ssw) }; };
+ST.tukey = (groups, names) => { const A = ST.anova1(groups), out = []; for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) {
+  const d = mean(groups[i]) - mean(groups[j]), se = Math.sqrt(A.msw / 2 * (1 / groups[i].length + 1 / groups[j].length)), q = Math.abs(d) / se;
+  out.push({ a: names[i], b: names[j], i, j, diff: d, q, p: ST.tukeyP(q, groups.length, A.dfw) }); } return out; };
+ST.bonferroni = (groups, names) => { const A = ST.anova1(groups), m = groups.length * (groups.length - 1) / 2, out = [];
+  for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) { const d = mean(groups[i]) - mean(groups[j]), se = Math.sqrt(A.msw * (1 / groups[i].length + 1 / groups[j].length)), t = d / se;
+    out.push({ a: names[i], b: names[j], i, j, diff: d, t, p: Math.min(1, m * ST.tP2(t, A.dfw)) }); } return out; };
+ST.dunnettLike = (groups, names) => { const A = ST.anova1(groups), m = groups.length - 1, out = []; // Šidák-adjusted comparisons vs control
+  for (let j = 1; j < groups.length; j++) { const d = mean(groups[j]) - mean(groups[0]), se = Math.sqrt(A.msw * (1 / groups[0].length + 1 / groups[j].length)), t = d / se, p1 = ST.tP2(t, A.dfw);
+    out.push({ a: names[0], b: names[j], i: 0, j, diff: d, t, p: 1 - Math.pow(1 - p1, m) }); } return out; };
+ST.welchAnova = groups => { const k = groups.length, w = groups.map(g => g.length / variance(g)), W = sum(w), mw = sum(groups.map((g, i) => w[i] * mean(g))) / W;
+  const A = sum(groups.map((g, i) => w[i] * (mean(g) - mw) ** 2)) / (k - 1), lam = sum(groups.map((g, i) => (1 - w[i] / W) ** 2 / (g.length - 1)));
+  const F = A / (1 + 2 * (k - 2) / (k * k - 1) * lam), df2 = (k * k - 1) / (3 * lam); return { F, df1: k - 1, df2, p: ST.fP(F, k - 1, df2) }; };
+ST.kruskal = (groups, names) => { const all = groups.flat(), N = all.length, { r, ties } = ranks(all); let o = 0; const R = groups.map(g => { const s = r.slice(o, o + g.length); o += g.length; return s; });
+  let H = 12 / (N * (N + 1)) * sum(R.map(x => sum(x) ** 2 / x.length)) - 3 * (N + 1); H /= 1 - ties / (N ** 3 - N);
+  const k = groups.length, m = k * (k - 1) / 2, posthoc = [];
+  for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) { const d = mean(R[i]) - mean(R[j]), se = Math.sqrt((N * (N + 1) / 12 - ties / (12 * (N - 1))) * (1 / R[i].length + 1 / R[j].length)), z = d / se;
+    posthoc.push({ a: names[i], b: names[j], i, j, z, p: Math.min(1, m * 2 * (1 - ST.normCdf(Math.abs(z)))) }); }
+  return { H, df: k - 1, p: ST.chiP(H, k - 1), posthoc }; };
+ST.anova2 = (y, f1, f2) => { // general (possibly unbalanced) two-way ANOVA via sequential (type I) sums of squares on dummy-coded OLS
+  const L1 = [...new Set(f1)], L2 = [...new Set(f2)], n = y.length;
+  const design = (inc1, inc2, inter) => y.map((_, i) => { const r = [1]; if (inc1) L1.slice(1).forEach(l => r.push(f1[i] === l ? 1 : 0)); if (inc2) L2.slice(1).forEach(l => r.push(f2[i] === l ? 1 : 0));
+    if (inter) L1.slice(1).forEach(a => L2.slice(1).forEach(b => r.push(f1[i] === a && f2[i] === b ? 1 : 0))); return r; });
+  const rss = X => { const b = ST.ols(X, y); return y.reduce((s, v, i) => s + (v - X[i].reduce((t, x, k) => t + x * b[k], 0)) ** 2, 0); };
+  const r0 = rss(design(0, 0, 0)), r1 = rss(design(1, 0, 0)), r2 = rss(design(1, 1, 0)), r3 = rss(design(1, 1, 1));
+  const dfA = L1.length - 1, dfB = L2.length - 1, dfAB = dfA * dfB, dfE = n - L1.length * L2.length, mse = r3 / dfE;
+  const row = (ss, df) => ({ ss, df, F: ss / df / mse, p: ST.fP(ss / df / mse, df, dfE) });
+  return { A: row(r0 - r1, dfA), B: row(r1 - r2, dfB), AB: row(r2 - r3, dfAB), E: { ss: r3, df: dfE }, L1, L2 }; };
+ST.ols = (X, y) => { const p = X[0].length, XtX = Array.from({ length: p }, () => new Array(p).fill(0)), Xty = new Array(p).fill(0);
+  X.forEach((r, i) => { for (let a = 0; a < p; a++) { Xty[a] += r[a] * y[i]; for (let b = 0; b < p; b++) XtX[a][b] += r[a] * r[b]; } }); const inv = ST.inv(XtX); return inv ? inv.map(r => r.reduce((s, v, k) => s + v * Xty[k], 0)) : new Array(p).fill(0); };
+ST.inv = M => { const n = M.length, A = M.map((r, i) => r.concat(Array.from({ length: n }, (_, j) => +(i === j)))); for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+  if (Math.abs(A[p][c]) < 1e-14) return null; [A[c], A[p]] = [A[p], A[c]]; const d = A[c][c]; for (let j = 0; j < 2 * n; j++) A[c][j] /= d; for (let r = 0; r < n; r++) if (r !== c) { const f = A[r][c]; if (f) for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[c][j]; } } return A.map(r => r.slice(n)); };
+
+/* ---------- correlation & regression ---------- */
+ST.pearson = (x, y) => { const n = x.length, mx = mean(x), my = mean(y); let a = 0, b = 0, c = 0; for (let i = 0; i < n; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; c += (y[i] - my) ** 2; }
+  const r = a / Math.sqrt(b * c), t = r * Math.sqrt((n - 2) / (1 - r * r)), z = Math.atanh(r), se = 1 / Math.sqrt(n - 3); return { r, n, p: ST.tP2(t, n - 2), ci: [Math.tanh(z - 1.96 * se), Math.tanh(z + 1.96 * se)] }; };
+ST.spearman = (x, y) => { const p = ST.pearson(ranks(x).r, ranks(y).r); return { rho: p.r, n: p.n, p: p.p }; };
+ST.linreg = (x, y) => { const n = x.length, mx = mean(x), my = mean(y); let sxx = 0, sxy = 0; for (let i = 0; i < n; i++) { sxx += (x[i] - mx) ** 2; sxy += (x[i] - mx) * (y[i] - my); }
+  const b = sxy / sxx, a = my - b * mx, res = y.map((v, i) => v - a - b * x[i]), s2 = sum(res.map(r => r * r)) / (n - 2), seb = Math.sqrt(s2 / sxx), sea = Math.sqrt(s2 * (1 / n + mx * mx / sxx));
+  const sst = sum(y.map(v => (v - my) ** 2)), r2 = 1 - sum(res.map(r => r * r)) / sst, t = b / seb, tc = ST.tInv(.975, n - 2);
+  return { slope: b, intercept: a, seSlope: seb, seInt: sea, r2, p: ST.tP2(t, n - 2), n, ciSlope: [b - tc * seb, b + tc * seb], s: Math.sqrt(s2), xint: -a / b }; };
+
+/* ---------- counts ---------- */
+ST.chi2x2 = (a, b, c, d) => { const n = a + b + c + d, chi = n * (a * d - b * c) ** 2 / ((a + b) * (c + d) * (a + c) * (b + d));
+  const lf = k => gammaln(k + 1), hyp = x => Math.exp(lf(a + b) + lf(c + d) + lf(a + c) + lf(b + d) - lf(n) - lf(x) - lf(a + b - x) - lf(a + c - x) - lf(d - a + x));
+  const p0 = hyp(a); let pf = 0; for (let x = Math.max(0, a - d); x <= Math.min(a + b, a + c); x++) { const px = hyp(x); if (px <= p0 * (1 + 1e-7)) pf += px; }
+  return { chi, p: ST.chiP(chi, 1), fisherP: Math.min(1, pf), OR: (a * d) / (b * c) }; };
+
+/* ---------- survival ---------- */
+ST.kaplanMeier = (t, e) => { const idx = t.map((_, i) => i).sort((i, j) => t[i] - t[j]); let atRisk = t.length, S = 1; const pts = [{ t: 0, S: 1, n: atRisk }], cens = [];
+  for (let k = 0; k < idx.length;) { const tt = t[idx[k]]; let d = 0, c = 0; while (k < idx.length && t[idx[k]] === tt) { e[idx[k]] ? d++ : c++; k++; }
+    if (d) { S *= 1 - d / atRisk; pts.push({ t: tt, S, n: atRisk, d }); } if (c) cens.push({ t: tt, S }); atRisk -= d + c; }
+  const med = pts.find(p => p.S <= .5); return { pts, cens, median: med ? med.t : NaN }; };
+ST.logrank = (t, e, g) => { const L = [...new Set(g)], times = [...new Set(t.filter((_, i) => e[i]))].sort((a, b) => a - b), k = L.length;
+  const O = new Array(k).fill(0), E = new Array(k).fill(0), V = Array.from({ length: k }, () => new Array(k).fill(0));
+  for (const tt of times) { const n = L.map(l => t.filter((v, i) => g[i] === l && v >= tt).length), d = L.map(l => t.filter((v, i) => g[i] === l && v === tt && e[i]).length), N = sum(n), D = sum(d);
+    if (N < 2) continue; for (let i = 0; i < k; i++) { O[i] += d[i]; E[i] += D * n[i] / N; for (let j = 0; j < k; j++) V[i][j] += D * (N - D) / (N - 1) * n[i] / N * ((i === j ? 1 : 0) - n[j] / N); } }
+  const dd = O.slice(0, k - 1).map((o, i) => o - E[i]), Vs = V.slice(0, k - 1).map(r => r.slice(0, k - 1)), Vi = ST.inv(Vs); let chi = 0;
+  if (Vi) for (let i = 0; i < k - 1; i++) for (let j = 0; j < k - 1; j++) chi += dd[i] * Vi[i][j] * dd[j];
+  return { chi, df: k - 1, p: ST.chiP(chi, k - 1), O, E, groups: L, HR: k === 2 ? (O[1] / E[1]) / (O[0] / E[0]) : NaN }; };
+
+/* ---------- power ---------- */
+ST.sampleSize = (d, alpha = .05, power = .8) => { let n = 2; for (; n < 100000; n++) { const df = 2 * n - 2, tc = ST.tInv(1 - alpha / 2, df), ncp = d * Math.sqrt(n / 2); if (1 - ST.normCdf(tc - ncp) >= power) break; } return n; };
+
+/* ---------- nonlinear fitting (Levenberg–Marquardt) ---------- */
+ST.EQ = {
+  "Dose–response: 4PL (log[agonist] vs response)": { f: (x, [b, t, lec, h]) => b + (t - b) / (1 + Math.pow(10, (lec - x) * h)), p: ["Bottom", "Top", "LogEC50", "HillSlope"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), 1], eq: "Y = Bottom + (Top−Bottom)/(1+10^((LogEC50−X)·Hill))", ec: 2 },
+  "Dose–response: 4PL inhibitor (log[inhibitor] vs response)": { f: (x, [b, t, lic, h]) => b + (t - b) / (1 + Math.pow(10, (x - lic) * h)), p: ["Bottom", "Top", "LogIC50", "HillSlope"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), 1], eq: "Y = Bottom + (Top−Bottom)/(1+10^((X−LogIC50)·Hill))", ec: 2 },
+  "Dose–response: 4PL on concentration (X not logged)": { f: (x, [b, t, ic, h]) => b + (t - b) / (1 + Math.pow(Math.max(x, 1e-300) / Math.abs(ic), h)), p: ["Bottom", "Top", "IC50", "HillSlope"], init: (x, y) => [Math.min(...y), Math.max(...y), Math.pow(10, ST.mid(x.map(v => Math.log10(Math.max(v, 1e-12))), y)), 1], eq: "Y = Bottom + (Top−Bottom)/(1+(X/IC50)^Hill)" },
+  "Dose–response: 3PL (Hill = 1)": { f: (x, [b, t, l]) => b + (t - b) / (1 + Math.pow(10, l - x)), p: ["Bottom", "Top", "LogEC50"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y)], eq: "Y = Bottom + (Top−Bottom)/(1+10^(LogEC50−X))", ec: 2 },
+  "Dose–response: 5PL asymmetric": { f: (x, [b, t, l, h, s]) => b + (t - b) / Math.pow(1 + Math.pow(10, (l - x) * h), s), p: ["Bottom", "Top", "LogXb", "HillSlope", "S"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), 1, 1], eq: "Y = Bottom + (Top−Bottom)/(1+10^((LogXb−X)·Hill))^S" },
+  "Michaelis–Menten": { f: (x, [v, k]) => v * x / (k + x), p: ["Vmax", "Km"], init: (x, y) => [Math.max(...y) * 1.2, ST.median(x)], eq: "Y = Vmax·X/(Km+X)" },
+  "Substrate inhibition": { f: (x, [v, k, ki]) => v * x / (k + x * (1 + x / ki)), p: ["Vmax", "Km", "Ki"], init: (x, y) => [Math.max(...y) * 1.5, ST.median(x), Math.max(...x)], eq: "Y = Vmax·X/(Km+X(1+X/Ki))" },
+  "Allosteric sigmoidal (Hill kinetics)": { f: (x, [v, k, h]) => v * Math.pow(x, h) / (Math.pow(k, h) + Math.pow(x, h)), p: ["Vmax", "Khalf", "h"], init: (x, y) => [Math.max(...y), ST.median(x), 1], eq: "Y = Vmax·X^h/(Khalf^h+X^h)" },
+  "One-site binding (specific)": { f: (x, [bm, kd]) => bm * x / (kd + x), p: ["Bmax", "Kd"], init: (x, y) => [Math.max(...y) * 1.2, ST.median(x)], eq: "Y = Bmax·X/(Kd+X)" },
+  "One-site binding (total = specific + NS)": { f: (x, [bm, kd, ns, bg]) => bm * x / (kd + x) + ns * x + bg, p: ["Bmax", "Kd", "NS", "Background"], init: (x, y) => [Math.max(...y), ST.median(x), 0, Math.min(...y)], eq: "Y = Bmax·X/(Kd+X) + NS·X + Background" },
+  "One-phase exponential decay": { f: (x, [y0, pl, k]) => (y0 - pl) * Math.exp(-k * x) + pl, p: ["Y0", "Plateau", "K"], init: (x, y) => [y[0], Math.min(...y), 1 / (ST.median(x) || 1)], eq: "Y = (Y0−Plateau)·e^(−K·X) + Plateau", half: 2 },
+  "Two-phase exponential decay": { f: (x, [y0, pl, pf, kf, ks]) => pl + (y0 - pl) * (pf * Math.exp(-kf * x) + (1 - pf) * Math.exp(-ks * x)), p: ["Y0", "Plateau", "FractionFast", "Kfast", "Kslow"], init: (x, y) => [y[0], Math.min(...y), .5, 2 / (ST.median(x) || 1), .2 / (ST.median(x) || 1)], eq: "Y = Plateau + (Y0−Plateau)(F·e^(−Kf·X) + (1−F)·e^(−Ks·X))" },
+  "One-phase association": { f: (x, [y0, pl, k]) => y0 + (pl - y0) * (1 - Math.exp(-k * x)), p: ["Y0", "Plateau", "K"], init: (x, y) => [y[0], Math.max(...y), 1 / (ST.median(x) || 1)], eq: "Y = Y0 + (Plateau−Y0)(1−e^(−K·X))", half: 2 },
+  "Exponential growth": { f: (x, [y0, k]) => y0 * Math.exp(k * x), p: ["Y0", "K"], init: (x, y) => [y[0] || 1, Math.log(Math.max(...y) / (Math.min(...y.filter(v => v > 0)) || 1)) / ((Math.max(...x) - Math.min(...x)) || 1)], eq: "Y = Y0·e^(K·X)", dbl: 1 },
+  "Logistic growth": { f: (x, [y0, ym, k]) => ym * y0 / ((ym - y0) * Math.exp(-k * x) + y0), p: ["Y0", "YM", "K"], init: (x, y) => [Math.max(1e-6, Math.min(...y)), Math.max(...y) * 1.05, 4 / ((Math.max(...x) - Math.min(...x)) || 1)], eq: "Y = YM·Y0/((YM−Y0)e^(−K·X)+Y0)" },
+  "Gompertz growth": { f: (x, [ym, y0, k]) => ym * Math.pow(y0 / ym, Math.exp(-k * x)), p: ["YM", "Y0", "K"], init: (x, y) => [Math.max(...y) * 1.05, Math.max(1e-6, Math.min(...y)), 2 / ((Math.max(...x) - Math.min(...x)) || 1)], eq: "Y = YM·(Y0/YM)^(e^(−K·X))" },
+  "Gaussian peak": { f: (x, [a, m, s, c]) => a * Math.exp(-.5 * ((x - m) / s) ** 2) + c, p: ["Amplitude", "Mean", "SD", "Baseline"], init: (x, y) => { const i = y.indexOf(Math.max(...y)); return [Math.max(...y) - Math.min(...y), x[i], (Math.max(...x) - Math.min(...x)) / 6, Math.min(...y)]; }, eq: "Y = A·e^(−½((X−Mean)/SD)²) + Baseline" },
+  "Lorentzian peak": { f: (x, [a, m, w, c]) => a / (1 + ((x - m) / w) ** 2) + c, p: ["Amplitude", "Center", "HalfWidth", "Baseline"], init: (x, y) => { const i = y.indexOf(Math.max(...y)); return [Math.max(...y) - Math.min(...y), x[i], (Math.max(...x) - Math.min(...x)) / 10, Math.min(...y)]; }, eq: "Y = A/(1+((X−C)/W)²) + Baseline" },
+  "Boltzmann sigmoid": { f: (x, [b, t, v50, s]) => b + (t - b) / (1 + Math.exp((v50 - x) / s)), p: ["Bottom", "Top", "V50", "Slope"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y), (Math.max(...x) - Math.min(...x)) / 10], eq: "Y = Bottom + (Top−Bottom)/(1+e^((V50−X)/Slope))" },
+  "Power law": { f: (x, [a, b]) => a * Math.pow(Math.max(x, 1e-300), b), p: ["A", "B"], init: () => [1, 1], eq: "Y = A·X^B" },
+  "Straight line": { f: (x, [a, b]) => a + b * x, p: ["Intercept", "Slope"], init: (x, y) => [y[0], 0], eq: "Y = Intercept + Slope·X" },
+  "Quadratic": { f: (x, [a, b, c]) => a + b * x + c * x * x, p: ["B0", "B1", "B2"], init: () => [0, 0, 0], eq: "Y = B0 + B1·X + B2·X²" },
+  "Cubic": { f: (x, [a, b, c, d]) => a + b * x + c * x * x + d * x ** 3, p: ["B0", "B1", "B2", "B3"], init: () => [0, 0, 0, 0], eq: "Y = B0 + B1·X + B2·X² + B3·X³" },
+  "PK: one-compartment oral absorption": { f: (x, [d, ka, ke]) => d * ka / (ka - ke) * (Math.exp(-ke * x) - Math.exp(-ka * x)), p: ["Dose/V", "Ka", "Ke"], init: (x, y) => [Math.max(...y) * 2, 1, .1], eq: "C = (D/V)·Ka/(Ka−Ke)·(e^(−Ke·t) − e^(−Ka·t))", half: 2 },
+  "PK: one-compartment IV bolus": { f: (x, [c0, k]) => c0 * Math.exp(-k * x), p: ["C0", "Ke"], init: (x, y) => [Math.max(...y), .1], eq: "C = C0·e^(−Ke·t)", half: 1 },
+  "Competitive binding (one site, log[competitor])": { f: (x, [b, t, li]) => b + (t - b) / (1 + Math.pow(10, x - li)), p: ["Bottom", "Top", "LogIC50"], init: (x, y) => [Math.min(...y), Math.max(...y), ST.mid(x, y)], eq: "Y = Bottom + (Top−Bottom)/(1+10^(X−LogIC50))", ec: 2 }
+};
+ST.median = a => quant(a, .5);
+ST.mid = (x, y) => { const lo = Math.min(...y), hi = Math.max(...y), h = (lo + hi) / 2; let best = 0, bd = Infinity; y.forEach((v, i) => { if (Math.abs(v - h) < bd) { bd = Math.abs(v - h); best = i; } }); return x[best]; };
+ST.fit = (name, x, y) => {
+  const E = ST.EQ[name], f = E.f, n = x.length; let p = E.init(x, y).map(v => isFinite(v) ? v : 1), k = p.length, lam = 1e-3;
+  const ssr = q => { let s = 0; for (let i = 0; i < n; i++) { const r = y[i] - f(x[i], q); s += r * r; } return isFinite(s) ? s : Infinity; };
+  const jac = q => x.map(xi => q.map((v, j) => { const h = 1e-6 * (Math.abs(v) + 1e-6), a = q.slice(), b = q.slice(); a[j] += h; b[j] -= h; return (f(xi, a) - f(xi, b)) / (2 * h); }));
+  let S = ssr(p);
+  for (let it = 0; it < 400; it++) {
+    const J = jac(p), r = x.map((xi, i) => y[i] - f(xi, p)), JtJ = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (_, b) => J.reduce((s, row) => s + row[a] * row[b], 0))), Jtr = Array.from({ length: k }, (_, a) => J.reduce((s, row, i) => s + row[a] * r[i], 0));
+    let improved = false;
+    for (let tries = 0; tries < 20; tries++) { const A = JtJ.map((row, a) => row.map((v, b) => a === b ? v * (1 + lam) + 1e-12 : v)), Ai = ST.inv(A); if (!Ai) { lam *= 10; continue; }
+      const dp = Ai.map(row => row.reduce((s, v, b) => s + v * Jtr[b], 0)), pn = p.map((v, i) => v + dp[i]), Sn = ssr(pn);
+      if (Sn < S) { const rel = (S - Sn) / (S || 1); p = pn; S = Sn; lam = Math.max(1e-12, lam / 10); improved = true; if (rel < 1e-12) it = 1e9; break; } lam *= 10; }
+    if (!improved) break;
+  }
+  const J = jac(p), JtJ = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (_, b) => J.reduce((s, row) => s + row[a] * row[b], 0))), cov = ST.inv(JtJ), dof = Math.max(1, n - k), s2 = S / dof, tc = ST.tInv(.975, dof);
+  const se = p.map((_, i) => cov ? Math.sqrt(Math.abs(cov[i][i] * s2)) : NaN), my = mean(y), sst = sum(y.map(v => (v - my) ** 2));
+  const res = { name, eq: E.eq, params: E.p.map((nm, i) => ({ name: nm, value: p[i], se: se[i], ci: [p[i] - tc * se[i], p[i] + tc * se[i]] })), r2: 1 - S / sst, ss: S, dof, sy: Math.sqrt(s2), n, f: xx => f(xx, p),
+    aicc: n * Math.log(S / n) + 2 * k + 2 * k * (k + 1) / Math.max(1, n - k - 1) };
+  if (E.ec !== undefined) { const l = p[E.ec], sl = se[E.ec]; res.derived = [[E.p[E.ec].replace("Log", ""), Math.pow(10, l), "95% CI " + ST.f3(Math.pow(10, l - tc * sl)) + " – " + ST.f3(Math.pow(10, l + tc * sl))]]; }
+  if (E.half !== undefined) res.derived = [["Half-life", Math.LN2 / p[E.half], ""], ["Tau (1/K)", 1 / p[E.half], ""]];
+  if (E.dbl !== undefined) res.derived = [["Doubling time", Math.LN2 / p[E.dbl], ""]];
+  return res;
+};
+ST.f3 = v => !isFinite(v) ? "—" : Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(3) : (+v.toPrecision(4)).toString();
+G.STATS = ST;
+})(window);
+
+</script>
+<script data-src="assets/svgplot.js">
+/* BioWorkbench SVG plot helper — © 2026 Dr. Maynak Pal. All rights reserved.
+   Small, offline axis-and-layer charts returned as SVG strings: black text, white background, printable, embeddable in
+   exported reports. Used by the ELISA analyser and the animal-study tracker. No external library. */
+"use strict";
+(function (G) {
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const f = v => (+v.toFixed(2)).toString();
+let uid = 0;
+function niceTicks(lo, hi, n = 6) {
+  if (!(hi > lo)) return [lo];
+  const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag, step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toPrecision(12));
+  return out;
+}
+const tickLabel = v => { if (v === 0) return "0"; const a = Math.abs(v); if (a >= 1e5 || a < 1e-3) return v.toExponential(0).replace("e+", "e"); return String(+v.toPrecision(6)); };
+const SHAPES = {
+  circle: (x, y, r) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}"`,
+  square: (x, y, r) => `<rect x="${f(x - r)}" y="${f(y - r)}" width="${2 * r}" height="${2 * r}"`,
+  diamond: (x, y, r) => `<polygon points="${f(x)},${f(y - r * 1.3)} ${f(x + r * 1.3)},${f(y)} ${f(x)},${f(y + r * 1.3)} ${f(x - r * 1.3)},${f(y)}"`,
+  triangle: (x, y, r) => `<polygon points="${f(x)},${f(y - r * 1.2)} ${f(x + r * 1.15)},${f(y + r)} ${f(x - r * 1.15)},${f(y + r)}"`
+};
+function marker(shape, x, y, r, color, hollow, title) {
+  const t = title ? `<title>${esc(title)}</title>` : "";
+  if (shape === "cross") return `<g stroke="${color}" stroke-width="1.8" fill="none"><path d="M${f(x - r)},${f(y - r)}L${f(x + r)},${f(y + r)}M${f(x - r)},${f(y + r)}L${f(x + r)},${f(y - r)}"/>${t}</g>`;
+  if (shape === "tick") return `<path d="M${f(x)},${f(y - r)}L${f(x)},${f(y + r)}" stroke="${color}" stroke-width="1.6" fill="none">${t}</path>`;
+  if (shape === "plus") return `<g stroke="${color}" stroke-width="1.6" fill="none"><path d="M${f(x - r)},${f(y)}L${f(x + r)},${f(y)}M${f(x)},${f(y - r)}L${f(x)},${f(y + r)}"/>${t}</g>`;
+  const s = (SHAPES[shape] || SHAPES.circle)(x, y, r);
+  return `${s} fill="${hollow ? "#fff" : color}" stroke="${color}" stroke-width="1.6">${t}${s.startsWith("<circle") ? "</circle>" : s.startsWith("<rect") ? "</rect>" : "</polygon>"}`;
+}
+/* chart(opts) → SVG string.
+   opts: width, height, title, xlabel, ylabel, xlog, ylog, xmin, xmax, ymin, ymax, xticks [{v,label}], xtickRot, legend [{label,color,shape,line,dash}],
+   layers: {t:"line"|"band"|"pts"|"err"|"bars"|"hline"|"vline"|"text", ...} */
+function chart(o) {
+  const W = o.width || 640, H = o.height || 400, id = "c" + (++uid), leg = o.legend || [];
+  const colW = o.legendColWidth || 270, legCols = Math.max(1, Math.floor((W - 20) / colW)), legRows = leg.length ? Math.ceil(leg.length / legCols) : 0;
+  const rot = o.xtickRot || 0, m = { l: 66, r: 18, t: o.title ? 34 : 16, b: 48 + (rot ? 34 : 0) + legRows * 17 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, xl = !!o.xlog, yl = !!o.ylog;
+  const tx = v => xl ? Math.log10(v) : v, ty = v => yl ? Math.log10(v) : v, okx = v => Number.isFinite(v) && (!xl || v > 0), oky = v => Number.isFinite(v) && (!yl || v > 0);
+  const L = o.layers || [];
+  /* data extent */
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const ex = v => { if (okx(v)) { x0 = Math.min(x0, tx(v)); x1 = Math.max(x1, tx(v)); } }, ey = v => { if (oky(v)) { y0 = Math.min(y0, ty(v)); y1 = Math.max(y1, ty(v)); } };
+  for (const l of L) {
+    if (l.t === "hline") { ey(l.y); continue; } if (l.t === "vline") { ex(l.x); continue; }
+    (l.x || []).forEach(ex); [l.y, l.lo, l.hi].forEach(a => (a || []).forEach(ey));
+    if (l.t === "bars") { (l.x || []).forEach(v => { ex(v - (l.w || .8) / 2); ex(v + (l.w || .8) / 2); }); ey(0); }
+  }
+  const have = Number.isFinite(x0) && Number.isFinite(y0);
+  if (!have) { x0 = 0; x1 = 1; y0 = 0; y1 = 1; }
+  if (o.xmin !== undefined) x0 = tx(o.xmin); if (o.xmax !== undefined) x1 = tx(o.xmax); if (o.ymin !== undefined) y0 = ty(o.ymin); if (o.ymax !== undefined) y1 = ty(o.ymax);
+  const padX = o.xmin !== undefined && o.xmax !== undefined ? 0 : (xl ? .12 : .04) * ((x1 - x0) || 1), padY = o.ymin !== undefined && o.ymax !== undefined ? 0 : .06 * ((y1 - y0) || 1);
+  if (o.xmin === undefined) x0 -= padX; if (o.xmax === undefined) x1 += padX; if (o.ymin === undefined) y0 -= (yl ? .12 * ((y1 - y0) || 1) : padY); if (o.ymax === undefined) y1 += (yl ? .12 * ((y1 - y0) || 1) : padY);
+  if (x1 === x0) { x0 -= .5; x1 += .5; } if (y1 === y0) { y0 -= .5; y1 += .5; }
+  const X = v => m.l + (tx(v) - x0) / (x1 - x0) * pw, Y = v => m.t + ph - (ty(v) - y0) / (y1 - y0) * ph;
+  const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;background:#fff" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000" role="img" aria-label="${esc(o.title || o.ylabel || "chart")}">`,
+    `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs><rect width="${W}" height="${H}" fill="#fff"/>`];
+  if (o.title) out.push(`<text x="${m.l + pw / 2}" y="18" text-anchor="middle" font-size="14" font-weight="700" fill="#000">${esc(o.title)}</text>`);
+  /* ticks and grid */
+  const axisTicks = (lo, hi, isLog) => {
+    if (!isLog) return niceTicks(lo, hi).map(v => ({ v, label: tickLabel(v), major: true }));
+    const t = []; for (let k = Math.floor(lo); k <= Math.ceil(hi); k++) { for (let d = 1; d < 10; d++) { const v = Math.log10(d * Math.pow(10, k)); if (v >= lo - 1e-9 && v <= hi + 1e-9) t.push({ v: d * Math.pow(10, k), label: d === 1 ? tickLabel(Math.pow(10, k)) : "", major: d === 1 }); } } return t;
+  };
+  const xt = o.xticks ? o.xticks.map(t => ({ v: t.v, label: t.label, major: true })) : axisTicks(x0, x1, xl), yt = axisTicks(y0, y1, yl);
+  for (const t of yt) { const y = yl ? Y(t.v) : Y(t.v); if (y < m.t - .5 || y > m.t + ph + .5) continue; out.push(`<line x1="${m.l}" x2="${m.l + pw}" y1="${f(y)}" y2="${f(y)}" stroke="${t.major ? "#d9d9d9" : "#f0f0f0"}" stroke-width="1"/>`); if (t.label) out.push(`<line x1="${m.l - 4}" x2="${m.l}" y1="${f(y)}" y2="${f(y)}" stroke="#000"/><text x="${m.l - 7}" y="${f(y + 4)}" text-anchor="end" fill="#000">${esc(t.label)}</text>`); }
+  if (!o.xticks) for (const t of xt) { const x = X(t.v); if (x < m.l - .5 || x > m.l + pw + .5) continue; out.push(`<line x1="${f(x)}" x2="${f(x)}" y1="${m.t}" y2="${m.t + ph}" stroke="${t.major ? "#d9d9d9" : "#f0f0f0"}" stroke-width="1"/>`); if (t.label) out.push(`<line x1="${f(x)}" x2="${f(x)}" y1="${m.t + ph}" y2="${m.t + ph + 4}" stroke="#000"/><text x="${f(x)}" y="${m.t + ph + 17}" text-anchor="middle" fill="#000">${esc(t.label)}</text>`); }
+  else for (const t of xt) { const x = X(t.v); if (x < m.l - 1 || x > m.l + pw + 1) continue; out.push(`<line x1="${f(x)}" x2="${f(x)}" y1="${m.t + ph}" y2="${m.t + ph + 4}" stroke="#000"/>` + (rot ? `<text transform="translate(${f(x + 3)},${m.t + ph + 8}) rotate(${rot})" text-anchor="start" font-size="${o.xtickSize || 10}" fill="#000">${esc(t.label)}</text>` : `<text x="${f(x)}" y="${m.t + ph + 17}" text-anchor="middle" fill="#000">${esc(t.label)}</text>`)); }
+  /* layers */
+  out.push(`<g clip-path="url(#${id})">`);
+  for (const l of L) {
+    const col = l.color || "#000";
+    if (l.t === "band") { const up = [], dn = []; l.x.forEach((x, i) => { if (okx(x) && oky(l.hi[i]) && oky(l.lo[i])) { up.push(`${f(X(x))},${f(Y(l.hi[i]))}`); dn.unshift(`${f(X(x))},${f(Y(l.lo[i]))}`); } }); if (up.length > 1) out.push(`<polygon points="${up.concat(dn).join(" ")}" fill="${col}" fill-opacity=".14" stroke="none"/>`); }
+    else if (l.t === "line") { let d = "", pen = false, px = 0, py = 0; l.x.forEach((x, i) => { const y = l.y[i]; if (!okx(x) || !oky(y)) { pen = false; return; } const a = X(x), b = Y(y);
+        if (!pen) d += `M${f(a)},${f(b)}`; else d += l.step ? `L${f(a)},${f(py)}L${f(a)},${f(b)}` : `L${f(a)},${f(b)}`; pen = true; px = a; py = b; });
+      if (d) out.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${l.width || 2}" ${l.dash ? `stroke-dasharray="${l.dash}"` : ""} stroke-linejoin="round" ${l.opacity ? `opacity="${l.opacity}"` : ""}>${l.tip ? `<title>${esc(l.tip)}</title>` : ""}</path>`); }
+    else if (l.t === "err") l.x.forEach((x, i) => { if (!okx(x) || !oky(l.lo[i]) || !oky(l.hi[i])) return; const a = X(x), b = Y(l.lo[i]), c = Y(l.hi[i]); out.push(`<path d="M${f(a)},${f(b)}L${f(a)},${f(c)}M${f(a - 3.5)},${f(b)}L${f(a + 3.5)},${f(b)}M${f(a - 3.5)},${f(c)}L${f(a + 3.5)},${f(c)}" stroke="${col}" stroke-width="1.3" fill="none"/>`); });
+    else if (l.t === "pts") l.x.forEach((x, i) => { const y = l.y[i]; if (!okx(x) || !oky(y)) return; out.push(marker(l.shape || "circle", X(x), Y(y), l.r || 3.6, (l.colors && l.colors[i]) || col, l.hollow || (l.hollows && l.hollows[i]), l.tips && l.tips[i])); });
+    else if (l.t === "bars") l.x.forEach((x, i) => { const y = l.y[i]; if (!Number.isFinite(y)) return; const a = X(x - (l.w || .8) / 2), b = X(x + (l.w || .8) / 2), yy = Y(y), y00 = Y(0); out.push(`<rect x="${f(Math.min(a, b))}" y="${f(Math.min(yy, y00))}" width="${f(Math.abs(b - a))}" height="${f(Math.abs(y00 - yy))}" fill="${(l.colors && l.colors[i]) || col}" stroke="#000" stroke-width=".6">${l.tips && l.tips[i] ? `<title>${esc(l.tips[i])}</title>` : ""}</rect>`); });
+    else if (l.t === "hline") { if (!oky(l.y)) continue; out.push(`<line x1="${m.l}" x2="${m.l + pw}" y1="${f(Y(l.y))}" y2="${f(Y(l.y))}" stroke="${col}" stroke-width="${l.width || 1.3}" ${l.dash ? `stroke-dasharray="${l.dash}"` : ""}/>`); if (l.label) out.push(`<text x="${m.l + pw - 4}" y="${f(Y(l.y) - 4)}" text-anchor="end" font-size="11" fill="#000">${esc(l.label)}</text>`); }
+    else if (l.t === "vline") { if (!okx(l.x)) continue; out.push(`<line y1="${m.t}" y2="${m.t + ph}" x1="${f(X(l.x))}" x2="${f(X(l.x))}" stroke="${col}" stroke-width="${l.width || 1.3}" ${l.dash ? `stroke-dasharray="${l.dash}"` : ""}/>`); if (l.label) out.push(`<text x="${f(X(l.x) + 4)}" y="${m.t + 12}" font-size="11" fill="#000">${esc(l.label)}</text>`); }
+    else if (l.t === "text") out.push(`<text x="${f(X(l.x))}" y="${f(Y(l.y))}" text-anchor="${l.anchor || "start"}" font-size="${l.size || 11}" fill="#000">${esc(l.text)}</text>`);
+  }
+  out.push("</g>");
+  out.push(`<path d="M${m.l},${m.t}V${m.t + ph}H${m.l + pw}" fill="none" stroke="#000" stroke-width="1.3"/>`);
+  if (o.xlabel) out.push(`<text x="${m.l + pw / 2}" y="${m.t + ph + (rot ? 52 : 38)}" text-anchor="middle" font-size="13" fill="#000">${esc(o.xlabel)}</text>`);
+  if (o.ylabel) out.push(`<text transform="translate(16,${m.t + ph / 2}) rotate(-90)" text-anchor="middle" font-size="13" fill="#000">${esc(o.ylabel)}</text>`);
+  leg.forEach((e, i) => { const cx = m.l - 50 + (i % legCols) * colW, cy = H - legRows * 17 + Math.floor(i / legCols) * 17 + 4, c = e.color || "#000";
+    out.push(e.line ? `<line x1="${cx}" x2="${cx + 22}" y1="${cy - 4}" y2="${cy - 4}" stroke="${c}" stroke-width="2" ${e.dash ? `stroke-dasharray="${e.dash}"` : ""}/>` : marker(e.shape || "circle", cx + 8, cy - 4, 4, c, e.hollow));
+    out.push(`<text x="${cx + 28}" y="${cy}" font-size="11.5" fill="#000">${esc(e.label)}</text>`); });
+  out.push("</svg>");
+  return out.join("");
+}
+G.BWPlot = { chart, niceTicks, esc };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script data-src="assets/invivo-study.js">
+/* Animal study randomiser and tumour-volume tracker — group allocation (seeded, reproducible), calliper volume,
+   growth curves, waterfall, humane-endpoint flags, Kaplan–Meier time-to-endpoint, CSV and report.
+   © 2026 Dr. Maynak Pal. All rights reserved.
+   Section 1 (CORE) is pure computation with no DOM access, so it can be tested in Node. Section 2 is the page. */
+"use strict";
+(function (G) {
+const ST = G.STATS;
+const fin = Number.isFinite;
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const sd = a => a.length > 1 ? Math.sqrt(a.reduce((s, v) => s + (v - mean(a)) ** 2, 0) / (a.length - 1)) : NaN;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const g4 = v => !fin(v) ? "—" : v === 0 ? "0" : (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3) ? v.toExponential(3) : String(+v.toPrecision(4));
+const f1 = v => fin(v) ? v.toFixed(1) : "—";
+const PAL = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#777777", "#000000"];
+
+/* =====================================================  1. CORE  ===================================================== */
+const CORE = {};
+CORE.PAL = PAL;
+/* volume from calliper readings: V = k · L · W² ; L = longest diameter, W = the perpendicular (shorter) diameter, both in mm → V in mm³ */
+CORE.K = { ellipsoid: 0.5, spheroid: Math.PI / 6 };
+CORE.volume = (L, W, k = 0.5) => fin(L) && fin(W) && L >= 0 && W >= 0 ? k * L * W * W : NaN;
+
+/* ---------- seeded randomness ---------- */
+CORE.ALGO = "BW-rand-1 (mulberry32 PRNG, Fisher–Yates shuffle)";
+CORE.seedFrom = s => { if (typeof s === "number" && fin(s)) return s >>> 0; s = String(s).trim(); if (/^\d+$/.test(s) && +s < 4294967296) return +s >>> 0; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+CORE.rng = seed => { let a = CORE.seedFrom(seed) | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const shuffle = (arr, rnd) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+CORE.hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, "0"); };
+
+/* allocate(animals, {method, groups:[names], seed, useStratum}) → {assign: {id: groupName}, log, fingerprint}
+   methods: "stratified" (blocks of size = number of groups formed after sorting by baseline, within optional strata; each block is
+   shuffled across the groups), "equal" (shuffle all animals, then deal), "indep" (each animal drawn independently; sizes may differ) */
+CORE.allocate = function (animals, o) {
+  const G = o.groups.length, rnd = CORE.rng(o.seed), idx = {}, counts = new Array(G).fill(0), log = [];
+  if (G < 2) throw new Error("Need at least two groups.");
+  if (!animals.length) throw new Error("No animals.");
+  const put = (a, g) => { idx[a.id] = g; counts[g]++; };
+  if (o.method === "stratified") {
+    if (animals.some(a => !fin(a.baseline))) throw new Error("Stratified allocation needs a numeric baseline for every animal.");
+    const strata = new Map(); animals.forEach(a => { const k = o.useStratum ? (a.stratum || "(none)") : "all"; if (!strata.has(k)) strata.set(k, []); strata.get(k).push(a); });
+    for (const [k, list] of strata) {
+      const sorted = list.map((a, i) => ({ a, i })).sort((x, y) => x.a.baseline - y.a.baseline || x.i - y.i).map(x => x.a);
+      let i = 0; for (; i + G <= sorted.length; i += G) { const perm = shuffle([...Array(G).keys()], rnd); sorted.slice(i, i + G).forEach((a, j) => put(a, perm[j])); }
+      const rem = sorted.length - i;
+      if (rem) { const order = shuffle([...Array(G).keys()], rnd).sort((x, y) => counts[x] - counts[y]), chosen = shuffle(order.slice(0, rem), rnd); sorted.slice(i).forEach((a, j) => put(a, chosen[j])); log.push("Stratum " + k + ": " + rem + " animal(s) left over after full blocks were placed in the least-filled groups."); }
+      log.push("Stratum " + k + ": " + sorted.length + " animals, " + Math.floor(sorted.length / G) + " full block(s) of " + G + ".");
+    }
+  } else if (o.method === "equal") {
+    const pg = shuffle([...Array(G).keys()], rnd); shuffle(animals, rnd).forEach((a, k) => put(a, pg[k % G]));
+  } else if (o.method === "indep") animals.forEach(a => put(a, Math.min(G - 1, Math.floor(rnd() * G))));
+  else throw new Error("Unknown method.");
+  const assign = {}; animals.forEach(a => assign[a.id] = o.groups[idx[a.id]]);
+  return { assign, log, fingerprint: CORE.hash(animals.map(a => a.id + ":" + assign[a.id]).join("|")) };
+};
+CORE.groupSummary = (animals, names) => names.map(n => { const v = animals.filter(a => a.group === n).map(a => a.baseline).filter(fin); return { name: n, n: animals.filter(a => a.group === n).length, nVal: v.length, mean: v.length ? mean(v) : NaN, sd: sd(v), sem: v.length > 1 ? sd(v) / Math.sqrt(v.length) : NaN, min: v.length ? Math.min(...v) : NaN, max: v.length ? Math.max(...v) : NaN }; });
+/* balance indicators: no p-values (differences after randomisation are by chance) */
+CORE.balance = sum => { const m = sum.filter(s => fin(s.mean)).map(s => s.mean); if (m.length < 2) return { spreadPct: NaN }; const gm = mean(m); return { spreadPct: 100 * (Math.max(...m) - Math.min(...m)) / gm }; };
+
+/* ---------- parsing ---------- */
+function splitRows(text) {
+  const lines = String(text).replace(/\r\n?/g, "\n").split("\n").filter(l => l.trim() !== "");
+  const n = ch => lines.filter(l => l.includes(ch)).length, half = lines.length / 2;
+  const d = n("\t") >= half ? "\t" : n(";") >= half ? ";" : n(",") >= half ? "," : /\s+/;
+  return lines.map(l => (d instanceof RegExp ? l.trim().split(d) : l.split(d)).map(c => c.trim().replace(/^"(.*)"$/, "$1")));
+}
+const num = s => { s = String(s ?? "").trim(); if (!s) return NaN; if (/^[-+]?\d+,\d+$/.test(s)) s = s.replace(",", "."); return /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s) ? parseFloat(s) : NaN; };
+CORE.parseAnimals = function (text) {
+  const R = splitRows(text), errors = [], animals = [], seen = new Set(); let c = { id: 0, base: 1, strat: 2, grp: 3 };
+  if (R.length && !fin(num(R[0][1])) && R[0].length > 1) { const h = R[0].map(x => x.toLowerCase()); const f = re => h.findIndex(x => re.test(x));
+    c = { id: Math.max(0, f(/^(id|animal|mouse|rat|subject|name|tag)/)), base: Math.max(1, f(/base|vol|weight|bw|size|value/)), strat: f(/strat|sex|cage|block|batch/), grp: f(/group|arm|treat|cohort/) }; R.shift(); }
+  R.forEach((r, i) => { const id = (r[c.id] || "").trim(); if (!id) return; if (seen.has(id)) { errors.push("Duplicate animal ID “" + id + "” (line " + (i + 1) + ") was ignored."); return; } seen.add(id);
+    const b = num(r[c.base]); if (!fin(b) && (r[c.base] || "") !== "") errors.push("Animal " + id + ": baseline “" + r[c.base] + "” is not a number.");
+    animals.push({ id, baseline: b, stratum: c.strat >= 0 ? (r[c.strat] || "") : "", group: c.grp >= 0 ? (r[c.grp] || "") : "", ov: null }); });
+  return { animals, errors };
+};
+CORE.parseMeasures = function (text, k) {
+  const R = splitRows(text), errors = [], rows = []; let c = { id: 0, day: 1, L: 2, W: 3, wt: 4, vol: -1 };
+  if (R.length && !fin(num(R[0][1]))) { const h = R[0].map(x => x.toLowerCase()), f = re => h.findIndex(x => re.test(x));
+    c = { id: Math.max(0, f(/^(id|animal|mouse|rat|subject|tag)/)), day: f(/^(day|d$|time|study day)/), L: f(/^(l$|len|length|long)/), W: f(/^(w$|wid|width|short)/), wt: f(/weight|^bw|mass|^wt/), vol: f(/^(v$|vol)/) }; if (c.day < 0) c.day = 1; R.shift(); }
+  R.forEach((r, i) => { const id = (r[c.id] || "").trim(); if (!id) return; const day = num(r[c.day]); if (!fin(day)) { errors.push("Line " + (i + 1) + ": day “" + r[c.day] + "” is not a number; row skipped."); return; }
+    const L = c.L >= 0 ? num(r[c.L]) : NaN, W = c.W >= 0 ? num(r[c.W]) : NaN, wt = c.wt >= 0 ? num(r[c.wt]) : NaN, ve = c.vol >= 0 ? num(r[c.vol]) : NaN, flags = [];
+    let vol = CORE.volume(L, W, k), src = "calliper";
+    if ((fin(L) && L < 0) || (fin(W) && W < 0)) flags.push("negative diameter");
+    if (!fin(vol)) { if (fin(ve) && ve >= 0) { vol = ve; src = "entered"; } else src = ""; } else if (fin(L) && fin(W) && W > L) flags.push("W > L: L should be the longest diameter");
+    if (fin(wt) && wt <= 0) flags.push("non-positive body weight");
+    rows.push({ id, day, L, W, wt, vol, volSrc: src, flags }); });
+  return { rows, errors };
+};
+
+/* ---------- derived series ---------- */
+function bySetup(S) { const m = new Map(); S.meas.forEach(r => { if (!m.has(r.id)) m.set(r.id, []); m.get(r.id).push(r); }); m.forEach(a => a.sort((x, y) => x.day - y.day)); return m; }
+/* baseline volume and weight per animal (see notes) */
+CORE.baselines = function (S) {
+  const rows = bySetup(S), out = new Map();
+  for (const a of S.animals) { const rs = rows.get(a.id) || [], notes = [], pick = (f) => { const r = rs.find(q => q.day === S.baseDay && fin(f(q))); return r ? f(r) : NaN; };
+    let v0 = pick(q => q.vol), w0 = pick(q => q.wt);
+    if (!fin(v0)) { if (S.kind === "volume" && fin(a.baseline)) { v0 = a.baseline; notes.push("baseline volume from the animal list"); } else { const r = rs.find(q => fin(q.vol)); if (r) { v0 = r.vol; notes.push("no day-" + S.baseDay + " volume: earliest (day " + r.day + ") used"); } } }
+    if (!fin(w0)) { if (S.kind === "weight" && fin(a.baseline)) { w0 = a.baseline; notes.push("baseline weight from the animal list"); } else { const r = rs.find(q => fin(q.wt)); if (r) { w0 = r.wt; notes.push("no day-" + S.baseDay + " weight: earliest (day " + r.day + ") used"); } } }
+    out.set(a.id, { v0, w0, notes }); }
+  return out;
+};
+CORE.METRICS = { vol: "Tumour volume (mm³)", rel: "Volume relative to baseline (% of baseline)", wt: "Body weight (g)", wtchg: "Body-weight change from baseline (%)", dia: "Longest diameter (mm)" };
+CORE.series = function (S, metric) {
+  const rows = bySetup(S), bl = CORE.baselines(S);
+  return S.animals.map(a => { const b = bl.get(a.id), pts = (rows.get(a.id) || []).map(r => ({ day: r.day, v: metric === "vol" ? r.vol : metric === "dia" ? r.L : metric === "wt" ? r.wt : metric === "rel" ? (b.v0 > 0 ? 100 * r.vol / b.v0 : NaN) : (b.w0 > 0 ? 100 * (r.wt - b.w0) / b.w0 : NaN) })).filter(p => fin(p.v)); return { id: a.id, group: a.group || "All animals", pts }; });
+};
+CORE.groupNames = S => { const n = []; S.animals.forEach(a => { const g = a.group || "All animals"; if (!n.includes(g)) n.push(g); }); return S.groups && S.groups.length ? S.groups.filter(g => n.includes(g)).concat(n.filter(g => !S.groups.includes(g))) : n; };
+/* mean ± SEM (or SD) per group per day; animals that have left the study simply drop out of later means */
+CORE.groupCurve = function (series, names, err) {
+  return names.map(n => { const ss = series.filter(s => s.group === n), days = [...new Set(ss.flatMap(s => s.pts.map(p => p.day)))].sort((a, b) => a - b), out = { name: n, day: [], mean: [], err: [], n: [] };
+    days.forEach(d => { const v = ss.map(s => (s.pts.find(p => p.day === d) || {}).v).filter(fin); if (!v.length) return; out.day.push(d); out.mean.push(mean(v)); out.n.push(v.length); out.err.push(v.length > 1 ? (err === "sd" ? sd(v) : sd(v) / Math.sqrt(v.length)) : NaN); }); return out; });
+};
+/* best response per animal: lowest % change in volume from baseline after baseline day (mode "best"), or % change at a given day */
+CORE.response = function (S, mode, day) {
+  const rows = bySetup(S), bl = CORE.baselines(S);
+  return S.animals.map(a => { const b = bl.get(a.id), rs = (rows.get(a.id) || []).filter(r => fin(r.vol) && r.day > S.baseDay); let v = NaN, at = NaN, why = "";
+    if (!(b.v0 > 0)) why = "baseline volume missing or zero: % change undefined"; else if (!rs.length) why = "no volume after baseline";
+    else if (mode === "day") { const r = rs.find(q => q.day === day); if (r) { v = 100 * (r.vol - b.v0) / b.v0; at = r.day; } else why = "no measurement on day " + day; }
+    else { rs.forEach(r => { const p = 100 * (r.vol - b.v0) / b.v0; if (!fin(v) || p < v) { v = p; at = r.day; } }); }
+    return { id: a.id, group: a.group || "All animals", pct: v, day: at, why }; });
+};
+/* humane endpoints: limits are the user's (volume mm³, longest diameter mm, body-weight loss %). Nothing is flagged for a limit that is not set. */
+CORE.endpoints = function (S) {
+  const L = S.limits || {}, rows = bySetup(S), bl = CORE.baselines(S), out = new Map(), has = t => fin(t) && t > 0, warn = fin(L.warn) && L.warn > 0 ? L.warn / 100 : .8;
+  for (const a of S.animals) { const rs = rows.get(a.id) || [], b = bl.get(a.id), res = { id: a.id, group: a.group || "All animals", hit: false, day: NaN, reasons: [], status: "nodata", last: null, wtChg: NaN };
+    const wchg = r => b.w0 > 0 && fin(r.wt) ? 100 * (r.wt - b.w0) / b.w0 : NaN;
+    for (const r of rs) { const why = []; if (has(L.vol) && fin(r.vol) && r.vol >= L.vol) why.push("volume " + g4(r.vol) + " ≥ " + g4(L.vol) + " mm³"); if (has(L.dia) && fin(r.L) && r.L >= L.dia) why.push("longest diameter " + g4(r.L) + " ≥ " + g4(L.dia) + " mm"); const wc = wchg(r); if (has(L.wt) && fin(wc) && -wc >= L.wt) why.push("body-weight loss " + f1(-wc) + " % ≥ " + g4(L.wt) + " %");
+      if (why.length) { res.hit = true; res.day = r.day; res.reasons = why; break; } }
+    if (rs.length) { res.last = rs[rs.length - 1]; res.wtChg = wchg(res.last); const r = res.last, near = [];
+      if (has(L.vol) && fin(r.vol) && r.vol >= warn * L.vol) near.push("volume " + g4(r.vol) + " mm³ = " + f1(100 * r.vol / L.vol) + " % of limit"); if (has(L.dia) && fin(r.L) && r.L >= warn * L.dia) near.push("diameter " + g4(r.L) + " mm = " + f1(100 * r.L / L.dia) + " % of limit"); if (fin(res.wtChg) && has(L.wt) && -res.wtChg >= warn * L.wt) near.push("weight loss " + f1(-res.wtChg) + " % = " + f1(-100 * res.wtChg / L.wt) + " % of limit");
+      res.near = near; res.status = res.hit ? "endpoint" : near.length ? "approaching" : (has(L.vol) || has(L.dia) || has(L.wt)) ? "ok" : "nolimits"; }
+    out.set(a.id, res); }
+  return out;
+};
+/* time-to-endpoint data: event = first measurement meeting a humane-endpoint criterion (interval-censored: the true crossing lies between that
+   measurement and the one before); no endpoint = censored at the animal's last measurement day. Manual overrides replace both. */
+CORE.survivalData = function (S) {
+  const ep = CORE.endpoints(S), rows = bySetup(S), out = [];
+  for (const a of S.animals) { const rs = rows.get(a.id) || [], e = ep.get(a.id); let t = NaN, ev = 0, src = "";
+    if (a.ov && fin(a.ov.day)) { t = a.ov.day; ev = a.ov.event ? 1 : 0; src = "manual: " + (ev ? "event" : "censored"); }
+    else if (e.hit) { t = e.day; ev = 1; src = "endpoint: " + e.reasons.join("; "); } else if (rs.length) { t = rs[rs.length - 1].day; ev = 0; src = "censored at last measurement"; }
+    if (fin(t)) out.push({ id: a.id, group: a.group || "All animals", t, e: ev, src }); }
+  return out;
+};
+CORE.km = function (sd_, names) {
+  const per = names.map(n => { const d = sd_.filter(x => x.group === n), k = ST.kaplanMeier(d.map(x => x.t), d.map(x => x.e)); return { name: n, n: d.length, events: d.filter(x => x.e).length, km: k, times: d.map(x => x.t), median: k.median }; });
+  const used = per.filter(p => p.n > 0); let lr = null, pair = [];
+  if (used.length >= 2) { const d = sd_.filter(x => used.some(u => u.name === x.group)); lr = ST.logrank(d.map(x => x.t), d.map(x => x.e), d.map(x => x.group)); if (!d.some(x => x.e)) lr = null;
+    if (lr && used.length > 2) { const m = used.length * (used.length - 1) / 2; for (let i = 0; i < used.length; i++) for (let j = i + 1; j < used.length; j++) { const dd = sd_.filter(x => x.group === used[i].name || x.group === used[j].name); if (!dd.some(x => x.e)) { pair.push({ a: used[i].name, b: used[j].name, p: NaN, padj: NaN }); continue; } const r = ST.logrank(dd.map(x => x.t), dd.map(x => x.e), dd.map(x => x.group)); pair.push({ a: used[i].name, b: used[j].name, chi: r.chi, p: r.p, padj: Math.min(1, r.p * m) }); } } }
+  return { per, lr, pair };
+};
+CORE.atRisk = (p, t) => p.times.filter(x => x >= t).length;
+
+/* ---------- exports ---------- */
+const csvq = rows => rows.map(r => r.map(c => { const s = String(c ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+CORE.csvAllocation = S => csvq([["Animal", "Baseline", "Stratum", "Group"]].concat(S.animals.map(a => [a.id, a.baseline, a.stratum, a.group])).concat(S.alloc ? [[], ["# method", S.alloc.method], ["# seed", S.alloc.seed], ["# algorithm", CORE.ALGO], ["# fingerprint", S.alloc.fingerprint], ["# recorded", S.alloc.when]] : []));
+CORE.csvMeasures = S => { const grp = Object.fromEntries(S.animals.map(a => [a.id, a.group || ""])), bl = CORE.baselines(S), ep = CORE.endpoints(S);
+  return csvq([["Animal", "Group", "Day", "Length mm", "Width mm", "Volume mm3", "Volume source", "Weight g", "% of baseline volume", "Weight change %", "Flags"]].concat(S.meas.map(r => { const b = bl.get(r.id) || {}, e = ep.get(r.id);
+    return [r.id, grp[r.id] ?? "(not in animal list)", r.day, r.L, r.W, r.vol, r.volSrc, r.wt, b.v0 > 0 && fin(r.vol) ? 100 * r.vol / b.v0 : "", b.w0 > 0 && fin(r.wt) ? 100 * (r.wt - b.w0) / b.w0 : "", r.flags.concat(e && e.hit && r.day >= e.day ? (r.day === e.day ? ["ENDPOINT: " + e.reasons.join("; ")] : []) : []).join("; ")]; }))); };
+CORE.csvSummary = S => { const bl = CORE.baselines(S), ep = CORE.endpoints(S), sv = Object.fromEntries(CORE.survivalData(S).map(x => [x.id, x])), rsp = Object.fromEntries(CORE.response(S, "best").map(x => [x.id, x]));
+  return csvq([["Animal", "Group", "Baseline vol mm3", "Baseline weight g", "Last day", "Last volume mm3", "Last weight change %", "Best % change in volume", "Day of best", "Endpoint reached", "Endpoint day", "Reason", "Status", "Survival time", "Event (1=endpoint)", "Basis"]].concat(S.animals.map(a => { const b = bl.get(a.id), e = ep.get(a.id), s = sv[a.id], r = rsp[a.id];
+    return [a.id, a.group, b.v0, b.w0, e.last ? e.last.day : "", e.last ? e.last.vol : "", e.wtChg, r.pct, r.day, e.hit ? "yes" : "no", e.day, e.reasons.join("; "), e.status, s ? s.t : "", s ? s.e : "", s ? s.src : ""]; }))); };
+CORE.csvKM = (S, K) => csvq([["Group", "Time", "At risk", "Events", "Survival (no endpoint)"]].concat(K.per.flatMap(p => p.km.pts.map(q => [p.name, q.t, q.n, q.d || 0, q.S]))).concat([[], ["# median time to endpoint (first time S <= 0.5)"]]).concat(K.per.map(p => ["# " + p.name, fin(p.median) ? p.median : "not reached"])));
+
+/* ---------- figures ---------- */
+CORE.growthSVG = function (S, metric, o) {
+  o = o || {}; const names = CORE.groupNames(S), ser = CORE.series(S, metric), cur = CORE.groupCurve(ser, names, o.err || "sem"), L = [], leg = [];
+  cur.forEach((c, i) => { const col = PAL[i % PAL.length]; L.push({ t: "line", x: c.day, y: c.mean, color: col, width: 2.2 }, { t: "err", x: c.day, y: c.mean, lo: c.mean.map((m, k) => m - (c.err[k] || 0)), hi: c.mean.map((m, k) => m + (c.err[k] || 0)), color: col }, { t: "pts", x: c.day, y: c.mean, color: col, r: 3.4, tips: c.day.map((d, k) => c.name + " day " + d + ": mean " + g4(c.mean[k]) + (fin(c.err[k]) ? " ± " + g4(c.err[k]) : "") + " (n = " + c.n[k] + ")") }); leg.push({ label: c.name + " (n = " + Math.max(...c.n, 0) + " at start)", color: col, line: true }); });
+  const lim = S.limits || {}; if (metric === "vol" && lim.vol > 0) L.push({ t: "hline", y: lim.vol, color: "#000", dash: "6 4", label: "volume limit " + g4(lim.vol) });
+  return BWPlot.chart({ width: o.width || 720, height: o.height || 420, xlabel: "Study day", ylabel: CORE.METRICS[metric], ylog: !!o.ylog && (metric === "vol" || metric === "rel" || metric === "wt"), layers: L, legend: leg });
+};
+CORE.spaghettiSVG = function (S, metric, o) {
+  o = o || {}; const names = CORE.groupNames(S), ser = CORE.series(S, metric), ep = CORE.endpoints(S), L = [], leg = names.map((n, i) => ({ label: n, color: PAL[i % PAL.length], line: true }));
+  ser.forEach(s => { if (o.group && s.group !== o.group) return; const col = PAL[names.indexOf(s.group) % PAL.length]; L.push({ t: "line", x: s.pts.map(p => p.day), y: s.pts.map(p => p.v), color: col, width: 1.4, opacity: .85, tip: s.id + " (" + s.group + ")" });
+    const e = ep.get(s.id); if (e && e.hit) { const p = s.pts.find(q => q.day === e.day); if (p) L.push({ t: "pts", x: [p.day], y: [p.v], color: "#cf222e", shape: "cross", r: 4.6, tips: [s.id + ": endpoint reached day " + e.day + " (" + e.reasons.join("; ") + ")"] }); } });
+  leg.push({ label: "endpoint reached", color: "#cf222e", shape: "cross" });
+  const lim = S.limits || {}; if (metric === "vol" && lim.vol > 0) L.push({ t: "hline", y: lim.vol, color: "#000", dash: "6 4", label: "volume limit " + g4(lim.vol) });
+  return BWPlot.chart({ width: o.width || 720, height: o.height || 420, xlabel: "Study day", ylabel: CORE.METRICS[metric], ylog: !!o.ylog && (metric === "vol" || metric === "rel" || metric === "wt"), layers: L, legend: leg });
+};
+CORE.waterfallSVG = function (S, mode, day, o) {
+  o = o || {}; const names = CORE.groupNames(S), r = CORE.response(S, mode, day).filter(x => fin(x.pct)).sort((a, b) => b.pct - a.pct), L = [];
+  L.push({ t: "bars", x: r.map((_, i) => i), y: r.map(x => x.pct), w: .8, colors: r.map(x => PAL[names.indexOf(x.group) % PAL.length]), tips: r.map(x => x.id + " (" + x.group + "): " + f1(x.pct) + " % at day " + x.day) });
+  if (fin(o.up)) L.push({ t: "hline", y: o.up, color: "#000", dash: "6 4", label: "+" + o.up + " % (reference)" }); if (fin(o.down)) L.push({ t: "hline", y: o.down, color: "#000", dash: "6 4", label: o.down + " % (reference)" });
+  return BWPlot.chart({ width: o.width || 760, height: o.height || 440, xlabel: "Animal", ylabel: mode === "day" ? "% change in volume from baseline at day " + day : "Best (lowest) % change in volume from baseline", xticks: r.map((x, i) => ({ v: i, label: x.id })), xtickRot: r.length > 14 ? 90 : 0, xtickSize: r.length > 30 ? 7 : 9, xmin: -.8, xmax: Math.max(r.length - 1, 1) + .8,
+    layers: L, legend: names.map((n, i) => ({ label: n, color: PAL[i % PAL.length], shape: "square" })) });
+};
+CORE.kmSVG = function (S, K, o) {
+  o = o || {}; const L = [], leg = [];
+  K.per.forEach((p, i) => { if (!p.n) return; const col = PAL[i % PAL.length], x = p.km.pts.map(q => q.t), y = p.km.pts.map(q => q.S); const tmax = Math.max(...p.times); L.push({ t: "line", x: x.concat([tmax]), y: y.concat([y[y.length - 1]]), color: col, width: 2.2, step: true }, { t: "pts", x: p.km.cens.map(c => c.t), y: p.km.cens.map(c => c.S), color: col, shape: "tick", r: 5 }); leg.push({ label: p.name + " (n = " + p.n + ", events = " + p.events + ")", color: col, line: true }); });
+  L.push({ t: "hline", y: .5, color: "#999", dash: "3 3" });
+  return BWPlot.chart({ width: o.width || 720, height: o.height || 400, xlabel: "Study day", ylabel: "Fraction without humane endpoint", ymin: 0, ymax: 1.02, layers: L, legend: leg });
+};
+CORE.allocSVG = function (S, names) {
+  const L = [], sum = CORE.groupSummary(S.animals, names);
+  names.forEach((n, i) => { const v = S.animals.filter(a => a.group === n && fin(a.baseline)).map(a => a.baseline), col = PAL[i % PAL.length], x = v.map((_, k) => i + (((k * 0.6180339887) % 1) - .5) * .5);
+    L.push({ t: "pts", x, y: v, color: col, r: 3.6, tips: S.animals.filter(a => a.group === n && fin(a.baseline)).map(a => a.id + ": " + g4(a.baseline)) }); if (v.length) L.push({ t: "line", x: [i - .3, i + .3], y: [sum[i].mean, sum[i].mean], color: "#000", width: 2.4 }); });
+  return BWPlot.chart({ width: 560, height: 330, xlabel: "Group (black bar = mean)", ylabel: "Baseline " + (S.kind === "weight" ? "weight" : S.kind === "volume" ? "volume (mm³)" : "measurement"), xticks: names.map((n, i) => ({ v: i, label: n })), xmin: -.6, xmax: names.length - .4, layers: L });
+};
+
+/* ---------- report ---------- */
+CORE.report = function (S, o, notes) {
+  const T = rows => "<table>" + rows.map((r, i) => "<tr>" + r.map(c => (i ? "<td>" : "<th>") + esc(c) + (i ? "</td>" : "</th>")).join("") + "</tr>").join("") + "</table>";
+  const names = CORE.groupNames(S), sv = CORE.survivalData(S), K = CORE.km(sv, names), ep = CORE.endpoints(S), sum = CORE.groupSummary(S.animals, names), lim = S.limits || {}, bal = CORE.balance(sum);
+  const A = S.alloc;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Animal study report — ${esc(S.name)}</title><style>body{font:13px/1.45 Arial,sans-serif;color:#000;max-width:1000px;margin:24px auto;padding:0 16px}h1{font-size:20px}h2{font-size:15px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%;font-size:11.5px}th,td{border:1px solid #bbb;padding:3px 6px;text-align:left}th{background:#f1f1f1}.w{border:1px solid #888;background:#f6f6f6;padding:6px 10px;margin:4px 0}.e{border:2px solid #000;background:#eee;padding:6px 10px;margin:4px 0;font-weight:700}footer{margin-top:24px;font-size:11px;color:#333}button{margin:8px 0}@media print{button{display:none}}</style></head><body>
+<button onclick="window.print()">Print / save as PDF</button>
+<h1>Animal study: ${esc(S.name)}</h1><div>${new Date().toLocaleString()} · ${S.animals.length} animals · ${names.length} group(s) · tumour volume V = ${g4(S.k)} × L × W² (L = longest diameter, W = perpendicular diameter, mm → mm³)</div>
+<h2>Allocation</h2>${A ? `<div class="w">Method: ${esc(A.methodLabel || A.method)} · seed: ${esc(A.seed)} · algorithm: ${esc(CORE.ALGO)} · fingerprint: ${esc(A.fingerprint)} · recorded ${esc(A.when)}. Re-running with the same animal list (same order), method, group names (same order) and seed reproduces this allocation in this tool.</div>` : "<div class='w'>No allocation was generated in this tool (groups were supplied with the animal list or there is one group).</div>"}
+${CORE.allocSVG(S, names)}${T([["Group", "n", "Baseline mean", "SD", "Min", "Max"]].concat(sum.map(s => [s.name, s.n, g4(s.mean), g4(s.sd), g4(s.min), g4(s.max)])))}
+<div>Largest difference between group means: ${f1(bal.spreadPct)} % of their average. No significance test of baseline differences is shown: after randomisation any difference is due to chance.</div>
+<h2>Tumour growth</h2>${CORE.growthSVG(S, "vol", { err: o.err || "sem", ylog: o.ylog })}<div>Group mean ± ${(o.err || "sem") === "sd" ? "SD" : "SEM"}. Animals that left the study (humane endpoint) drop out of later means, which can make late means fall or flatten.</div>
+${CORE.spaghettiSVG(S, "vol", { ylog: o.ylog })}
+<h2>Best response (waterfall)</h2>${CORE.waterfallSVG(S, "best", NaN, { up: o.up, down: o.down })}<div>Best response = lowest % change in volume from baseline (day ${S.baseDay}) at any later measurement. Dashed lines are user-set reference levels, adapted by convention from clinical RECIST; they are not validated for animal models.</div>
+<h2>Humane endpoints</h2><div class="w">Limits set by the user: volume ${fin(lim.vol) && lim.vol > 0 ? g4(lim.vol) + " mm³" : "not set"}; longest diameter ${fin(lim.dia) && lim.dia > 0 ? g4(lim.dia) + " mm" : "not set"}; body-weight loss ${fin(lim.wt) && lim.wt > 0 ? g4(lim.wt) + " %" : "not set"}; “approaching” at ${lim.warn || 80} % of a limit. These are the user's entries; use the limits in your approved animal protocol.</div>
+${[...ep.values()].filter(e => e.hit).map(e => `<div class="e">${esc(e.id)} (${esc(e.group)}): ENDPOINT reached on day ${e.day} — ${esc(e.reasons.join("; "))}</div>`).join("") || "<div>No animal met a set endpoint criterion.</div>"}
+<h2>Time to endpoint (Kaplan–Meier)</h2>${CORE.kmSVG(S, K)}${T([["Group", "n", "Events", "Median time to endpoint"]].concat(K.per.map(p => [p.name, p.n, p.events, fin(p.median) ? g4(p.median) : "not reached"])))}
+${K.lr ? `<div>Log-rank test: χ² = ${g4(K.lr.chi)}, df = ${K.lr.df}, p = ${g4(K.lr.p)}.${fin(K.lr.HR) ? " Hazard ratio (" + esc(K.lr.groups[1]) + " / " + esc(K.lr.groups[0]) + ", observed/expected method) = " + g4(K.lr.HR) + "." : ""}</div>` : "<div>No log-rank test (fewer than two groups with data, or no events).</div>"}
+${K.pair.length ? T([["Pair", "p (log-rank)", "p (Bonferroni-adjusted)"]].concat(K.pair.map(q => [q.a + " vs " + q.b, g4(q.p), g4(q.padj)]))) : ""}
+<div>Event = first measurement meeting an endpoint criterion (the true crossing lies somewhere between that measurement and the previous one: interval-censored, treated here as exact). Animals without an endpoint are censored at their last measurement.</div>
+${notes ? "<h2>Notes</h2><p>" + esc(notes).replace(/\n/g, "<br>") + "</p>" : ""}
+<footer>BioWorkbench Animal Study Tracker · © 2026 Dr. Maynak Pal. All rights reserved. Research use only. This tool does not replace your institutional animal-welfare procedures.</footer></body></html>`;
+};
+
+/* ---------- synthetic example ---------- */
+CORE.example = function () {
+  let s = 424242; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  const animals = []; for (let i = 1; i <= 24; i++) animals.push({ id: "M" + String(i).padStart(2, "0"), baseline: +(Math.exp(Math.log(100) + .22 * gauss())).toFixed(1), stratum: "", group: "", ov: null });
+  const groups = ["Vehicle", "Drug A", "Drug B"], al = CORE.allocate(animals, { method: "stratified", groups, seed: 20260101, useStratum: false });
+  animals.forEach(a => a.group = al.assign[a.id]);
+  const rate = { Vehicle: .13, "Drug A": .075, "Drug B": .04 }, days = [0, 3, 6, 9, 12, 15, 18, 21, 24], lim = { vol: 1500, wt: 20 }, lines = ["Animal\tDay\tLength\tWidth\tWeight"], k = .5;
+  for (const a of animals) { const g = rate[a.group] * Math.exp(.15 * gauss()), slope = a.group === "Drug B" ? -(.3 + .9 * rnd()) / 100 : .1 / 100, w0 = 22 + 1.2 * gauss(), asp = 1.3 + .3 * rnd(); let out = false;
+    for (const d of days) { if (out) break; const V = a.baseline * Math.exp(g * d), W = Math.cbrt(V / (k * asp)) * (1 + .03 * gauss()), L = asp * Math.cbrt(V / (k * asp)) * (1 + .03 * gauss()), wt = w0 * (1 + slope * d) * (1 + .012 * gauss()), vol = k * L * W * W;
+      lines.push([a.id, d, L.toFixed(1), W.toFixed(1), wt.toFixed(1)].join("\t")); if (vol >= lim.vol || 100 * (w0 - wt) / w0 >= lim.wt) out = true; } }
+  return { animals, groups, alloc: { method: "stratified", methodLabel: "Stratified block randomisation on baseline", seed: "20260101", fingerprint: al.fingerprint, when: "example (synthetic)", n: animals.length, groups }, measText: lines.join("\n"), limits: { vol: 1500, dia: NaN, wt: 20, warn: 80 } };
+};
+G.IVSTUDY = { core: CORE };
+
+/* =====================================================  2. PAGE  ===================================================== */
+if (typeof document === "undefined" || !document.getElementById("ivsRoot")) return;
+const { el, $, $$ } = BW;
+const S = { name: "My study", kind: "volume", animalText: "", measText: "", animals: [], meas: [], baseDay: 0, k: .5, groups: [], alloc: null, limits: { vol: NaN, dia: NaN, wt: NaN, warn: 80 }, seed: "", method: "stratified", groupNames: "Vehicle, Treatment A, Treatment B", useStratum: false, notes: "" };
+let proposal = null, show = () => {};
+const nm = () => (S.name || "study").replace(/[^\w.-]+/g, "_");
+const need = fn => () => { if (!S.animals.length) return BW.toast("Add animals or load the example first."); fn(); };
+const save = () => { const c = Object.assign({}, S); delete c.animals; delete c.meas; c.ovs = S.animals.filter(a => a.ov).map(a => [a.id, a.ov]); BW.store.set("invivostudy", c); };
+const badge = (t, k) => el("span", { class: "flag " + k, text: t });
+const sel = (id, v) => { if (v !== undefined) $("#" + id).value = v; return $("#" + id).value; };
+
+/* ---------- animals ---------- */
+function readAnimals() {
+  const r = CORE.parseAnimals($("#animText").value); S.animalText = $("#animText").value; S.animals = r.animals; S.kind = sel("kind"); const log = $("#animLog"); log.innerHTML = "";
+  if (r.errors.length) log.append(el("div", { class: "flash warn" }, r.errors.slice(0, 8).map(e => el("div", { text: e }))));
+  log.append(el("div", { class: "hint", text: r.animals.length + " animals read" + (r.animals.some(a => a.group) ? "; group column found (" + [...new Set(r.animals.map(a => a.group).filter(Boolean))].join(", ") + ")" : "") + "." }));
+  S.groups = [...new Set(r.animals.map(a => a.group).filter(Boolean))]; if (S.alloc && S.alloc.groups) S.groups = S.alloc.groups.filter(g => S.groups.includes(g)).concat(S.groups.filter(g => !S.alloc.groups.includes(g))); if (S.alloc && !r.animals.some(a => a.group)) { S.alloc = null; }
+  readMeas(true); renderAll();
+}
+function renderAnimals() {
+  const t = $("#animT"); t.innerHTML = ""; t.append(el("thead", {}, el("tr", {}, ["Animal", "Baseline", "Stratum", "Group"].map((h, i) => el("th", { class: i === 1 ? "n" : "", text: h })))));
+  const b = el("tbody"); S.animals.forEach(a => b.append(el("tr", {}, [el("td", { text: a.id }), el("td", { class: "n", text: g4(a.baseline) }), el("td", { text: a.stratum }), el("td", { text: a.group })]))); t.append(b);
+}
+$("#bAnim").onclick = readAnimals; $("#kind").onchange = () => { S.kind = $("#kind").value; renderAll(); };
+
+/* ---------- randomise ---------- */
+const METHODS = { stratified: "Stratified block randomisation on baseline", equal: "Simple randomisation, equal group sizes (shuffle, then deal)", indep: "Simple randomisation, independent draw (group sizes may differ)" };
+function names() { return $("#gNames").value.split(",").map(s => s.trim()).filter(Boolean); }
+function newSeed() { const a = new Uint32Array(1); (window.crypto || { getRandomValues: x => { x[0] = Math.floor(Math.random() * 4294967296); } }).getRandomValues(a); $("#seed").value = String(a[0]); }
+$("#bSeed").onclick = newSeed;
+$("#bRand").onclick = () => {
+  if (!S.animals.length) return BW.toast("Read the animals first."); if (S.alloc && S.alloc.locked) return BW.toast("An allocation is recorded. Use “Unlock” first if you really need to redo it.", 3500);
+  const g = names(); if (g.length < 2) return BW.toast("Enter at least two group names, separated by commas."); if (new Set(g).size !== g.length) return BW.toast("Group names must be different.");
+  if (!$("#seed").value.trim()) newSeed();
+  try { const m = $("#method").value, seed = $("#seed").value.trim(), r = CORE.allocate(S.animals, { method: m, groups: g, seed, useStratum: $("#useStratum").checked }); proposal = { assign: r.assign, groups: g, method: m, seed, fingerprint: r.fingerprint, log: r.log, useStratum: $("#useStratum").checked }; renderProposal(); }
+  catch (e) { BW.toast(e.message, 3500); }
+};
+function renderProposal() {
+  const host = $("#propOut"); host.innerHTML = ""; if (!proposal) return;
+  const an = S.animals.map(a => Object.assign({}, a, { group: proposal.assign[a.id] })), sum = CORE.groupSummary(an, proposal.groups), bal = CORE.balance(sum);
+  host.append(el("div", { class: "flash" }, "Proposed allocation (not yet recorded). Method: " + METHODS[proposal.method] + " · seed " + proposal.seed + " · fingerprint " + proposal.fingerprint));
+  const t = el("table", { class: "t" }); t.append(el("thead", {}, el("tr", {}, ["Group", "n", "Baseline mean", "SD", "SEM", "Min", "Max"].map((h, i) => el("th", { class: i ? "n" : "", text: h })))));
+  const b = el("tbody"); sum.forEach((s, i) => b.append(el("tr", {}, [el("td", {}, [el("span", { class: "sw", style: { background: PAL[i % PAL.length] } }), " " + s.name]), el("td", { class: "n", text: s.n }), el("td", { class: "n", text: g4(s.mean) }), el("td", { class: "n", text: g4(s.sd) }), el("td", { class: "n", text: g4(s.sem) }), el("td", { class: "n", text: g4(s.min) }), el("td", { class: "n", text: g4(s.max) })]))); t.append(b); host.append(t);
+  host.append(el("div", { class: "hint", style: { margin: "6px 0" }, text: "Largest difference between group means: " + f1(bal.spreadPct) + " % of their average. No p-value is shown on purpose: after randomisation any baseline difference is due to chance, so a significance test of it is uninformative. Judge balance by the means, SDs and the dot plot below." }));
+  const tmp = { animals: an, kind: S.kind }; host.append(el("div", { html: CORE.allocSVG(tmp, proposal.groups) }));
+  proposal.log.forEach(l => host.append(el("div", { class: "hint", text: l })));
+  host.append(el("div", { class: "row", style: { marginTop: "8px" } }, [el("button", { class: "btn act", text: "Accept and record this allocation", onclick: acceptAlloc }), el("button", { class: "btn", text: "Discard", onclick: () => { proposal = null; renderProposal(); } })]));
+}
+function acceptAlloc() {
+  if (!proposal) return; S.animals.forEach(a => a.group = proposal.assign[a.id]); S.groups = proposal.groups.slice();
+  S.alloc = { method: proposal.method, methodLabel: METHODS[proposal.method], seed: proposal.seed, groups: proposal.groups, n: S.animals.length, fingerprint: proposal.fingerprint, when: new Date().toISOString(), locked: true, useStratum: proposal.useStratum };
+  S.animalText = ["Animal\tBaseline\tStratum\tGroup"].concat(S.animals.map(a => [a.id, fin(a.baseline) ? a.baseline : "", a.stratum, a.group].join("\t"))).join("\n"); $("#animText").value = S.animalText; proposal = null; renderAll(); BW.toast("Allocation recorded and locked.");
+}
+$("#bUnlock").onclick = () => { if (!S.alloc) return; if (!confirm("Unlock the recorded allocation? Re-randomising animals that have already been dosed invalidates the study design.")) return; S.alloc.locked = false; renderAll(); };
+function renderAlloc() {
+  const a = S.alloc, box = $("#allocRec"); box.innerHTML = "";
+  if (!a) { box.append(el("div", { class: "hint", text: "No allocation recorded. If your animal list already has a Group column, those groups are used as they are." })); $("#bUnlock").hidden = true; return; }
+  $("#bUnlock").hidden = !a.locked;
+  const txt = ["ALLOCATION RECORD", "Study: " + S.name, "Method: " + (a.methodLabel || a.method), "Seed: " + a.seed, "Algorithm: " + CORE.ALGO, "Animals: " + a.n + " (list order as entered)", "Groups (order matters): " + a.groups.join(", "), "Stratified by stratum column: " + (a.useStratum ? "yes" : "no"), "Fingerprint of ID→group list: " + a.fingerprint, "Recorded: " + a.when, a.locked ? "Status: LOCKED" : "Status: unlocked"].join("\n");
+  box.append(el("div", { class: "result", text: txt }), el("div", { class: "hint", text: "The same animal list in the same order, the same group names in the same order, the same method and seed reproduce this allocation in this tool; the fingerprint lets you check. A different tool version or a different list order will give a different allocation." }));
+}
+
+/* ---------- measurements ---------- */
+function formulaK() { const m = $("#fk").value; return m === "ellipsoid" ? CORE.K.ellipsoid : m === "spheroid" ? CORE.K.spheroid : (+$("#fkc").value > 0 ? +$("#fkc").value : NaN); }
+function readMeas(silent) {
+  S.measText = $("#measText").value; S.baseDay = +$("#baseDay").value || 0; S.k = formulaK(); const log = $("#measLog"); log.innerHTML = "";
+  if (!(S.k > 0)) { log.append(el("div", { class: "flash err", text: "The custom coefficient must be a positive number." })); S.k = .5; }
+  const r = CORE.parseMeasures(S.measText, S.k); S.meas = r.rows; const known = new Set(S.animals.map(a => a.id)), unk = [...new Set(r.rows.filter(x => !known.has(x.id)).map(x => x.id))];
+  const msgs = r.errors.slice(0, 6).concat(unk.length ? ["Measurements for animal ID(s) not in the animal list are kept but not used in group analyses: " + unk.slice(0, 10).join(", ") + (unk.length > 10 ? " …" : "")] : []);
+  if (msgs.length) log.append(el("div", { class: "flash warn" }, msgs.map(m => el("div", { text: m }))));
+  const nf = r.rows.filter(x => x.flags.length).length; log.append(el("div", { class: "hint", text: r.rows.length + " measurement rows, " + new Set(r.rows.map(x => x.id)).size + " animals, days " + (r.rows.length ? Math.min(...r.rows.map(x => x.day)) + " to " + Math.max(...r.rows.map(x => x.day)) : "—") + (nf ? "; " + nf + " row(s) carry a flag (see table)." : ".") }));
+  if (!silent) renderAll();
+}
+$("#bMeas").onclick = readMeas; ["fk", "fkc", "baseDay"].forEach(id => $("#" + id).addEventListener("change", () => { $("#fkc").hidden = $("#fk").value !== "custom"; readMeas(); }));
+function renderMeas() {
+  const t = $("#measT"); t.innerHTML = ""; t.append(el("thead", {}, el("tr", {}, ["Animal", "Group", "Day", "L mm", "W mm", "Volume mm³", "Source", "Weight g", "Flags"].map((h, i) => el("th", { class: i > 1 && i < 6 || i === 7 ? "n" : "", text: h })))));
+  const grp = Object.fromEntries(S.animals.map(a => [a.id, a.group])), ep = CORE.endpoints(S), b = el("tbody"); S.meas.slice(0, 600).forEach(r => { const e = ep.get(r.id), hit = e && e.hit && e.day === r.day;
+    b.append(el("tr", {}, [el("td", { text: r.id }), el("td", { text: grp[r.id] || "" }), el("td", { class: "n", text: r.day }), el("td", { class: "n", text: g4(r.L) }), el("td", { class: "n", text: g4(r.W) }), el("td", { class: "n", text: g4(r.vol) }), el("td", { text: r.volSrc }), el("td", { class: "n", text: g4(r.wt) }), el("td", {}, r.flags.map(f => badge(f, "w1")).concat(hit ? [badge("ENDPOINT: " + e.reasons.join("; "), "e1")] : []))])); });
+  t.append(b); if (S.meas.length > 600) $("#measMore").textContent = "Showing the first 600 of " + S.meas.length + " rows (all rows are used in analyses and exports)."; else $("#measMore").textContent = "";
+}
+
+/* ---------- growth / response ---------- */
+function renderGrowth() {
+  const metric = sel("gMetric"), err = sel("gErr"), ylog = $("#gLog").checked, names = CORE.groupNames(S);
+  $("#growthPlot").innerHTML = CORE.growthSVG(S, metric, { err, ylog }); const grp = $("#sGroup"), keep = grp.value; grp.innerHTML = ""; grp.append(el("option", { value: "", text: "All groups" })); names.forEach(n => grp.append(el("option", { value: n, text: n }))); grp.value = names.includes(keep) ? keep : "";
+  $("#spagPlot").innerHTML = CORE.spaghettiSVG(S, metric, { ylog, group: grp.value });
+  const cur = CORE.groupCurve(CORE.series(S, metric), names, err), days = [...new Set(cur.flatMap(c => c.day))].sort((a, b) => a - b), t = $("#nT"); t.innerHTML = "";
+  t.append(el("thead", {}, el("tr", {}, [el("th", { text: "Day" })].concat(cur.map(c => el("th", { class: "n", text: c.name + ": mean ± " + (err === "sd" ? "SD" : "SEM") + " (n)" }))))));
+  const b = el("tbody"); days.forEach(d => b.append(el("tr", {}, [el("td", { class: "n", text: d })].concat(cur.map(c => { const i = c.day.indexOf(d); return el("td", { class: "n", text: i < 0 ? "—" : g4(c.mean[i]) + (fin(c.err[i]) ? " ± " + g4(c.err[i]) : "") + " (" + c.n[i] + ")" }); }))))); t.append(b);
+}
+function renderWater() {
+  const mode = sel("wMode"), day = +$("#wDay").value, up = $("#wUp").value === "" ? NaN : +$("#wUp").value, dn = $("#wDown").value === "" ? NaN : +$("#wDown").value; $("#wDay").hidden = mode !== "day";
+  $("#waterPlot").innerHTML = CORE.waterfallSVG(S, mode, day, { up, down: dn }); const bad = CORE.response(S, mode, day).filter(x => !fin(x.pct)); const h = $("#waterMiss"); h.innerHTML = ""; if (bad.length) h.append(el("div", { class: "flash warn", text: bad.length + " animal(s) not shown: " + bad.slice(0, 6).map(x => x.id + " (" + x.why + ")").join("; ") + (bad.length > 6 ? " …" : "") }));
+}
+["gMetric", "gErr", "gLog", "sGroup"].forEach(id => $("#" + id).addEventListener("change", renderGrowth)); ["wMode", "wDay", "wUp", "wDown"].forEach(id => $("#" + id).addEventListener("change", renderWater));
+
+/* ---------- endpoints ---------- */
+function readLimits() { const v = id => $("#" + id).value === "" ? NaN : +$("#" + id).value; S.limits = { vol: v("lVol"), dia: v("lDia"), wt: v("lWt"), warn: v("lWarn") || 80 }; }
+["lVol", "lDia", "lWt", "lWarn"].forEach(id => $("#" + id).addEventListener("change", () => { readLimits(); renderAll(); }));
+function renderEnd() {
+  const ep = CORE.endpoints(S), has = L => fin(L) && L > 0, L = S.limits, any = has(L.vol) || has(L.dia) || has(L.wt), box = $("#endBanner"); box.innerHTML = "";
+  if (!any) box.append(el("div", { class: "flash warn", text: "No humane-endpoint limits are set, so nothing is being flagged. Enter the limits from your approved animal protocol above." }));
+  const hit = [...ep.values()].filter(e => e.hit), near = [...ep.values()].filter(e => e.status === "approaching");
+  hit.forEach(e => box.append(el("div", { class: "endhit", text: "ENDPOINT REACHED — " + e.id + " (" + e.group + ") on day " + e.day + ": " + e.reasons.join("; ") })));
+  near.forEach(e => box.append(el("div", { class: "flash warn", text: "Approaching a limit — " + e.id + " (" + e.group + "), day " + e.last.day + ": " + e.near.join("; ") })));
+  const t = $("#endT"); t.innerHTML = ""; t.append(el("thead", {}, el("tr", {}, ["Animal", "Group", "Last day", "Last volume mm³", "Last L mm", "Weight change %", "Status", "Detail"].map((h, i) => el("th", { class: i > 1 && i < 6 ? "n" : "", text: h })))));
+  const b = el("tbody"); [...ep.values()].sort((x, y) => (y.hit - x.hit) || ((y.status === "approaching") - (x.status === "approaching"))).forEach(e => b.append(el("tr", { class: e.hit ? "rowhit" : "" }, [el("td", { text: e.id }), el("td", { text: e.group }), el("td", { class: "n", text: e.last ? e.last.day : "—" }), el("td", { class: "n", text: e.last ? g4(e.last.vol) : "—" }), el("td", { class: "n", text: e.last ? g4(e.last.L) : "—" }), el("td", { class: "n", text: f1(e.wtChg) }),
+    el("td", {}, badge(e.hit ? "ENDPOINT day " + e.day : e.status === "approaching" ? "approaching" : e.status === "ok" ? "within limits" : e.status === "nolimits" ? "no limits set" : "no data", e.hit ? "e1" : e.status === "approaching" ? "w1" : "ok")), el("td", { style: { whiteSpace: "normal" }, text: e.hit ? e.reasons.join("; ") : (e.near || []).join("; ") })]))); t.append(b);
+}
+
+/* ---------- survival ---------- */
+function renderSurv() {
+  const nms = CORE.groupNames(S), sv = CORE.survivalData(S), K = CORE.km(sv, nms); $("#kmPlot").innerHTML = CORE.kmSVG(S, K);
+  const t = $("#kmT"); t.innerHTML = ""; t.append(el("thead", {}, el("tr", {}, ["Group", "n", "Events", "Median time to endpoint"].map((h, i) => el("th", { class: i && i < 3 ? "n" : "", text: h })))));
+  const b = el("tbody"); K.per.forEach(p => b.append(el("tr", {}, [el("td", { text: p.name }), el("td", { class: "n", text: p.n }), el("td", { class: "n", text: p.events }), el("td", { text: fin(p.median) ? g4(p.median) + " d" : "not reached" })]))); t.append(b);
+  const lr = $("#lrOut"); lr.innerHTML = ""; if (K.lr) lr.append(el("div", { text: "Log-rank (Mantel–Cox, STATS.logrank): χ² = " + g4(K.lr.chi) + ", df = " + K.lr.df + ", p = " + g4(K.lr.p) + (fin(K.lr.HR) ? "; hazard ratio " + K.lr.groups[1] + " / " + K.lr.groups[0] + " (observed/expected method) = " + g4(K.lr.HR) : "") }));
+  else lr.append(el("div", { class: "hint", text: "Log-rank test needs at least two groups with data and at least one event." }));
+  K.pair.forEach(q => lr.append(el("div", { class: "hint", text: q.a + " vs " + q.b + ": p = " + g4(q.p) + ", Bonferroni-adjusted " + g4(q.padj) })));
+  const ticks = [...new Set(sv.map(x => x.t))].sort((x, y) => x - y), step = Math.max(1, Math.ceil(ticks.length / 10)), pick = ticks.filter((_, i) => i % step === 0), rt = $("#riskT"); rt.innerHTML = "";
+  rt.append(el("thead", {}, el("tr", {}, [el("th", { text: "Number at risk" })].concat(pick.map(x => el("th", { class: "n", text: "day " + x }))))));
+  const rb = el("tbody"); K.per.forEach(p => rb.append(el("tr", {}, [el("td", { text: p.name })].concat(pick.map(x => el("td", { class: "n", text: CORE.atRisk(p, x) }))))));  rt.append(rb);
+  const ot = $("#ovT"); ot.innerHTML = ""; ot.append(el("thead", {}, el("tr", {}, ["Animal", "Group", "Time", "Event", "Basis", "Override"].map(h => el("th", { text: h })))));
+  const ob = el("tbody"); sv.forEach(x => { const a = S.animals.find(q => q.id === x.id), sl = el("select", { onchange: e => { const v = e.target.value; if (!v) a.ov = null; else { a.ov = { event: v === "e" ? 1 : 0, day: a.ov && fin(a.ov.day) ? a.ov.day : x.t }; } renderAll(); } }, [el("option", { value: "", text: "automatic" }), el("option", { value: "e", text: "endpoint event on day…" }), el("option", { value: "c", text: "censored on day…" })]); sl.value = a.ov ? (a.ov.event ? "e" : "c") : "";
+    const di = el("input", { type: "number", step: "any", style: { width: "70px" }, value: a.ov ? a.ov.day : "", hidden: !a.ov || null, onchange: e => { a.ov.day = +e.target.value; renderAll(); } });
+    ob.append(el("tr", {}, [el("td", { text: x.id }), el("td", { text: x.group }), el("td", { class: "n", text: x.t }), el("td", { class: "n", text: x.e }), el("td", { style: { whiteSpace: "normal" }, text: x.src }), el("td", {}, [sl, " ", di])])); }); ot.append(ob);
+}
+
+/* ---------- render all ---------- */
+function renderAll() { readLimitsToUI(); $("#studyInfo").textContent = S.name + " · " + S.animals.length + " animals · " + CORE.groupNames(S).length + " group(s)"; renderAnimals(); renderAlloc(); renderProposal(); renderMeas(); renderGrowth(); renderWater(); renderEnd(); renderSurv(); save(); }
+function readLimitsToUI() { const L = S.limits; [["lVol", L.vol], ["lDia", L.dia], ["lWt", L.wt]].forEach(([id, v]) => { if (document.activeElement !== $("#" + id)) $("#" + id).value = fin(v) ? v : ""; }); $("#lWarn").value = L.warn || 80; }
+
+/* ---------- export ---------- */
+const exp = (id, fn, suf, mime) => { $("#" + id).onclick = need(() => BW.saveText(fn(), nm() + suf, mime)); };
+exp("xAlloc", () => CORE.csvAllocation(S), "_allocation.csv", "text/csv"); exp("xMeas", () => CORE.csvMeasures(S), "_measurements.csv", "text/csv"); exp("xSum", () => CORE.csvSummary(S), "_animal_summary.csv", "text/csv");
+exp("xKM", () => CORE.csvKM(S, CORE.km(CORE.survivalData(S), CORE.groupNames(S))), "_km.csv", "text/csv");
+const upDown = () => ({ up: $("#wUp").value === "" ? NaN : +$("#wUp").value, down: $("#wDown").value === "" ? NaN : +$("#wDown").value });
+$("#xRep").onclick = $("#bRep").onclick = need(() => { S.notes = $("#notes").value; BW.saveText(CORE.report(S, Object.assign({ err: sel("gErr"), ylog: $("#gLog").checked }, upDown()), S.notes), nm() + "_report.html", "text/html"); });
+$("#xGrow").onclick = need(() => BW.saveText(CORE.growthSVG(S, sel("gMetric"), { err: sel("gErr"), ylog: $("#gLog").checked }), nm() + "_growth.svg", "image/svg+xml"));
+$("#xWater").onclick = need(() => BW.saveText(CORE.waterfallSVG(S, sel("wMode"), +$("#wDay").value, upDown()), nm() + "_waterfall.svg", "image/svg+xml"));
+$("#xKMsvg").onclick = need(() => BW.saveText(CORE.kmSVG(S, CORE.km(CORE.survivalData(S), CORE.groupNames(S))), nm() + "_km.svg", "image/svg+xml"));
+$("#xSave").onclick = need(() => BW.saveText(JSON.stringify({ app: "BioWorkbench Animal Study", version: 1, state: Object.assign({}, S, { animals: undefined, meas: undefined }), overrides: S.animals.filter(a => a.ov).map(a => [a.id, a.ov]) }), nm() + ".study.json", "application/json"));
+$("#xOpen").onclick = async () => { const [f] = await BW.pickFiles(".json", false); if (!f) return; try { const d = JSON.parse(await f.text()); if (d.app !== "BioWorkbench Animal Study") throw 0; applyState(d.state); readAnimals(); (d.overrides || []).forEach(([id, ov]) => { const a = S.animals.find(q => q.id === id); if (a) a.ov = ov; }); renderAll(); } catch (e) { BW.toast("That is not a BioWorkbench animal-study file."); } };
+$("#studyName").oninput = () => { S.name = $("#studyName").value || "My study"; $("#studyInfo").textContent = S.name + " · " + S.animals.length + " animals"; save(); }; $("#notes").onchange = () => { S.notes = $("#notes").value; save(); };
+function applyState(st) { Object.assign(S, st); S.animals = []; S.meas = []; $("#animText").value = S.animalText || ""; $("#measText").value = S.measText || ""; $("#studyName").value = S.name; $("#kind").value = S.kind || "volume"; $("#baseDay").value = S.baseDay || 0; $("#gNames").value = S.groupNames; $("#method").value = S.method; $("#seed").value = S.seed || ""; $("#useStratum").checked = !!S.useStratum; $("#notes").value = S.notes || ""; $("#fk").value = Math.abs(S.k - .5) < 1e-12 ? "ellipsoid" : Math.abs(S.k - CORE.K.spheroid) < 1e-12 ? "spheroid" : "custom"; $("#fkc").hidden = $("#fk").value !== "custom"; if ($("#fk").value === "custom") $("#fkc").value = S.k; }
+function example() {
+  const e = CORE.example(); S.name = "Example xenograft study (synthetic)"; S.kind = "volume"; S.alloc = Object.assign({}, e.alloc, { locked: true, useStratum: false }); S.groups = e.groups; S.limits = e.limits; S.baseDay = 0; S.k = .5; S.groupNames = e.groups.join(", "); S.method = "stratified"; S.seed = e.alloc.seed;
+  S.animalText = ["Animal\tBaseline\tStratum\tGroup"].concat(e.animals.map(a => [a.id, a.baseline, "", a.group].join("\t"))).join("\n"); S.measText = e.measText; S.notes = "Synthetic data generated in the browser with a fixed seed: exponential growth with group-specific rates, calliper noise, and Drug B weight loss. Endpoint limits (1500 mm³, 20 % weight loss) are example values, not recommendations.";
+  applyState(S); S.alloc = Object.assign({}, e.alloc, { locked: true, useStratum: false }); readAnimals(); $("#animLog").append(el("div", { class: "flash" }, "Synthetic example: 24 animals allocated to Vehicle / Drug A / Drug B by stratified block randomisation on baseline (seed 20260101), measured every 3 days to day 24. Animals leave the study when they reach the example endpoints. Not real data.")); show("growth"); }
+$("#bExample").onclick = example;
+$("#bNew").onclick = () => { if (S.animals.length && !confirm("Start a new study? The current one is kept only if you saved or exported it.")) return; applyState({ name: "My study", kind: "volume", animalText: "", measText: "", baseDay: 0, k: .5, groups: [], alloc: null, limits: { vol: NaN, dia: NaN, wt: NaN, warn: 80 }, notes: "" }); proposal = null; readAnimals(); show("animals"); };
+
+/* ---------- start ---------- */
+show = BW.bindTabs(document);
+{ const c = BW.store.get("invivostudy"); if (c && (c.animalText || c.measText)) { applyState(c); readAnimals(); (c.ovs || []).forEach(([id, ov]) => { const a = S.animals.find(q => q.id === id); if (a) a.ov = ov; }); renderAll(); $("#animLog").append(el("div", { class: "hint", text: "Restored from this browser's saved copy." })); } else { $("#gNames").value = S.groupNames; renderAll(); } }
+window.IVSTUDY.page = { S, example, readAnimals, readMeas, renderAll };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+</body></html>

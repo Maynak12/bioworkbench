@@ -113,7 +113,18 @@ table.t tbody tr:hover td{background:#f6f8fa}
 .kv b{font-weight:600}
 .result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
 .big{font-size:22px;font-weight:600;font-family:var(--mono)}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+/* A card's field row is label | value | unit. Every column may shrink (min-width:0),
+   and the unit selector is sized to its longest option, so the unit can never be
+   pushed past the card edge however narrow the column gets. */
+.calc .f{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(64px,1fr) auto;gap:6px;align-items:center;font-size:13px}
+.calc .f>*{min-width:0}
+.calc .f input,.calc .f>select{width:100%}
+.calc .f>select:last-child{width:auto;max-width:11ch;padding-right:18px}
+/* A field with no unit keeps the three-column track so every input in a card
+   lines up, and its control spans the value and unit columns so a long option
+   label ('% w/v (g/100 mL)') is readable instead of truncated. */
+.calc .f:has(>span:last-child:empty)>:nth-child(2){grid-column:2/4}
 .calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
 .calc h3{font-size:14px}
 .calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
@@ -161,6 +172,34 @@ table.t tbody tr:hover td{background:#f6f8fa}
 .bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
 
+/* ── Touch-screen fit: phones and tablets ─────────────────────────────────
+ * BioWorkbench tool pages are standalone documents, so the rules that keep
+ * them inside a narrow viewport live here, next to the shared styles. */
+@media (max-width: 900px) {
+  /* Wide result tables scroll inside their panel rather than widening the page. */
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  /* Long option labels must not force a select wider than the screen. */
+  select, input, textarea { max-width: 100%; }
+  select { text-overflow: ellipsis; }
+  /* 16px stops iOS Safari zooming the page when a field takes focus. */
+  input, select, textarea { font-size: 16px; }
+  /* 38px keeps controls comfortably tappable (WCAG 2.5.5 target size). */
+  .btn, button, .tab, label > input[type=checkbox], label > input[type=radio] { min-height: 38px; }
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-wrap: nowrap; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > * { flex: 0 0 auto; }
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .work { grid-template-columns: 1fr; }
+  .side { max-height: none; }
+  canvas, svg, img { max-width: 100%; }
+  .bwe-bar { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); opacity: .62; }
+  .bwe-bar:hover, .bwe-bar:focus-within { opacity: 1; }
+}
+@media (max-width: 560px) {
+  body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
+
 </style>
 <style>
  html,body{height:100%} body{display:flex;flex-direction:column}
@@ -172,6 +211,20 @@ table.t tbody tr:hover td{background:#f6f8fa}
  .enz{display:flex;flex-wrap:wrap;gap:4px;max-height:150px;overflow:auto} .enz label{font-size:12px;border:1px solid var(--line);border-radius:5px;padding:2px 6px;display:flex;gap:4px;align-items:center;background:#fff}
  #pmap{width:100%;max-width:620px;aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:8px}
  .bar{height:8px;border-radius:4px;background:var(--panel-2);overflow:hidden} .bar i{display:block;height:100%;background:var(--accent)}
+
+/* ── Touch-screen fit (phones and tablets) ───────────────────────────────
+ * This page sets its own column layout, which would otherwise override the
+ * shared rules in assets/bw.css because it is declared later. */
+@media (max-width: 900px) {
+  main, .work, .shell, .cols, .panes { grid-template-columns: minmax(0, 1fr) !important; }
+  main.solo { grid-template-columns: minmax(0, 1fr) !important; }
+  .side, .tool, .lib, .inspector { max-height: none; }
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  select, input, textarea { max-width: 100%; font-size: 16px; }
+  canvas, svg, img { max-width: 100%; }
+  .btn, button { min-height: 38px; }
+}
 </style></head>
 <body>
 <div class="topbar"><div class="title">🧬 Molecular Biology</div><span class="hint">Sequence tools that run entirely in your browser. Nothing is uploaded.</span><span class="sp"></span><button class="btn" id="bLoadFa">Open FASTA / GenBank</button></div>
@@ -449,7 +502,7 @@ function tm(s, o = {}) {
   if (mgFree > 0 && Math.sqrt(mgFree) / na > .22) { // Owczarzy Mg correction
     const lm = Math.log(mgFree), a = 3.92e-5, b = -9.11e-6, c = 6.26e-5, d = 1.42e-5, e = -4.82e-4, ff = 5.25e-4, g = 8.31e-5;
     const inv = 1 / Tm1 + a + b * lm + f * (c + d * lm) + (e + ff * lm + g * lm * lm) / (2 * (N - 1)); return 1 / inv - 273.15; }
-  const ln = Math.log(na + 120 * Math.sqrt(mgFree)); const inv = 1 / Tm1 + (4.29 * f - 3.95) * 1e-5 * ln + 9.4e-6 * ln * ln; return 1 / inv - 273.15;
+  const ln = Math.log(na); /* Owczarzy 2004 monovalent correction: R = √[Mg²⁺]/[Mon⁺] ≤ 0.22, Mg²⁺ negligible */ const inv = 1 / Tm1 + (4.29 * f - 3.95) * 1e-5 * ln + 9.4e-6 * ln * ln; return 1 / inv - 273.15;
 }
 function selfComp(a, b) { // longest run of complementarity between a (5'→3') and b (5'→3'), any offset; plus 3′-end score
   const br = [...b].reverse().join(""); let best = 0, end3 = 0;
@@ -457,8 +510,21 @@ function selfComp(a, b) { // longest run of complementarity between a (5'→3') 
   return { best, end3 };
 }
 function hairpin(s) { let best = 0; for (let i = 0; i < s.length; i++) for (let j = s.length - 1; j > i + 3; j--) { let k = 0; while (i + k < j - k - 3 && COMP[s[i + k]] === s[j - k]) k++; best = Math.max(best, k); } return best; }
-const mw = s => { const w = { A: 313.21, C: 289.18, G: 329.21, T: 304.2 }; return [...s].reduce((a, c) => a + (w[c] || 308.9), 0) - 61.96; };
-const ext260 = s => { const e = { A: 15400, C: 7400, G: 11500, T: 8700 }; return [...s].reduce((a, c) => a + (e[c] || 10000), 0) * .9; };
+/* Residue masses for a 5'-OH chain: the nucleoside-5'-monophosphate minus one water.
+   The -61.96 terminus correction is -HPO2 + H2, i.e. a 5'-hydroxyl rather than a 5'-phosphate.
+   DNA and RNA differ by one oxygen per residue (and T vs U), so an RNA sequence scored on the
+   DNA table reads about 5 % light; the sequence type chosen in the UI selects the table. */
+const MW_DNA = { A: 313.21, C: 289.18, G: 329.21, T: 304.20 };
+const MW_RNA = { A: 329.21, C: 305.18, G: 345.21, U: 306.17 };
+const mw = (s, rna) => { const w = rna ? MW_RNA : MW_DNA, avg = rna ? 321.47 : 308.95;
+  return [...s].reduce((a, c) => a + (w[c] == null ? avg : w[c]), 0) - 61.96; };
+/* Molar extinction at 260 nm, summed over mononucleotides and scaled by 0.9 for the
+   hypochromicity of a single strand. This ignores nearest-neighbour stacking, so it is
+   an approximation (shown as such) and not a substitute for a measured value. */
+const EXT_DNA = { A: 15400, C: 7400, G: 11500, T: 8700 };
+const EXT_RNA = { A: 15400, C: 7200, G: 11500, U: 9900 };
+const ext260 = (s, rna) => { const e = rna ? EXT_RNA : EXT_DNA, avg = rna ? 11000 : 10750;
+  return [...s].reduce((a, c) => a + (e[c] == null ? avg : e[c]), 0) * .9; };
 
 /* ---------- Sequence tab ---------- */
 function renderSeq(hl = []) {
@@ -466,7 +532,15 @@ function renderSeq(hl = []) {
   const kv = (k, v) => st.append(el("b", { text: k }), el("span", { text: v }));
   kv("Length", s.length.toLocaleString() + (t === "prot" ? " aa" : " nt"));
   if (t !== "prot") { const cnt = c => (s.match(new RegExp(c, "g")) || []).length; ["A", "C", "G", t === "rna" ? "U" : "T", "N"].forEach(c => kv(c, cnt(c) + " (" + fmt(100 * cnt(c) / (s.length || 1), 1) + " %)")); kv("GC content", fmt(100 * gc(s), 2) + " %");
-    if (s.length) { kv("MW (ssDNA)", fmt(mw(s) / 1000, 2) + " kDa"); kv("MW (dsDNA)", fmt((mw(s) + mw(rc(s))) / 1000, 2) + " kDa"); if (s.length <= 60) kv("Tm (NN)", fmt(tm(s), 1) + " °C"); kv("ε260 (ss, approx.)", Math.round(ext260(s)).toLocaleString() + " M⁻¹cm⁻¹"); kv("1 OD260 dsDNA", "50 µg/mL"); } }
+    if (s.length) {
+      const rna = t === "rna";
+      kv(rna ? "MW (ssRNA)" : "MW (ssDNA)", fmt(mw(s, rna) / 1000, 2) + " kDa");
+      if (!rna) kv("MW (dsDNA)", fmt((mw(s) + mw(rc(s))) / 1000, 2) + " kDa");
+      if (s.length <= 60) kv("Tm (NN)", fmt(tm(s), 1) + " °C");
+      kv("ε260 (ss, approx.)", Math.round(ext260(s, rna)).toLocaleString() + " M⁻¹cm⁻¹");
+      /* A260 = 1 corresponds to a different mass concentration for each kind of nucleic acid. */
+      kv("1 A260 =", rna ? "40 µg/mL (ssRNA)" : "50 µg/mL (dsDNA) · 33 µg/mL (ssDNA)");
+    } }
   else protStats(s, kv);
   const marks = new Uint8Array(s.length); hl.forEach(([a, b]) => { for (let i = a; i < b; i++) marks[i] = 1; });
   let html = ""; for (let i = 0; i < s.length; i += 60) { html += String(i + 1).padStart(7) + "  "; for (let j = i; j < Math.min(s.length, i + 60); j += 10) { const chunk = [...s.slice(j, Math.min(j + 10, i + 60))].map((c, k) => marks[j + k] ? `<span class="hl">${c}</span>` : c).join(""); html += chunk + " "; } html += "\n"; }
@@ -477,7 +551,14 @@ const PK = { Cterm: 3.55, Nterm: 7.5, D: 4.05, E: 4.45, C: 9, Y: 10, H: 5.98, K:
 const KD = { A: 1.8, R: -4.5, N: -3.5, D: -3.5, C: 2.5, Q: -3.5, E: -3.5, G: -.4, H: -3.2, I: 4.5, L: 3.8, K: -3.9, M: 1.9, F: 2.8, P: -1.6, S: -.8, T: -.7, W: -.9, Y: -1.3, V: 4.2 };
 function protStats(p, kv) { p = p.replace(/\*/g, ""); if (!p.length) return; const c = x => (p.match(new RegExp(x, "g")) || []).length;
   kv("MW", fmt(([...p].reduce((a, x) => a + (AAW[x] || 110), 0) + 18.015) / 1000, 2) + " kDa"); kv("pI (approx.)", fmt(pI(p), 2));
-  const e = c("W") * 5500 + c("Y") * 1490 + Math.floor(c("C") / 2) * 125; kv("ε280 (cystines)", e.toLocaleString() + " M⁻¹cm⁻¹"); kv("GRAVY", fmt([...p].reduce((a, x) => a + (KD[x] || 0), 0) / p.length, 3));
+  /* Gill & von Hippel 1989 / ProtParam: Trp 5500, Tyr 1490, cystine 125 M-1cm-1.
+     Both forms are reported because which applies depends on the redox state of the
+     protein, and using the wrong one biases every A280 concentration from it. */
+  const eRed = c("W") * 5500 + c("Y") * 1490, eOx = eRed + Math.floor(c("C") / 2) * 125;
+  kv("ε280 (reduced Cys)", eRed.toLocaleString() + " M⁻¹cm⁻¹");
+  if (c("C") > 1) kv("ε280 (all Cys paired)", eOx.toLocaleString() + " M⁻¹cm⁻¹");
+  if (eRed === 0) kv("", "No Trp or Tyr — A280 cannot measure this protein.");
+  kv("A280 of 1 mg/mL", (eRed / (([...p].reduce((a, x) => a + (AAW[x] || 110), 0) + 18.015) || 1)).toFixed(3) + (c("C") > 1 ? " (reduced)" : "")); kv("GRAVY", fmt([...p].reduce((a, x) => a + (KD[x] || 0), 0) / p.length, 3));
   kv("Charged (DEKR)", c("[DEKR]")); kv("Cys / Met", c("C") + " / " + c("M")); }
 function pI(p) { const c = x => (p.match(new RegExp(x, "g")) || []).length; const ch = pH => 1 / (1 + 10 ** (pH - PK.Nterm)) + c("K") / (1 + 10 ** (pH - PK.K)) + c("R") / (1 + 10 ** (pH - PK.R)) + c("H") / (1 + 10 ** (pH - PK.H)) - 1 / (1 + 10 ** (PK.Cterm - pH)) - c("D") / (1 + 10 ** (PK.D - pH)) - c("E") / (1 + 10 ** (PK.E - pH)) - c("C") / (1 + 10 ** (PK.C - pH)) - c("Y") / (1 + 10 ** (PK.Y - pH));
   let lo = 0, hi = 14; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; ch(m) > 0 ? lo = m : hi = m; } return (lo + hi) / 2; }

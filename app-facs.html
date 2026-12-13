@@ -129,6 +129,20 @@ textarea{width:100%;min-height:180px;font-family:var(--mono);font-size:11px;back
   display:grid;place-items:center;font-size:20px;font-weight:600;color:var(--accent)}
 .empty{display:grid;place-items:center;height:100%;color:var(--ink-3);text-align:center;padding:24px;gap:8px}
 .empty b{font-size:15px;color:var(--ink)}
+
+/* ── Touch-screen fit (phones and tablets) ───────────────────────────────
+ * This page sets its own column layout, which would otherwise override the
+ * shared rules in assets/bw.css because it is declared later. */
+@media (max-width: 900px) {
+  main, .work, .shell, .cols, .panes { grid-template-columns: minmax(0, 1fr) !important; }
+  main.solo { grid-template-columns: minmax(0, 1fr) !important; }
+  .side, .tool, .lib, .inspector { max-height: none; }
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  select, input, textarea { max-width: 100%; font-size: 16px; }
+  canvas, svg, img { max-width: 100%; }
+  .btn, button { min-height: 38px; }
+}
 </style>
 
 <div class="bar">

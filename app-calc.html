@@ -113,7 +113,18 @@ table.t tbody tr:hover td{background:#f6f8fa}
 .kv b{font-weight:600}
 .result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
 .big{font-size:22px;font-weight:600;font-family:var(--mono)}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+/* A card's field row is label | value | unit. Every column may shrink (min-width:0),
+   and the unit selector is sized to its longest option, so the unit can never be
+   pushed past the card edge however narrow the column gets. */
+.calc .f{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(64px,1fr) auto;gap:6px;align-items:center;font-size:13px}
+.calc .f>*{min-width:0}
+.calc .f input,.calc .f>select{width:100%}
+.calc .f>select:last-child{width:auto;max-width:11ch;padding-right:18px}
+/* A field with no unit keeps the three-column track so every input in a card
+   lines up, and its control spans the value and unit columns so a long option
+   label ('% w/v (g/100 mL)') is readable instead of truncated. */
+.calc .f:has(>span:last-child:empty)>:nth-child(2){grid-column:2/4}
 .calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
 .calc h3{font-size:14px}
 .calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
@@ -161,14 +172,54 @@ table.t tbody tr:hover td{background:#f6f8fa}
 .bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
 
+/* ── Touch-screen fit: phones and tablets ─────────────────────────────────
+ * BioWorkbench tool pages are standalone documents, so the rules that keep
+ * them inside a narrow viewport live here, next to the shared styles. */
+@media (max-width: 900px) {
+  /* Wide result tables scroll inside their panel rather than widening the page. */
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  /* Long option labels must not force a select wider than the screen. */
+  select, input, textarea { max-width: 100%; }
+  select { text-overflow: ellipsis; }
+  /* 16px stops iOS Safari zooming the page when a field takes focus. */
+  input, select, textarea { font-size: 16px; }
+  /* 38px keeps controls comfortably tappable (WCAG 2.5.5 target size). */
+  .btn, button, .tab, label > input[type=checkbox], label > input[type=radio] { min-height: 38px; }
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-wrap: nowrap; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > * { flex: 0 0 auto; }
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .work { grid-template-columns: 1fr; }
+  .side { max-height: none; }
+  canvas, svg, img { max-width: 100%; }
+  .bwe-bar { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); opacity: .62; }
+  .bwe-bar:hover, .bwe-bar:focus-within { opacity: 1; }
+}
+@media (max-width: 560px) {
+  body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
+
 </style>
 <style>
  html,body{height:100%} body{display:flex;flex-direction:column}
  .pane{overflow:auto;padding:16px 20px;flex-direction:column;gap:14px;align-content:flex-start}
- .calc .f{display:grid;grid-template-columns:minmax(120px,1fr) 110px 90px;gap:6px;align-items:center;font-size:13px}
- .calc .f select,.calc .f input{width:100%}
  .calc .out b{color:#000}
  #stdCanvas{width:100%;max-width:520px;height:260px;border:1px solid var(--line);border-radius:6px;background:#fff}
+
+/* ── Touch-screen fit (phones and tablets) ───────────────────────────────
+ * This page sets its own column layout, which would otherwise override the
+ * shared rules in assets/bw.css because it is declared later. */
+@media (max-width: 900px) {
+  main, .work, .shell, .cols, .panes { grid-template-columns: minmax(0, 1fr) !important; }
+  main.solo { grid-template-columns: minmax(0, 1fr) !important; }
+  .side, .tool, .lib, .inspector { max-height: none; }
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  select, input, textarea { max-width: 100%; font-size: 16px; }
+  canvas, svg, img { max-width: 100%; }
+  .btn, button { min-height: 38px; }
+}
 </style></head>
 <body>
 <div class="topbar"><div class="title">🧪 Lab Calculators</div><span class="hint">Every result updates as you type. Units are converted for you.</span></div>
@@ -618,16 +669,16 @@ const gS = $("#gSol");
 card(gS, "Mass to weigh for a molar solution", [["mw", "Molecular weight (g/mol)", 58.44], ["c", "Concentration", 0.15, "conc", { unit: "M" }], ["v", "Final volume", 500, "vol", { unit: "mL" }], ["pur", "Purity (%)", 100]], v => "Weigh " + eng(v.mw * v.c * v.v / (v.pur / 100), "mass") + " and make up to volume.");
 card(gS, "C₁V₁ = C₂V₂ (find the stock volume)", [["c1", "Stock C₁", 10, "conc", { unit: "M" }], ["c2", "Final C₂", 100, "conc", { unit: "mM" }], ["v2", "Final volume V₂", 50, "vol", { unit: "mL" }]], v => { const v1 = v.c2 * v.v2 / v.c1; return v1 > v.v2 ? "⚠ Stock is more dilute than the target." : "Take " + eng(v1, "vol") + " of stock.<br>Add " + eng(v.v2 - v1, "vol") + " diluent."; });
 card(gS, "C₁V₁ = C₂V₂ (find the final volume)", [["c1", "Stock C₁", 1, "conc", { unit: "M" }], ["v1", "Stock volume V₁", 100, "vol", { unit: "µL" }], ["c2", "Final C₂", 1, "conc", { unit: "mM" }]], v => "Final volume = " + eng(v.c1 * v.v1 / v.c2, "vol") + "<br>Dilution factor = " + P(v.c1 / v.c2) + "×");
-card(gS, "Serial dilution", [["c0", "Starting conc.", 1000, "conc", { unit: "µM" }], ["f", "Dilution factor (×)", 3], ["n", "Number of points", 8], ["vf", "Volume per tube", 100, "vol", { unit: "µL" }]], (v, r) => { let s = "", c = v.c0; const tr = v.vf / (r.f - 1); for (let i = 0; i < Math.min(r.n, 24); i++) { s += (i + 1) + ".  " + eng(c, "conc") + "\n"; c /= r.f; } return "<pre style='margin:0;font:inherit'>" + s + "</pre>Transfer " + eng(tr, "vol") + " into " + eng(v.vf - tr, "vol") + " diluent (each tube ends at " + eng(v.vf, "vol") + " before the next transfer; prepare extra for the transfer volume)."; });
-card(gS, "Percent solutions", [["p", "Percent", 4], ["t", "Type", "wv", "none", { select: [["wv", "% w/v (g/100 mL)"], ["vv", "% v/v (mL/100 mL)"]] }], ["v", "Final volume", 100, "vol", { unit: "mL" }]], (v, r) => { const x = r.p / 100 * v.v; return v.t === "wv" ? "Weigh " + eng(x, "mass") + " and bring to volume." : "Pipette " + eng(x, "vol") + " and bring to volume."; });
+card(gS, "Serial dilution", [["c0", "Starting conc.", 1000, "conc", { unit: "µM" }], ["f", "Dilution factor (×)", 3], ["n", "Number of points", 8], ["vf", "Volume per tube", 100, "vol", { unit: "µL" }]], (v, r) => { let s = "", c = v.c0; if (!(r.f > 1)) return "Enter a dilution factor greater than 1."; const tr = v.vf / r.f; for (let i = 0; i < Math.min(r.n, 24); i++) { s += (i + 1) + ".  " + eng(c, "conc") + "\n"; c /= r.f; } return "<pre style='margin:0;font:inherit'>" + s + "</pre>Transfer " + eng(tr, "vol") + " into " + eng(v.vf - tr, "vol") + " diluent (each tube ends at " + eng(v.vf, "vol") + " before the next transfer; prepare extra for the transfer volume)."; });
+card(gS, "Percent solutions", [["p", "Percent", 4], ["t", "Type", "wv", "none", { select: [["wv", "% w/v"], ["vv", "% v/v"]] }], ["v", "Final volume", 100, "vol", { unit: "mL" }]], (v, r) => { const x = r.p / 100 * v.v; return v.t === "wv" ? "Weigh " + eng(r.p * 10 * v.v, "mass") + " and bring to volume." : "Pipette " + eng(x, "vol") + " and bring to volume."; }, "% w/v is g per 100 mL of final solution; % v/v is mL per 100 mL. Both are made up to the final volume, not added to it.");
 card(gS, "Stock from % and density", [["p", "% w/w", 37], ["d", "Density (g/mL)", 1.18], ["mw", "MW (g/mol)", 36.46]], v => "Molarity = <b>" + P(v.p * 10 * v.d / v.mw) + " M</b>");
 card(gS, "Buffer (Henderson–Hasselbalch)", [["pka", "pKa", 7.21], ["ph", "Target pH", 7.4], ["c", "Total buffer conc.", 50, "conc", { unit: "mM" }], ["v", "Volume", 1, "vol", { unit: "L" }]], (v, r) => { const q = Math.pow(10, r.ph - r.pka), base = v.c * v.v * q / (1 + q), acid = v.c * v.v - base; return "Base : acid = " + P(q) + " : 1<br>Base form: " + eng(base, "conc").replace(/ (.*)<\/b>/, " $1·L</b>").replace("mM·L", "mmol").replace("M·L", "mol") + "<br>Acid form: " + eng(acid, "conc").replace("mM</b>", "mmol</b>").replace(/ M</, " mol<"); }, "Amounts are moles; multiply by the formula weight of each form to get grams.");
 card(gS, "Molarity from mass concentration", [["x", "Concentration", 1, "mgml", { unit: "mg/mL" }], ["mw", "MW (g/mol)", 150000]], v => "Molarity = " + eng(v.x * 1 / v.mw, "conc"), "1 mg/mL = 1 g/L.");
 
 /* ---------------- Centrifuge ---------------- */
 const gC = $("#gCen");
-card(gC, "RPM → RCF (×g)", [["rpm", "Speed (RPM)", 13000], ["r", "Rotor radius", 8.4, "mm", { unit: "cm" }]], v => "RCF = <b>" + Math.round(1.118e-5 * v.r * v.rpm * v.rpm) + " ×g</b>", "RCF = 1.118×10⁻⁵ · r(mm) · RPM²");
-card(gC, "RCF → RPM", [["g", "RCF (×g)", 12000], ["r", "Rotor radius", 8.4, "mm", { unit: "cm" }]], v => "Speed = <b>" + Math.round(Math.sqrt(v.g / (1.118e-5 * v.r))) + " RPM</b>");
+card(gC, "RPM → RCF (×g)", [["rpm", "Speed (RPM)", 13000], ["r", "Rotor radius", 8.4, "mm", { unit: "cm" }]], v => "RCF = <b>" + Math.round(1.118e-6 * v.r * v.rpm * v.rpm) + " ×g</b>", "RCF = 1.118×10⁻⁶ · r(mm) · RPM² (= 1.118×10⁻⁵ · r(cm) · RPM²)");
+card(gC, "RCF → RPM", [["g", "RCF (×g)", 12000], ["r", "Rotor radius", 8.4, "mm", { unit: "cm" }]], v => "Speed = <b>" + Math.round(Math.sqrt(v.g / (1.118e-6 * v.r))) + " RPM</b>");
 card(gC, "Pelleting time (k-factor)", [["k", "k-factor of rotor", 1500], ["s", "Sedimentation coeff. (S)", 100]], v => "t = k/s = <b>" + P(v.k / v.s) + " h</b> (" + Math.round(60 * v.k / v.s) + " min)", "Svedberg units: ribosome 80S, 40S/60S subunits; use the k-factor at your run speed.");
 card(gC, "Balance tubes", [["a", "Tube 1 + contents (g)", 15.32], ["b", "Tube 2 + contents (g)", 15.08]], v => "Add <b>" + P(Math.abs(v.a - v.b)) + " g</b> (≈ " + P(Math.abs(v.a - v.b) * 1000) + " µL water) to the " + (v.a < v.b ? "first" : "second") + " tube.");
 
@@ -664,14 +715,18 @@ card(gL, "Ligation (insert mass)", [["vm", "Vector (ng)", 50], ["vl", "Vector le
 card(gL, "Gibson / HiFi assembly", [["n", "Fragments", 2], ["f1", "Vector (fmol)", 50]], r => "Use <b>" + (r.n === 2 ? "50–100" : "50 each") + " fmol</b> of total DNA; with inserts < 200 bp use a 5× molar excess. Total DNA 0.03–0.2 pmol, incubate 50 °C, 15–60 min.", "Typical NEBuilder HiFi guidelines.");
 card(gL, "µg ↔ pmol (dsDNA)", [["m", "Mass (µg)", 1], ["l", "Length (bp)", 3000]], r => P(r.m * 1e6 / (r.l * 650)) + " pmol  (" + P(r.m * 1e-6 / (r.l * 650) * 6.022e23) + " copies)");
 card(gL, "Copy number from ng", [["m", "Mass (ng)", 10], ["l", "Length (bp)", 5000]], r => (r.m * 1e-9 / (r.l * 650) * 6.022e23).toExponential(3) + " copies", "qPCR standard curves: dilute from this stock.");
-card(gL, "Transformation efficiency", [["c", "Colonies", 250], ["dna", "DNA plated (pg)", 100], ["v", "Fraction of recovery plated", 0.1]], r => "<b>" + (r.c / (r.dna / 1000) / r.v).toExponential(2) + " cfu/µg</b>");
+card(gL, "Transformation efficiency", [["c", "Colonies", 250], ["dna", "DNA transformed (pg)", 100], ["v", "Fraction of recovery plated", 0.1]], r => "<b>" + (r.c / (r.dna / 1e6) / r.v).toExponential(2) + " cfu/µg</b>");
 card(gL, "Plasmid transfection mix", [["a", "Well area (cm²)", 9.6], ["d", "DNA (µg/cm²)", 0.2], ["rt", "Reagent : DNA (µL : µg)", 3], ["n", "Wells", 3]], r => "DNA = <b>" + P(r.a * r.d * r.n * 1.1) + " µg</b> (includes 10 % extra)<br>Reagent = " + P(r.a * r.d * r.n * 1.1 * r.rt) + " µL", "Scale to your reagent's protocol; PEI is often 3:1 (w/w), lipofection 2–3 µL per µg.");
 card(gL, "Restriction digest", [["d", "DNA (µg)", 1], ["c", "DNA conc. (ng/µL)", 200], ["u", "Enzyme (U per µg)", 10], ["e", "Enzyme conc. (U/µL)", 20], ["v", "Reaction volume (µL)", 50]], r => { const dv = r.d * 1000 / r.c, ev = r.d * r.u / r.e, bv = r.v / 10; return "DNA " + P(dv) + " µL · enzyme " + P(ev) + " µL · 10× buffer " + P(bv) + " µL · water " + P(r.v - dv - ev - bv) + " µL" + (ev > r.v / 10 ? "<br>⚠ enzyme above 10 % of the volume (glycerol)" : ""); });
 card(gL, "PCR master mix", [["n", "Reactions", 8], ["v", "Volume per reaction (µL)", 25], ["ex", "Overage (%)", 10]], r => { const n = r.n * (1 + r.ex / 100), g = x => P(x * n); return "2× master mix: " + g(r.v / 2) + " µL<br>Fwd + Rev primer (10 µM): " + g(r.v * .025) + " µL each<br>Template: " + g(r.v * .04) + " µL (≈ 1 µL/reaction)<br>Water: " + g(r.v - r.v / 2 - r.v * .05 - r.v * .04) + " µL"; });
 
 /* ---------------- Cell culture ---------------- */
 const gE = $("#gCel");
-card(gE, "Hemocytometer count", [["c", "Cells counted (all squares)", 96], ["s", "Large squares counted", 4], ["d", "Dilution factor", 2], ["dead", "Blue (dead) cells", 8]], r => { const conc = r.c / r.s * r.d * 1e4; return "<b>" + conc.toExponential(3) + " cells/mL</b><br>Viability = " + P(100 * (r.c - r.dead) / r.c) + " %"; }, "Counts total cells including dead; viable conc. is shown by the viability percentage. Each large square = 0.1 µL (1 mm × 1 mm × 0.1 mm).");
+card(gE, "Hemocytometer count", [["c", "Cells counted (all squares)", 96], ["s", "Large squares counted", 4], ["d", "Dilution factor", 2], ["dead", "Blue (dead) cells", 8]], r => { const conc = r.c / r.s * r.d * 1e4, viab = 100 * (r.c - r.dead) / r.c, live = conc * viab / 100;
+  let w = ""; const perSq = r.c / r.s;
+  if (perSq > 250) w = "<br>⚠ " + P(perSq) + " cells per square — above the ~250 the chamber counts reliably; dilute further.";
+  else if (perSq < 20 && perSq > 0) w = "<br>⚠ only " + P(perSq) + " cells per square — the count is dominated by sampling error; use a more concentrated sample.";
+  return "Total = <b>" + conc.toExponential(3) + " cells/mL</b><br>Viable = <b>" + live.toExponential(3) + " cells/mL</b><br>Viability = " + P(viab) + " %" + w; }, "\"Cells counted\" is every cell including blue ones. Each large square holds 0.1 µL (1 mm × 1 mm × 0.1 mm). Trypan blue is toxic — read within 3–5 min or viability falls as you watch.");
 card(gE, "Seeding volume", [["conc", "Cell suspension (cells/mL)", 1e6], ["t", "Cells to seed", 3e5], ["v", "Final medium volume (mL)", 2]], r => { const vc = r.t / r.conc; return "Add <b>" + P(vc * 1000) + " µL</b> cell suspension to " + P(r.v - vc) + " mL medium."; });
 card(gE, "Seeding density by vessel", [["d", "Density (cells/cm²)", 20000], ["v", "Vessel", 9.6, "none", { select: [[0.32, "96-well (0.32 cm²)"], [1.9, "24-well (1.9)"], [3.8, "12-well (3.8)"], [9.6, "6-well (9.6)"], [21, "60 mm dish (21)"], [55, "100 mm dish (55)"], [25, "T25 (25)"], [75, "T75 (75)"], [175, "T175 (175)"]] }]], r => "Cells per vessel = <b>" + (r.d * +r.v).toExponential(2) + "</b>", "Growth areas are typical values, check your plastic.");
 card(gE, "Doubling time", [["n0", "Cells at start", 1e5], ["n1", "Cells at end", 8e5], ["t", "Time", 72, "time", { unit: "h" }]], (v, r) => { const td = v.t * Math.LN2 / Math.log(v.n1 / v.n0); return "Doubling time = " + (isFinite(td) && td > 0 ? eng(td, "time") : "—") + "<br>Growth rate μ = " + P(Math.log(v.n1 / v.n0) / (v.t / 60)) + " h⁻¹<br>Generations = " + P(Math.log2(v.n1 / v.n0)); });

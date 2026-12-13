@@ -113,7 +113,18 @@ table.t tbody tr:hover td{background:#f6f8fa}
 .kv b{font-weight:600}
 .result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
 .big{font-size:22px;font-weight:600;font-family:var(--mono)}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+/* A card's field row is label | value | unit. Every column may shrink (min-width:0),
+   and the unit selector is sized to its longest option, so the unit can never be
+   pushed past the card edge however narrow the column gets. */
+.calc .f{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(64px,1fr) auto;gap:6px;align-items:center;font-size:13px}
+.calc .f>*{min-width:0}
+.calc .f input,.calc .f>select{width:100%}
+.calc .f>select:last-child{width:auto;max-width:11ch;padding-right:18px}
+/* A field with no unit keeps the three-column track so every input in a card
+   lines up, and its control spans the value and unit columns so a long option
+   label ('% w/v (g/100 mL)') is readable instead of truncated. */
+.calc .f:has(>span:last-child:empty)>:nth-child(2){grid-column:2/4}
 .calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
 .calc h3{font-size:14px}
 .calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
@@ -161,6 +172,34 @@ table.t tbody tr:hover td{background:#f6f8fa}
 .bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
 
+/* ── Touch-screen fit: phones and tablets ─────────────────────────────────
+ * BioWorkbench tool pages are standalone documents, so the rules that keep
+ * them inside a narrow viewport live here, next to the shared styles. */
+@media (max-width: 900px) {
+  /* Wide result tables scroll inside their panel rather than widening the page. */
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  /* Long option labels must not force a select wider than the screen. */
+  select, input, textarea { max-width: 100%; }
+  select { text-overflow: ellipsis; }
+  /* 16px stops iOS Safari zooming the page when a field takes focus. */
+  input, select, textarea { font-size: 16px; }
+  /* 38px keeps controls comfortably tappable (WCAG 2.5.5 target size). */
+  .btn, button, .tab, label > input[type=checkbox], label > input[type=radio] { min-height: 38px; }
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-wrap: nowrap; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > * { flex: 0 0 auto; }
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .work { grid-template-columns: 1fr; }
+  .side { max-height: none; }
+  canvas, svg, img { max-width: 100%; }
+  .bwe-bar { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); opacity: .62; }
+  .bwe-bar:hover, .bwe-bar:focus-within { opacity: 1; }
+}
+@media (max-width: 560px) {
+  body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
+
 </style>
 <style>
  .work{grid-template-columns:280px minmax(0,1fr) 340px}
@@ -169,6 +208,20 @@ table.t tbody tr:hover td{background:#f6f8fa}
  .roil{display:flex;flex-direction:column;gap:2px;max-height:200px;overflow:auto}
  .roil div{display:flex;gap:6px;align-items:center;padding:3px 6px;border-radius:5px;cursor:pointer;font-size:12.5px}
  .roil div.sel{background:var(--accent-soft)} .roil .sw{width:10px;height:10px;border-radius:50%}
+
+/* ── Touch-screen fit (phones and tablets) ───────────────────────────────
+ * This page sets its own column layout, which would otherwise override the
+ * shared rules in assets/bw.css because it is declared later. */
+@media (max-width: 900px) {
+  main, .work, .shell, .cols, .panes { grid-template-columns: minmax(0, 1fr) !important; }
+  main.solo { grid-template-columns: minmax(0, 1fr) !important; }
+  .side, .tool, .lib, .inspector { max-height: none; }
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  select, input, textarea { max-width: 100%; font-size: 16px; }
+  canvas, svg, img { max-width: 100%; }
+  .btn, button { min-height: 38px; }
+}
 </style></head>
 <body><div class="app">
  <div class="topbar">
@@ -1713,10 +1766,11 @@ table.t tbody tr:hover td{background:#f6f8fa}
 <script data-src="assets/invivo.js">
 /* In-Vivo Imaging (IVIS / Living Image datasets) — © 2026 Dr. Maynak Pal. All rights reserved.
    Calibration follows the user's InVivo Viewer: radiance = counts · C_ccd(FOV, f/#) / (t · bin²);
-   total flux = Σ radiance · pixel area (cm²) · π sr. */
+   total flux = Σ radiance · pixel area (cm²) · 4π sr (Living Image convention; Troy et al. 2004). */
 "use strict";
 (function () {
 const { el, $, $$, fmt } = BW;
+const SR = 4 * Math.PI; // full-sphere solid angle, Living Image total-flux convention
 const D = { ci: null, photo: null, lum: null, bias: null, W: 0, H: 0, pW: 0, pH: 0, acq: {}, cam: {}, rois: [], sel: -1, tool: "pan", zoom: 1, ox: 0, oy: 0, draft: null, results: [], name: "" };
 
 /* ---------------- ClickInfo parsing ---------------- */
@@ -1761,7 +1815,8 @@ async function openFiles(files) {
     D.lum = await readTif(lumF); D.photo = phF ? await readTif(phF) : null; D.bias = biF ? await readTif(biF) : null;
     D.W = D.lum.w; D.H = D.lum.h;
     const ls = D.ci && (D.ci["luminescent image"] || D.ci[Object.keys(D.ci).find(k => /^(luminescent|fluorescent) image/i.test(k))]) || {};
-    D.acq = { exp: parseFloat(ls["Luminescent Exposure (Seconds)"] || ls["Exposure Time Sec"]) || 1, bin: parseFloat(ls["Binning Factor"]) || 1, fnum: parseFloat(ls["f Number"]) || 1, fov: parseFloat(ls["Field of View"]) || 13.2,
+    const miss = [], pf = (nm, d, ...ks) => { const x = parseFloat(ks.map(k => ls[k]).find(Boolean)); if (x) return x; miss.push(nm + " = " + d); return d; };
+    D.acq = { exp: pf("exposure", 1, "Luminescent Exposure (Seconds)", "Exposure Time Sec"), bin: pf("binning", 1, "Binning Factor"), fnum: pf("f/stop", 1, "f Number"), fov: pf("field of view", 13.2, "Field of View"), miss,
       ex: ls["Excitation Filter"] || "", em: ls["Emission Filter"] || "", date: (D.ci && D.ci["photographic image"] && D.ci["photographic image"]["Acquisition Date"]) || "", subtype: ls["Image Subtype"] || "luminescent" };
     D.acq.cmPerPx = D.acq.fov / D.W; $("#cmap").value = /fluor/i.test(D.acq.subtype) || /fluor/i.test(lumName) ? "Yellow Hot" : "Rainbow"; D.name = (D.ci && D.ci._ && D.ci._["ClickNumber"]) || (D.ci && Object.values(D.ci)[0]._value) || lumF.name;
     $("#units").querySelector("[value=radiance]").disabled = !radianceFactor();
@@ -1769,6 +1824,7 @@ async function openFiles(files) {
     D.rois = []; D.sel = -1; D.results = [];
     $("#empty").hidden = true; $("#ds").textContent = D.name + " · " + D.W + "×" + D.H;
     renderAcq(); recompute(); autoScale(); fit(); draw(); renderRois(); renderRes();
+    if (D.acq.miss.length) BW.toast("⚠ Missing in ClickInfo, defaults used: " + D.acq.miss.join(", ") + " — radiance may be wrong.", 9000);
   } catch (e) { console.error(e); BW.modal("Couldn't open the dataset", [el("div", { class: "flash err", text: e.message })]); }
 }
 
@@ -1863,14 +1919,14 @@ function measure() {
   if (bk.length) { let s = 0, n = 0; bk.forEach(q => maskOf(q).forEach(i => { s += IMG[i]; n++; })); bkgAvg = s / n; }
   D.results = D.rois.filter(q => q.kind !== "subj").map(q => { const m = maskOf(q), v = m.map(i => IMG[i]), n = v.length, s = v.reduce((a, b) => a + b, 0), mean = s / n, sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, n - 1));
     const row = { ROI: q.name, Type: q.kind === "bkg" ? "Background" : "Measurement", "Area (cm²)": n * px, Pixels: n };
-    if (rad) { row["Total Flux (p/s)"] = s * px * Math.PI; row["Avg Radiance (p/s/cm²/sr)"] = mean; row["Stdev Radiance"] = sd; row["Min Radiance"] = Math.min(...v); row["Max Radiance"] = Math.max(...v);
-      if (bkgAvg !== null && q.kind !== "bkg") row["Bkg-corr Total Flux (p/s)"] = (s - bkgAvg * n) * px * Math.PI; q.lastVal = expo(s * px * Math.PI) + " p/s"; }
+    if (rad) { row["Total Flux (p/s)"] = s * px * SR; row["Avg Radiance (p/s/cm²/sr)"] = mean; row["Stdev Radiance"] = sd; row["Min Radiance"] = Math.min(...v); row["Max Radiance"] = Math.max(...v);
+      if (bkgAvg !== null && q.kind !== "bkg") row["Bkg-corr Total Flux (p/s)"] = (s - bkgAvg * n) * px * SR; q.lastVal = expo(s * px * SR) + " p/s"; }
     else { row["Total Counts"] = s; row["Avg Counts"] = mean; row["Stdev Counts"] = sd; row["Min Counts"] = Math.min(...v); row["Max Counts"] = Math.max(...v);
       if (bkgAvg !== null && q.kind !== "bkg") row["Bkg-corr Total Counts"] = s - bkgAvg * n; q.lastVal = expo(s) + " cts"; }
     return row; });
   renderRes(); draw(false);
 }
-function renderRes() { const t = $("#res"); t.innerHTML = ""; if (!D.results.length) return; const cols = [...new Set(D.results.flatMap(r => Object.keys(r)))];
+function renderRes() { const t = $("#res"); t.innerHTML = ""; let nt = $("#fluxNote"); if (!nt) { nt = el("div", { class: "hint", id: "fluxNote" }); t.parentNode.after(nt); } nt.textContent = D.results.length && $("#units").value === "radiance" ? "Total flux = Σ(radiance × area) × 4π (Living Image convention)." : ""; if (!D.results.length) return; const cols = [...new Set(D.results.flatMap(r => Object.keys(r)))];
   t.append(el("thead", {}, el("tr", {}, cols.map(c => el("th", { text: c }))))); const tb = el("tbody"); D.results.forEach(r => tb.append(el("tr", {}, cols.map(c => el("td", { class: typeof r[c] === "number" ? "n" : "", text: typeof r[c] === "number" ? expo(r[c]) : r[c] ?? "" }))))); t.append(tb); }
 function gridRois() {
   const rI = el("input", { type: "number", value: 8 }), cI = el("input", { type: "number", value: 12 }), dI = el("input", { type: "number", value: 6, step: .5 }), pI = el("input", { type: "number", value: 9, step: .5 });
@@ -1899,6 +1955,7 @@ function renderAcq() {
   const a = $("#acq"); a.innerHTML = ""; const rf = radianceFactor();
   [["Exposure", D.acq.exp + " s"], ["Binning", D.acq.bin], ["f/stop", D.acq.fnum], ["Field of view", D.acq.fov + " cm"], ["Pixel", fmt(D.acq.cmPerPx * 10, 3) + " mm"], ["Image type", D.acq.subtype], ["Photograph", D.photo ? D.photo.w + "×" + D.photo.h : "none"], ["Read bias", D.bias ? "available" : "none"], ["Radiance factor", rf ? rf.toExponential(3) : "not available (no camera calibration in ClickInfo)"]]
     .forEach(([k, v]) => a.append(el("b", { text: k }), el("span", { text: v })));
+  if (D.acq.miss && D.acq.miss.length) a.append(el("b", { text: "⚠ Defaults used" }), el("span", { class: "flash warn", text: "Not found in ClickInfo: " + D.acq.miss.join(", ") + ". Radiance values are unreliable." }));
   const l = $("#lab"); l.innerHTML = ""; const ui = D.ci && (D.ci["User Input"] || D.ci["User Label Name Set"]) || {};
   Object.entries(ui).filter(([k, v]) => v && k !== "_value").slice(0, 16).forEach(([k, v]) => l.append(el("b", { text: k }), el("span", { text: v })));
   if (D.acq.date) l.append(el("b", { text: "Date" }), el("span", { text: D.acq.date }));

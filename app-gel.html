@@ -113,7 +113,18 @@ table.t tbody tr:hover td{background:#f6f8fa}
 .kv b{font-weight:600}
 .result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
 .big{font-size:22px;font-weight:600;font-family:var(--mono)}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+/* A card's field row is label | value | unit. Every column may shrink (min-width:0),
+   and the unit selector is sized to its longest option, so the unit can never be
+   pushed past the card edge however narrow the column gets. */
+.calc .f{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(64px,1fr) auto;gap:6px;align-items:center;font-size:13px}
+.calc .f>*{min-width:0}
+.calc .f input,.calc .f>select{width:100%}
+.calc .f>select:last-child{width:auto;max-width:11ch;padding-right:18px}
+/* A field with no unit keeps the three-column track so every input in a card
+   lines up, and its control spans the value and unit columns so a long option
+   label ('% w/v (g/100 mL)') is readable instead of truncated. */
+.calc .f:has(>span:last-child:empty)>:nth-child(2){grid-column:2/4}
 .calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
 .calc h3{font-size:14px}
 .calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
@@ -161,6 +172,34 @@ table.t tbody tr:hover td{background:#f6f8fa}
 .bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
 
+/* ── Touch-screen fit: phones and tablets ─────────────────────────────────
+ * BioWorkbench tool pages are standalone documents, so the rules that keep
+ * them inside a narrow viewport live here, next to the shared styles. */
+@media (max-width: 900px) {
+  /* Wide result tables scroll inside their panel rather than widening the page. */
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  /* Long option labels must not force a select wider than the screen. */
+  select, input, textarea { max-width: 100%; }
+  select { text-overflow: ellipsis; }
+  /* 16px stops iOS Safari zooming the page when a field takes focus. */
+  input, select, textarea { font-size: 16px; }
+  /* 38px keeps controls comfortably tappable (WCAG 2.5.5 target size). */
+  .btn, button, .tab, label > input[type=checkbox], label > input[type=radio] { min-height: 38px; }
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-wrap: nowrap; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > * { flex: 0 0 auto; }
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .work { grid-template-columns: 1fr; }
+  .side { max-height: none; }
+  canvas, svg, img { max-width: 100%; }
+  .bwe-bar { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); opacity: .62; }
+  .bwe-bar:hover, .bwe-bar:focus-within { opacity: 1; }
+}
+@media (max-width: 560px) {
+  body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
+
 </style>
 <style>
  .work{grid-template-columns:270px minmax(0,1fr) 400px}
@@ -184,6 +223,20 @@ table.t tbody tr:hover td{background:#f6f8fa}
  .pane{flex-direction:column;gap:10px;overflow:auto;padding:10px}
  .side.right{display:flex;flex-direction:column}
  .side.right .tabs{flex:none}
+
+/* ── Touch-screen fit (phones and tablets) ───────────────────────────────
+ * This page sets its own column layout, which would otherwise override the
+ * shared rules in assets/bw.css because it is declared later. */
+@media (max-width: 900px) {
+  main, .work, .shell, .cols, .panes { grid-template-columns: minmax(0, 1fr) !important; }
+  main.solo { grid-template-columns: minmax(0, 1fr) !important; }
+  .side, .tool, .lib, .inspector { max-height: none; }
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  select, input, textarea { max-width: 100%; font-size: 16px; }
+  canvas, svg, img { max-width: 100%; }
+  .btn, button { min-height: 38px; }
+}
 </style></head>
 <body><div class="app">
  <div class="topbar">
@@ -1983,7 +2036,8 @@ const G = {
 };
 const LADDERS = {
   "DNA 1 kb ladder": "10000, 8000, 6000, 5000, 4000, 3000, 2000, 1500, 1000, 500",
-  "DNA 1 kb plus ladder": "15000, 10000, 8000, 6000, 5000, 4000, 3000, 2000, 1500, 1000, 700, 500, 400, 300, 200, 75",
+  "GeneRuler 1 kb Plus (Thermo)": "20000, 10000, 7000, 5000, 4000, 3000, 2000, 1500, 1000, 700, 500, 400, 300, 200, 75",
+  "1 Kb Plus (Invitrogen)": "15000, 10000, 8000, 7000, 6000, 5000, 4000, 3000, 2000, 1500, 1000, 850, 650, 500, 400, 300, 200, 100",
   "DNA 100 bp ladder": "1517, 1200, 1000, 900, 800, 700, 600, 500, 400, 300, 200, 100",
   "DNA 50 bp ladder": "1350, 916, 766, 700, 650, 600, 550, 500, 450, 400, 350, 300, 250, 200, 150, 100, 50",
   "Protein prestained 10–250 kDa": "250, 150, 100, 75, 50, 37, 25, 20, 15, 10",

@@ -113,7 +113,18 @@ table.t tbody tr:hover td{background:#f6f8fa}
 .kv b{font-weight:600}
 .result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
 .big{font-size:22px;font-weight:600;font-family:var(--mono)}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+/* A card's field row is label | value | unit. Every column may shrink (min-width:0),
+   and the unit selector is sized to its longest option, so the unit can never be
+   pushed past the card edge however narrow the column gets. */
+.calc .f{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(64px,1fr) auto;gap:6px;align-items:center;font-size:13px}
+.calc .f>*{min-width:0}
+.calc .f input,.calc .f>select{width:100%}
+.calc .f>select:last-child{width:auto;max-width:11ch;padding-right:18px}
+/* A field with no unit keeps the three-column track so every input in a card
+   lines up, and its control spans the value and unit columns so a long option
+   label ('% w/v (g/100 mL)') is readable instead of truncated. */
+.calc .f:has(>span:last-child:empty)>:nth-child(2){grid-column:2/4}
 .calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
 .calc h3{font-size:14px}
 .calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
@@ -161,6 +172,34 @@ table.t tbody tr:hover td{background:#f6f8fa}
 .bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
 
+/* ── Touch-screen fit: phones and tablets ─────────────────────────────────
+ * BioWorkbench tool pages are standalone documents, so the rules that keep
+ * them inside a narrow viewport live here, next to the shared styles. */
+@media (max-width: 900px) {
+  /* Wide result tables scroll inside their panel rather than widening the page. */
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  /* Long option labels must not force a select wider than the screen. */
+  select, input, textarea { max-width: 100%; }
+  select { text-overflow: ellipsis; }
+  /* 16px stops iOS Safari zooming the page when a field takes focus. */
+  input, select, textarea { font-size: 16px; }
+  /* 38px keeps controls comfortably tappable (WCAG 2.5.5 target size). */
+  .btn, button, .tab, label > input[type=checkbox], label > input[type=radio] { min-height: 38px; }
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-wrap: nowrap; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > * { flex: 0 0 auto; }
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .work { grid-template-columns: 1fr; }
+  .side { max-height: none; }
+  canvas, svg, img { max-width: 100%; }
+  .bwe-bar { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); opacity: .62; }
+  .bwe-bar:hover, .bwe-bar:focus-within { opacity: 1; }
+}
+@media (max-width: 560px) {
+  body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
+
 </style>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -190,6 +229,26 @@ table.t tbody tr:hover td{background:#f6f8fa}
  .dropzone{border:2px dashed var(--line-2);border-radius:10px;padding:26px;text-align:center;background:var(--panel)}
  .multi{display:flex;flex-wrap:wrap;gap:6px}.multi label{display:flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12.5px;background:#fff}
  .scroll{overflow:auto}
+
+/* The instrument/export reference table has three long prose columns. Fixed
+ * layout with wrapping cells keeps it inside the card at every width; without
+ * it the table measured 2212 px and pushed the page sideways even on desktop. */
+table.t.fmt { table-layout: fixed; width: 100%; }
+table.t.fmt th, table.t.fmt td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+
+/* ── Touch-screen fit (phones and tablets) ───────────────────────────────
+ * This page sets its own column layout, which would otherwise override the
+ * shared rules in assets/bw.css because it is declared later. */
+@media (max-width: 900px) {
+  main, .work, .shell, .cols, .panes { grid-template-columns: minmax(0, 1fr) !important; }
+  main.solo { grid-template-columns: minmax(0, 1fr) !important; }
+  .side, .tool, .lib, .inspector { max-height: none; }
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  select, input, textarea { max-width: 100%; font-size: 16px; }
+  canvas, svg, img { max-width: 100%; }
+  .btn, button { min-height: 38px; }
+}
 </style></head>
 <body>
 <div class="qtop">
@@ -702,7 +761,30 @@ window.QIO = (function () {
     const sample = body.filter(l => l.trim()).slice(0, 120), cnt = d => sample.reduce((s, l) => s + (l.split(d).length - 1), 0), d = ["\t", ";", ","].sort((a, b) => cnt(b) - cnt(a))[0];
     return { rows: body.map(l => splitLine(l, d).map(c => c.trim())), meta };
   }
-  const num = v => { if (v === null || v === undefined) return NaN; const s = String(v).trim().replace(/,(?=\d{3}\b)/g, ""); if (!s) return NaN; const x = Number(s.replace(",", ".")); return x; };
+  // A lone comma followed by exactly three digits ("24,567") is irreducibly ambiguous for a single value (24.567 EU vs
+  // 24567 US), so the decimal mark is decided ONCE PER COLUMN from all its values, then applied to every value:
+  //  1. any value with both '.' and ',' → whichever comes later is the decimal mark;
+  //  2. any value with a comma not followed by exactly 3 digits ("1,5", "0,125" is NOT such a case, "3,4567" is) → comma is decimal;
+  //  3. any value with several commas ("1,234,567") → comma is a thousands separator;
+  //  4. otherwise every value looks like "n,nnn": default to thousands (silently wrong qPCR quantities are the worse failure),
+  //     unless the column's role gives a plausibility limit (Cq ≤ 60) that the thousands reading violates → decimal.
+  //     A fully ambiguous column always gets a visible warning via `warn`.
+  function commaMode(vals, max, warn) {
+    const v = vals.map(x => String(x ?? "").trim()).filter(x => x.includes(","));
+    if (!v.length) return "thou";
+    for (const s of v) if (s.includes(".")) return s.lastIndexOf(",") > s.lastIndexOf(".") ? "dec" : "thou";
+    if (v.some(s => (s.match(/,/g) || []).length === 1 && !/,\d{3}$/.test(s))) return "dec";
+    if (v.some(s => (s.match(/,/g) || []).length > 1)) return "thou";
+    const big = max !== undefined && v.some(s => Number(s.replace(/,/g, "")) > max), mode = big ? "dec" : "thou";
+    if (warn) warn("Ambiguous number format in column '" + warn.col + "' (every value looks like n,nnn): read comma as " + (big ? "a decimal mark (thousands reading exceeds " + max + ")" : "a thousands separator") + ".");
+    return mode;
+  }
+  function normNum(s, mode) {
+    if (!s.includes(",")) return s;
+    if (mode === "thou") return s.replace(/,/g, "");
+    return (s.match(/,/g) || []).length > 1 ? s.replace(/,/g, "") : s.replace(/\./g, "").replace(",", "."); // 1.234,56 / 0,125
+  }
+  const num = (v, mode = "dec") => { if (v === null || v === undefined) return NaN; const s = normNum(String(v).trim(), mode); if (!s) return NaN; return Number(s); };
 
   /* ---------------- well ids ---------------- */
   function wellId(v) { const s = String(v ?? "").trim(); let m = /^([A-Pa-p])\s*0*(\d{1,2})$/.exec(s); if (m) return m[1].toUpperCase() + (+m[2]); return s; }
@@ -746,27 +828,28 @@ window.QIO = (function () {
     if (hi < 0) return null;
     const h = rows[hi].map(H), body = rows.slice(hi + 1), C = k => findCol(h, RX[k]);
     const cW = C("well"), cC = C("cycle"), cT = C("temp"), cRn = C("rn"), cDrn = C("drn"), cDer = C("deriv"), cTg = C("target"), cDy = C("dye"), cS = C("sample"), cQ = C("cq"), cK = C("task"), cQty = C("qty"), cG = C("group");
+    const modes = {}, numC = (i, v, max) => { if (!(i in modes)) { const w = m => run.log.push("⚠ " + m); w.col = h[i]; modes[i] = commaMode(body.map(r => r[i]), max, w); } return num(v, modes[i]); }; // per-column decimal mark
     const chanFromName = (/_(fam|sybr|hex|vic|rox|cy5|cy3|texas red|tex)\b/i.exec(src) || [])[1];
     const chan = r => (cTg >= 0 && r[cTg]) || (cDy >= 0 && r[cDy]) || (chanFromName ? chanFromName.toUpperCase() : "");
     // long amplification
     if (cW >= 0 && cC >= 0 && (cRn >= 0 || cDrn >= 0)) { const fc = run.useDrn && cDrn >= 0 ? cDrn : cRn >= 0 ? cRn : cDrn; let n = 0;
-      for (const r of body) { const c = num(r[cC]), f = num(r[fc]); if (!isFinite(c) || !isFinite(f) || !r[cW]) continue; const w = rec(run, r[cW], chan(r), cDy >= 0 ? r[cDy] : chanFromName); if (cTg >= 0 && r[cTg]) w.target = r[cTg]; if (cDy >= 0 && r[cDy]) w.dye = r[cDy]; w.amp.push([c, f]); n++; }
+      for (const r of body) { const c = numC(cC, r[cC]), f = numC(fc, r[fc]); if (!isFinite(c) || !isFinite(f) || !r[cW]) continue; const w = rec(run, r[cW], chan(r), cDy >= 0 ? r[cDy] : chanFromName); if (cTg >= 0 && r[cTg]) w.target = r[cTg]; if (cDy >= 0 && r[cDy]) w.dye = r[cDy]; w.amp.push([c, f]); n++; }
       if (fc === cDrn) run.corrected = true; return { kind: "amplification (long)", n }; }
     // long melt
-    if (cW >= 0 && cT >= 0 && (cRn >= 0 || cDer >= 0)) { let n = 0; for (const r of body) { const t = num(r[cT]); if (!isFinite(t) || !r[cW]) continue; const w = rec(run, r[cW], chan(r), cDy >= 0 ? r[cDy] : chanFromName); if (cRn >= 0 && isFinite(num(r[cRn]))) w.melt.push([t, num(r[cRn])]); if (cDer >= 0 && isFinite(num(r[cDer]))) w.meltD.push([t, num(r[cDer])]); n++; } return { kind: "melt curve (long)", n }; }
+    if (cW >= 0 && cT >= 0 && (cRn >= 0 || cDer >= 0)) { let n = 0; for (const r of body) { const t = numC(cT, r[cT]); if (!isFinite(t) || !r[cW]) continue; const w = rec(run, r[cW], chan(r), cDy >= 0 ? r[cDy] : chanFromName); if (cRn >= 0 && isFinite(numC(cRn, r[cRn]))) w.melt.push([t, numC(cRn, r[cRn])]); if (cDer >= 0 && isFinite(numC(cDer, r[cDer]))) w.meltD.push([t, numC(cDer, r[cDer])]); n++; } return { kind: "melt curve (long)", n }; }
     // wide tables: a cycle / temperature column and one column per well
     const axis = cC >= 0 ? cC : cT; if (axis >= 0 && cW < 0) {
       const isMelt = axis === cT, isDer = isMelt && (/deriv|-d/i.test(src + " " + hint) || h.some(x => /deriv/.test(x))), cols = [];
-      h.forEach((x, i) => { if (i === axis || !rows[hi][i] || /^(content|sample|target|fluor|step|reading)$/.test(x)) return; const vals = body.slice(0, 30).map(r => num(r[i])).filter(isFinite); if (vals.length >= Math.min(5, body.length * .5)) cols.push(i); });
+      h.forEach((x, i) => { if (i === axis || !rows[hi][i] || /^(content|sample|target|fluor|step|reading)$/.test(x)) return; const vals = body.slice(0, 30).map(r => numC(i, r[i])).filter(isFinite); if (vals.length >= Math.min(5, body.length * .5)) cols.push(i); });
       if (!cols.length) return null; let n = 0;
       for (const i of cols) { const w = rec(run, rows[hi][i], chanFromName ? chanFromName.toUpperCase() : ""); if (chanFromName && !w.dye) w.dye = chanFromName.toUpperCase(); if (/^[A-P]\d+$/.test(wellId(rows[hi][i])) === false && !w.sample) w.sample = String(rows[hi][i]);
-        for (const r of body) { const a = num(r[axis]), v = num(r[i]); if (!isFinite(a) || !isFinite(v)) continue; (isMelt ? (isDer ? w.meltD : w.melt) : w.amp).push([a, v]); n++; } }
+        for (const r of body) { const a = numC(axis, r[axis]), v = numC(i, r[i]); if (!isFinite(a) || !isFinite(v)) continue; (isMelt ? (isDer ? w.meltD : w.melt) : w.amp).push([a, v]); n++; } }
       return { kind: isMelt ? (isDer ? "melt derivative (wide)" : "melt curve (wide)") : "amplification (wide)", n: cols.length + " wells" }; }
     // results / plate setup
     if (cW >= 0 && (cQ >= 0 || cS >= 0 || cTg >= 0)) { let n = 0;
       for (const r of body) { if (!r[cW] || /^(well|pos)/i.test(r[cW])) continue; const w = rec(run, r[cW], chan(r), cDy >= 0 ? r[cDy] : chanFromName); if (cS >= 0 && r[cS]) w.sample = r[cS]; if (cTg >= 0 && r[cTg]) w.target = r[cTg]; if (cDy >= 0 && r[cDy]) w.dye = r[cDy];
-        if (cQ >= 0) { const v = num(r[cQ]); w.cqInst = isFinite(v) ? v : NaN; if (!isFinite(v) && /undet|n\/a|^-$|no ct/i.test(r[cQ] || "")) w.cqInst = NaN; }
-        if (cK >= 0) { const t = taskOf(r[cK]); if (t) w.task = t; } if (cQty >= 0 && isFinite(num(r[cQty])) && num(r[cQty]) > 0) { w.qty = num(r[cQty]); if (h[cQty] === "standard" || cK < 0) w.task = "Standard"; }
+        if (cQ >= 0) { const v = numC(cQ, r[cQ], 60); w.cqInst = isFinite(v) ? v : NaN; if (!isFinite(v) && /undet|n\/a|^-$|no ct/i.test(r[cQ] || "")) w.cqInst = NaN; }
+        if (cK >= 0) { const t = taskOf(r[cK]); if (t) w.task = t; } if (cQty >= 0 && isFinite(numC(cQty, r[cQty])) && numC(cQty, r[cQty]) > 0) { w.qty = numC(cQty, r[cQty]); if (h[cQty] === "standard" || cK < 0) w.task = "Standard"; }
         if (cG >= 0 && r[cG]) w.group = r[cG]; n++; }
       return { kind: "results / plate setup", n }; }
     return null;

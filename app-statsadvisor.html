@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- © 2026 Dr. Maynak Pal. All rights reserved. -->
+<title>Which statistical test? — BioWorkbench</title>
+<style data-src="assets/bw.css">
+@import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* BioWorkbench — shared design system (Primer-inspired: grey panels, black text)
+   © 2026 Dr. Maynak Pal. All rights reserved. */
+:root{
+  --bg:#ffffff; --panel:#f6f8fa; --panel-2:#eaeef2; --line:#d0d7de; --line-2:#afb8c1;
+  --ink:#000000; --ink-2:#1f2328; --muted:#3d444d;
+  --accent:#0969da; --accent-soft:#ddf4ff; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  --r:8px; --sh:0 1px 0 rgba(31,35,40,.04),0 1px 3px rgba(31,35,40,.08);
+  --font:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;color:var(--ink);font-weight:600}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:14px} h4{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+[hidden]{display:none!important}
+
+/* buttons & inputs */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;font:500 13px var(--font);
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(31,35,40,.04)}
+.btn:hover{background:var(--panel-2);border-color:var(--line-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#1f883d;border-color:rgba(31,35,40,.15);color:#fff}
+.btn.pri:hover{background:#1a7f37}
+.btn.blue{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:24px;padding:0 8px;font-size:12px}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:#0550ae}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--panel-2)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:13px var(--font);color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-height:30px}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:120px;resize:vertical;padding:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+input[type=range]{accent-color:var(--accent)}
+input[type=number]{width:90px}
+label{color:var(--ink)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* layout */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.topbar .title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.topbar .sp{flex:1}
+.work{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;min-height:0}
+.work.two{grid-template-columns:300px minmax(0,1fr)}
+.work.one{grid-template-columns:minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side.right{border-right:none;border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.box>h3{font-size:13px;display:flex;align-items:center;gap:6px}
+.box>h3 .r{margin-left:auto;display:flex;gap:4px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>.grow{flex:1}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scroll{overflow:auto;min-height:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* tabs (underline, GitHub style) */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;background:var(--panel);flex:none;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font:500 13px var(--font);color:var(--ink);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{background:var(--panel-2);border-radius:6px 6px 0 0}
+.tab.on{border-bottom-color:#fd8c73;font-weight:600}
+.pane{display:none;flex:1;min-height:0}
+.pane.on{display:flex}
+
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap;color:var(--ink)}
+table.t th{background:var(--panel);font-weight:600;position:sticky;top:0;z-index:1}
+table.t td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f6f8fa}
+
+/* label / counter pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;height:20px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pill.g{background:#dafbe1;border-color:#4ac26b66} .pill.r{background:#ffebe9;border-color:#ff818266}
+.pill.b{background:var(--accent-soft);border-color:#54aeff66} .pill.y{background:#fff8c5;border-color:#d4a72c66}
+.chip{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+/* canvas viewer */
+.viewer{flex:1;position:relative;background:#0d1117;overflow:hidden;min-height:0}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.viewer .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e6edf3;padding:24px}
+.viewer .empty b{font-size:16px;display:block;margin-bottom:6px}
+.statusbar{display:flex;gap:8px;align-items:center;padding:5px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;flex:none;flex-wrap:wrap}
+
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(31,35,40,.5);display:grid;place-items:center;z-index:100;padding:20px}
+.modal{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(140,149,159,.3);max-width:min(860px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+.modal header h2{font-size:15px;flex:1}
+.modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:var(--panel)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:200;box-shadow:var(--sh)}
+.drop{position:fixed;inset:0;border:3px dashed var(--accent);background:rgba(221,244,255,.85);display:grid;place-items:center;font-size:20px;font-weight:600;color:#0550ae;z-index:150}
+
+.flash{padding:10px 14px;border:1px solid #54aeff66;background:var(--accent-soft);border-radius:6px;color:var(--ink)}
+.flash.warn{border-color:#d4a72c66;background:#fff8c5}
+.flash.err{border-color:#ff818266;background:#ffebe9}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px}
+.kv b{font-weight:600}
+.result{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;color:var(--ink);overflow:auto}
+.big{font-size:22px;font-weight:600;font-family:var(--mono)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+/* A card's field row is label | value | unit. Every column may shrink (min-width:0),
+   and the unit selector is sized to its longest option, so the unit can never be
+   pushed past the card edge however narrow the column gets. */
+.calc .f{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(64px,1fr) auto;gap:6px;align-items:center;font-size:13px}
+.calc .f>*{min-width:0}
+.calc .f input,.calc .f>select{width:100%}
+.calc .f>select:last-child{width:auto;max-width:11ch;padding-right:18px}
+/* A field with no unit keeps the three-column track so every input in a card
+   lines up, and its control spans the value and unit columns so a long option
+   label ('% w/v (g/100 mL)') is readable instead of truncated. */
+.calc .f:has(>span:last-child:empty)>:nth-child(2){grid-column:2/4}
+.calc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.calc h3{font-size:14px}
+.calc .out{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12.5px;min-height:34px;white-space:pre-wrap}
+.copyright{font-size:11px;color:var(--muted)}
+@media (max-width:1000px){.work{grid-template-columns:1fr}.side{max-height:40vh}}
+@media print{.topbar,.side,.tabs,.statusbar{display:none!important}}
+
+/* motion: respond to user actions only */
+.mask{animation:bwFade .14s ease-out}
+.modal{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:bwRise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes bwFade{from{opacity:0}}
+@keyframes bwRise{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.btn{transition:background-color .12s,border-color .12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── likes, feedback and privacy (bw-engage.js) ── */
+.bwe-bar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 20px rgba(31,35,40,.18);font:600 13px var(--font);color:var(--ink)}
+.bwe-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;color:var(--ink);transition:background .12s}
+.bwe-bar button:hover{background:var(--panel-2)}
+.bwe-bar button:focus-visible,.bwe-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bwe-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.bwe-like.on{color:#cf222e}.bwe-like.on svg{fill:#cf222e;stroke:#cf222e}
+.bwe-like.pop svg{animation:bwePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bwePop{0%{transform:scale(.7)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+.bwe-rating{display:inline-flex;align-items:center;gap:4px;padding:0 8px;color:var(--ink)}
+.bwe-rating[hidden]{display:none}.bwe-rating svg{fill:#d4a72c;stroke:#d4a72c;width:15px;height:15px}.bwe-rating small{color:var(--muted);font-weight:500}
+.bwe-bar .bwe-fb{background:#1f2328;color:#fff}.bwe-bar .bwe-fb:hover{background:#000}
+@media (max-width:640px){.bwe-fb span{display:none}.bwe-bar{right:10px;bottom:10px}}
+@media print{.bwe-bar{display:none}}
+.bwe-back{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(31,35,40,.5);animation:bwFade .14s ease-out}
+.bwe-modal{position:relative;width:min(520px,100%);max-height:94vh;overflow:auto;padding:24px 24px 18px;border-radius:12px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 36px rgba(31,35,40,.3)}
+.bwe-modal h2{margin:0 0 4px;font-size:18px}.bwe-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.bwe-x{all:unset;position:absolute;top:12px;right:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:22px}.bwe-x:hover{background:var(--panel-2)}
+.bwe-stars{display:flex;gap:2px;margin-bottom:10px}
+.bwe-star{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:#d0d7de;transition:transform .12s,color .12s}.bwe-star svg{width:28px;height:28px;fill:currentColor}.bwe-star:hover{transform:scale(1.12)}.bwe-star.on{color:#d4a72c}
+.bwe-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bwe-cat{all:unset;cursor:pointer;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:#fff;color:var(--ink)}.bwe-cat.on{background:var(--panel-2);border-color:#000}
+.bwe-text,.bwe-contact{width:100%;margin-bottom:8px;padding:9px 11px;border-radius:6px;font:13px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);resize:vertical}
+.bwe-text:focus,.bwe-contact:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+.bwe-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.bwe-note{font-size:12px;color:var(--muted)}
+.bwe-err{margin:0 0 8px;padding:8px 10px;border-radius:6px;background:#ffebe9;border:1px solid #ff818266;font-size:12.5px}
+.bwe-send{all:unset;cursor:pointer;flex:none;padding:8px 18px;border-radius:6px;font-weight:600;font-size:13px;background:#1f883d;color:#fff}.bwe-send:hover{background:#1a7f37}.bwe-send[disabled]{opacity:.6;cursor:progress}
+.bwe-done{text-align:center;padding:14px 0 4px}.bwe-tick{width:54px;height:54px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;font-size:26px;color:#fff;background:#1a7f37}
+.bwe-shake{animation:bweShake .38s}@keyframes bweShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.bw-priv{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--ink)}
+
+/* ── Touch-screen fit: phones and tablets ─────────────────────────────────
+ * BioWorkbench tool pages are standalone documents, so the rules that keep
+ * them inside a narrow viewport live here, next to the shared styles. */
+@media (max-width: 900px) {
+  /* Wide result tables scroll inside their panel rather than widening the page. */
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  /* Long option labels must not force a select wider than the screen. */
+  select, input, textarea { max-width: 100%; }
+  select { text-overflow: ellipsis; }
+  /* 16px stops iOS Safari zooming the page when a field takes focus. */
+  input, select, textarea { font-size: 16px; }
+  /* 38px keeps controls comfortably tappable (WCAG 2.5.5 target size). */
+  .btn, button, .tab, label > input[type=checkbox], label > input[type=radio] { min-height: 38px; }
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-wrap: nowrap; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > * { flex: 0 0 auto; }
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .work { grid-template-columns: 1fr; }
+  .side { max-height: none; }
+  canvas, svg, img { max-width: 100%; }
+  .bwe-bar { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); opacity: .62; }
+  .bwe-bar:hover, .bwe-bar:focus-within { opacity: 1; }
+}
+@media (max-width: 560px) {
+  body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
+
+</style>
+<style>
+ html,body{height:auto;min-height:100%} body{display:flex;flex-direction:column;min-height:100vh}
+ .qtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+ .qtop .title{font-weight:700;font-size:16px;margin-right:6px}
+ .btn.act{background:var(--panel-2);border-color:#000;font-weight:600}
+ .tabs{position:sticky;top:0;z-index:10}
+ .pane{padding:14px 18px;flex-direction:column;gap:14px}
+ .cols{display:grid;grid-template-columns:380px minmax(0,1fr);gap:14px} @media(max-width:1000px){.cols{grid-template-columns:1fr}}
+ .card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:12px 14px}
+ fieldset.q{border:1px solid var(--line);border-radius:6px;margin:0 0 10px;padding:6px 10px;background:#fff}
+ fieldset.q legend{font-weight:600;font-size:13px;padding:0 4px;color:#000}
+ label.opt{display:flex;gap:6px;align-items:flex-start;font-size:13px;padding:2px 0;color:#000}
+ .nopv{border:2px solid #000;background:var(--panel);padding:8px 12px;border-radius:6px;font-weight:600;color:#000}
+ .rec{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:0 0 12px;background:#fff}
+ .rec.first{border:2px solid #000}
+ .rec .rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .rec h3{margin:0}
+ .rec .branch{font-weight:700;margin-bottom:4px}
+ .blk{margin:8px 0;padding:6px 10px;background:var(--panel);border-radius:6px;color:#000}
+ .blk h4{margin:0 0 3px} .blk ul{margin:0;padding-left:18px} .blk li{margin:2px 0}
+ .toolrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}
+ .flag{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;margin:1px 2px;border:1px solid;color:#000}
+ .flag.w1{background:#fff8c5;border-color:#d4a72c}.flag.ok{background:#dafbe1;border-color:#4ac26b}
+ .method h3{margin:12px 0 4px} .method p,.method li{max-width:880px}
+
+/* ── Touch-screen fit (phones and tablets) ───────────────────────────────
+ * This page sets its own column layout, which would otherwise override the
+ * shared rules in assets/bw.css because it is declared later. */
+@media (max-width: 900px) {
+  main, .work, .shell, .cols, .panes { grid-template-columns: minmax(0, 1fr) !important; }
+  main.solo { grid-template-columns: minmax(0, 1fr) !important; }
+  .side, .tool, .lib, .inspector { max-height: none; }
+  table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table > thead, table > tbody, table > tfoot { display: table; width: max-content; min-width: 100%; }
+  select, input, textarea { max-width: 100%; font-size: 16px; }
+  canvas, svg, img { max-width: 100%; }
+  .btn, button { min-height: 38px; }
+}
+</style></head>
+<body id="advRoot">
+<div class="qtop">
+ <span class="title">🧭 Which statistical test?</span>
+ <button class="btn act" id="bExample">Load example</button>
+ <select id="exSel" aria-label="Example scenarios"><option value="">Example scenarios…</option></select>
+ <button class="btn" id="bReset">Reset answers</button><button class="btn" id="bCopy">Copy recommendation</button>
+</div>
+<nav class="tabs"><button class="tab" data-pane="advise">Advisor</button><button class="tab" data-pane="check">Checking assumptions</button><button class="tab" data-pane="method">Method &amp; limits</button></nav>
+
+<section class="pane" id="advise">
+ <div class="nopv">This page only advises. It does not read your data and it does not compute any p-value. It tells you which test fits your design, then opens Graph Studio's Statistics tab, which does the calculation, where BioWorkbench implements that test.</div>
+ <div class="cols">
+  <div class="card"><h3>Your study</h3><div id="qs"></div></div>
+  <div><div id="recs"></div></div>
+ </div>
+</section>
+
+<section class="pane" id="check">
+ <div class="card method"><h3>Checking assumptions in BioWorkbench</h3>
+  <ul>
+   <li><b>Normality:</b> Graph Studio, Statistics, “Normality (Shapiro–Wilk)”; also Plot type “Q–Q normal plot”. A small p suggests departure from normality; a large p does not prove normality, especially with few samples. For paired data check the differences (use a formula column); for ANOVA/regression the residuals.</li>
+   <li><b>Equal variances (two groups only):</b> “F-test for variances”. It is itself sensitive to non-normality. Levene's and Brown–Forsythe tests are not implemented. Do not use a preliminary variance test to choose between Student's and Welch's test; use Welch's.</li>
+   <li><b>Outliers:</b> plot the individual points first. Remove a point only for a documented technical reason decided in advance, never because it spoils the result.</li>
+   <li><b>Independence:</b> this is about design, not data: no test can detect pseudoreplication after the fact.</li>
+  </ul>
+  <div class="row"><button class="btn chk" data-test="norm">Open Normality in Graph Studio</button><button class="btn chk" data-test="ftest">Open F-test in Graph Studio</button></div>
+ </div>
+</section>
+
+<section class="pane method" id="method">
+ <div class="card">
+  <h3>What this advisor is, and is not</h3>
+  <ul>
+   <li>It is a decision tree written from standard textbook guidance. It has no access to your data and calculates no statistics. It does not load the statistics library at all.</li>
+   <li>Its advice is a starting point for a standard design. Complex designs (clustered or nested data, unbalanced multi-factor designs, covariate adjustment, dropout, multiple primary outcomes) need a statistician.</li>
+   <li>Thresholds quoted (for example expected counts of at least 5, n of 6 for a signed-rank test) are conventions or exact consequences of the test, and are labelled as such.</li>
+   <li>The links open Graph Studio with the test preselected only where that exact test exists. Where it does not, the page says so and names alternatives in other software; it never links to a similar-looking test.</li>
+   <li>Graph Studio's tests use normal or chi-square approximations in places, the chi-square test has no continuity correction, two-way ANOVA uses sequential sums of squares and the Dunnett option is a Šidák-adjusted approximation. These caveats are repeated next to each tool.</li>
+   <li>The correct unit of analysis is the independent biological unit. Technical replicates are not independent samples.</li>
+  </ul>
+  <h3>Not covered</h3><p>Power and sample-size planning (Graph Studio has a basic two-group calculator), equivalence and non-inferiority tests, Bayesian methods, multivariate methods, mixed models, Cox regression, ROC analysis.</p>
+ </div>
+</section>
+<script data-src="assets/core.js">
+/* BioWorkbench core helpers — © 2026 Dr. Maynak Pal. All rights reserved. */
+"use strict";
+(function (G) {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function el(t, a = {}, kids = []) {
+    const n = document.createElement(t);
+    for (const k in a) {
+      const v = a[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of [].concat(kids)) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : String(c));
+    return n;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function fmt(v, d = 3) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    if (a !== 0 && (a >= 1e6 || a < 1e-3)) return v.toExponential(Math.max(1, d - 1));
+    return (+v.toFixed(d)).toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+  const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "<0.0001" : p.toFixed(4);
+  const stars = p => p < 1e-4 ? "****" : p < 1e-3 ? "***" : p < .01 ? "**" : p < .05 ? "*" : "ns";
+
+  function toast(msg, ms = 2200) {
+    const t = el("div", { class: "toast", text: msg }); document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function modal(title, body, actions = [], opts = {}) {
+    const m = el("div", { class: "mask" });
+    const close = () => { m.remove(); opts.onclose && opts.onclose(); };
+    m.addEventListener("mousedown", e => { if (e.target === m) close(); });
+    const box = el("div", { class: "modal", style: { width: opts.width || "auto" } }, [
+      el("header", {}, [el("h2", { text: title }), el("button", { class: "btn ghost sm", text: "✕", onclick: close, "aria-label": "Close" })]),
+      el("div", { class: "body" }, body),
+      el("footer", {}, actions.concat(el("button", { class: "btn", text: "Close", onclick: close })))
+    ]);
+    m.append(box); document.body.append(m);
+    m.close = close; return m;
+  }
+  /* sandboxed viewers block downloads: try a real download, and always offer copy / preview */
+  function saveText(text, filename, mime = "text/plain") {
+    const ta = el("textarea", { style: { minHeight: "260px" } }); ta.value = text;
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => tryDownload(new Blob([text], { type: mime }), filename) });
+    const cp = el("button", { class: "btn", text: "Copy", onclick: () => copyText(text, cp) });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "Download the file, or copy the text if downloads are blocked where this page is open." }), ta], [cp, dl], { width: "760px" });
+  }
+  function saveImage(dataUrl, filename) {
+    const img = el("img", { src: dataUrl, style: { maxWidth: "100%", maxHeight: "60vh", border: "1px solid var(--line)", background: "#fff" } });
+    const dl = el("button", { class: "btn pri", text: "Download " + filename, onclick: () => fetch(dataUrl).then(r => r.blob()).then(b => tryDownload(b, filename)) });
+    const cp = el("button", { class: "btn", text: "Copy image", onclick: async () => {
+      try { const b = await (await fetch(dataUrl)).blob(); await navigator.clipboard.write([new ClipboardItem({ [b.type]: b })]); cp.textContent = "Copied"; }
+      catch (e) { toast("Copy blocked — right-click the image and choose Save image as…"); } } });
+    modal("Export — " + filename, [el("div", { class: "hint", text: "If the download is blocked here, right-click the image → Save image as…" }), img], [cp, dl]);
+  }
+  function tryDownload(blob, filename) {
+    try {
+      const a = el("a", { href: URL.createObjectURL(blob), download: filename });
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { toast("Download blocked here — use Copy instead."); }
+  }
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "Copied"; else toast("Copied"); }
+    catch (e) { toast("Clipboard blocked — select the text and press Ctrl+C."); }
+  }
+
+  /* CSV / TSV */
+  function parseDelimited(text) {
+    text = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const first = text.split("\n")[0] || "";
+    const d = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && first.includes("\t") ? "\t"
+      : (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === d) { row.push(cur); cur = ""; }
+      else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+  const toCSV = rows => rows.map(r => r.map(c => { const s = String(c ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+
+  /* colour maps (shared by imaging modules) */
+  const CMAPS = {
+    Grays: ["#000000", "#ffffff"], Red: ["#000000", "#ff0000"], Green: ["#000000", "#00ff00"], Blue: ["#000000", "#0000ff"],
+    Cyan: ["#000000", "#00ffff"], Magenta: ["#000000", "#ff00ff"], Yellow: ["#000000", "#ffff00"],
+    Fire: ["#000000", "#2a0068", "#7b00a6", "#c3005c", "#f02c00", "#ff8a00", "#ffd400", "#ffffff"],
+    Ice: ["#000000", "#0b1b4a", "#1d4f9c", "#2aa0d8", "#8fe3f2", "#ffffff"],
+    "Yellow Hot": ["#000000", "#7a0000", "#e03c00", "#ffb000", "#ffff60", "#ffffff"],
+    Rainbow: ["#000080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff8000", "#ff0000"],
+    Turbo: ["#30123b", "#4145ab", "#4675ed", "#39a2fc", "#1bcfd4", "#24eca6", "#61fc6c", "#a4fc3b", "#d1e834", "#f3c53a", "#fe9b2d", "#f36315", "#d93806", "#b11901", "#7a0403"],
+    Viridis: ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"],
+    Magma: ["#000004", "#180f3d", "#440f76", "#721f81", "#9e2f7f", "#cd4071", "#f1605d", "#fd9668", "#feca8d", "#fcfdbf"],
+    Inferno: ["#000004", "#1b0c41", "#4a0c6b", "#781c6d", "#a52c60", "#cf4446", "#ed6925", "#fb9b06", "#f7d13d", "#fcffa4"],
+    Plasma: ["#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90", "#cc4778", "#e16462", "#f2844b", "#fca636", "#fcce25"],
+    Jet: ["#00007f", "#0000ff", "#007fff", "#00ffff", "#7fff7f", "#ffff00", "#ff7f00", "#ff0000", "#7f0000"],
+    Thermal: ["#000000", "#3b0f70", "#8c2981", "#de4968", "#fe9f6d", "#fcfdbf"],
+    "Green Fire Blue": ["#000000", "#002a6b", "#0068a8", "#00a3a0", "#3fd27a", "#d6f33b", "#ffffff"],
+    HiLo: "HILO", "Planet Earth": ["#000000", "#002060", "#0060c0", "#00a0a0", "#40c040", "#c0c040", "#c08040", "#ffffff"]
+  };
+  const lutCache = {};
+  function lut(name) {
+    if (lutCache[name]) return lutCache[name];
+    const out = new Uint8Array(256 * 3);
+    let stops = CMAPS[name] || CMAPS.Grays;
+    if (stops === "HILO") stops = CMAPS.Grays;
+    const rgb = stops.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (rgb.length - 1), k = Math.min(rgb.length - 2, Math.floor(t)), f = t - k;
+      for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[k][c] + (rgb[k + 1][c] - rgb[k][c]) * f);
+    }
+    if (CMAPS[name] === "HILO") { out[0] = 0; out[1] = 0; out[2] = 255; out[765] = 255; out[766] = 0; out[767] = 0; }
+    return lutCache[name] = out;
+  }
+  function lutFromHex(hex) {
+    const k = "hex:" + hex; if (lutCache[k]) return lutCache[k];
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const o = new Uint8Array(768); for (let i = 0; i < 256; i++) { o[i * 3] = r * i / 255; o[i * 3 + 1] = g * i / 255; o[i * 3 + 2] = b * i / 255; }
+    return lutCache[k] = o;
+  }
+  function lutGradientCSS(name) {
+    const L = lut(name), s = [];
+    for (let i = 0; i <= 8; i++) { const j = Math.round(i * 255 / 8) * 3; s.push(`rgb(${L[j]},${L[j + 1]},${L[j + 2]})`); }
+    return "linear-gradient(90deg," + s.join(",") + ")";
+  }
+
+  /* file drop helper */
+  function onFileDrop(handler, accept) {
+    let ui = null;
+    addEventListener("dragover", e => { e.preventDefault(); if (!ui) { ui = el("div", { class: "drop", text: "Drop files to open" }); document.body.append(ui); } });
+    addEventListener("dragleave", e => { if (e.relatedTarget === null && ui) { ui.remove(); ui = null; } });
+    addEventListener("drop", e => { e.preventDefault(); if (ui) { ui.remove(); ui = null; }
+      const fs = [...e.dataTransfer.files].filter(f => !accept || accept.test(f.name)); if (fs.length) handler(fs); });
+  }
+  function pickFiles(accept, multiple = true) {
+    return new Promise(res => {
+      const i = el("input", { type: "file", accept, multiple: multiple || null, style: { display: "none" } });
+      i.onchange = () => { res([...i.files]); i.remove(); };
+      document.body.append(i); i.click();
+    });
+  }
+
+  /* tabs: .tab[data-pane] + .pane#id ; location hash support for deep links */
+  function bindTabs(root = document, onChange) {
+    const tabs = $$(".tab[data-pane]", root);
+    const show = id => {
+      tabs.forEach(t => t.classList.toggle("on", t.dataset.pane === id));
+      $$(".pane", root).forEach(p => p.classList.toggle("on", p.id === id));
+      onChange && onChange(id);
+    };
+    tabs.forEach(t => t.addEventListener("click", () => { show(t.dataset.pane); try { history.replaceState(null, "", "#" + t.dataset.pane); } catch (e) {} }));
+    const h = (location.hash || "").slice(1);
+    show(tabs.some(t => t.dataset.pane === h) ? h : tabs[0] && tabs[0].dataset.pane);
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (tabs.some(t => t.dataset.pane === k)) show(k); });
+    return show;
+  }
+
+
+  /* light deterrent against casual copying of the interface; © 2026 Dr. Maynak Pal */
+  document.addEventListener("contextmenu", e => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bw:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  G.BW = { $, $$, el, esc, fmt, fmtP, stars, toast, modal, saveText, saveImage, tryDownload, copyText,
+    parseDelimited, toCSV, CMAPS, lut, lutFromHex, lutGradientCSS, onFileDrop, pickFiles, bindTabs, store,
+    COPY: "© 2026 Dr. Maynak Pal · BioWorkbench · All rights reserved" };
+})(window);
+
+</script>
+<script data-src="assets/statsadvisor.js">
+/* Statistics advisor — a guided chooser that recommends a test, explains why, lists assumptions, what to do when they fail and
+   common mistakes, and hands off to Graph Studio's Statistics tab where BioWorkbench implements the test.
+   This file NEVER computes a p-value (it does not load assets/stats.js): it advises and hands off. © 2026 Dr. Maynak Pal. All rights reserved.
+   Section 1 (CORE) is pure logic with no DOM access, so it can be tested in Node. Section 2 is the page. */
+"use strict";
+(function (G) {
+/* =====================================================  1. CORE  ===================================================== */
+const CORE = {};
+
+/* Graph Studio test ids (apps/graph.html <select id="test">) and what each actually does, read from assets/graph.js */
+const GS = {
+  desc: ["Descriptive statistics", "Every Y column (or each Group)."],
+  norm: ["Normality (Shapiro–Wilk)", "Each group; p < 0.05 suggests non-normal data."],
+  tt: ["Unpaired t-test", "First two groups."],
+  welch: ["Welch's t-test", "First two groups, unequal variances."],
+  pt: ["Paired t-test", "First two Y columns, row-matched."],
+  mw: ["Mann–Whitney U", "First two groups."],
+  wsr: ["Wilcoxon signed-rank", "First two Y columns, row-matched."],
+  ost: ["One-sample t-test (vs 0)", "Each group against 0."],
+  ftest: ["F-test for variances", "First two groups."],
+  anova: ["One-way ANOVA + Tukey", "All groups. Tukey HSD for all pairs."],
+  anovab: ["One-way ANOVA + Bonferroni", "All groups, Bonferroni-corrected pairwise t-tests."],
+  anovad: ["One-way ANOVA + Dunnett (vs first)", "First group is the control (Šidák-adjusted)."],
+  welchA: ["Welch ANOVA", "All groups, unequal variances."],
+  kw: ["Kruskal–Wallis + Dunn", "All groups, Dunn's test (Bonferroni)."],
+  anova2: ["Two-way ANOVA (Y ~ Group × Group2)", "One Y column with Group and Group2 columns."],
+  pear: ["Pearson correlation", "X column vs first Y."],
+  spear: ["Spearman correlation", "X column vs first Y."],
+  lin: ["Linear regression", "X column vs first Y."],
+  chi: ["Chi-square / Fisher (2×2) from first two columns", "Column 1 = [a, c], column 2 = [b, d] of a 2×2 table (first two Y columns, rows 1–2)."],
+  km: ["Kaplan–Meier + log-rank", "X = time, first Y = event (1) / censored (0), Group column optional."],
+  power: ["Sample size (two-group t-test)", "Uses the first two groups' means and pooled SD."]
+};
+CORE.GS = GS;
+const tool = (test, note) => ({ kind: "graph", test, label: GS[test][0], layout: GS[test][1], note: note || "" });
+
+/* ---------- reusable text ---------- */
+const M = {
+  pseudo: "Pseudoreplication: treating technical replicates (wells, repeated readings, several cells, sections or tumours from the same animal) as independent samples. n is the number of independent biological units (animals, cultures, experiments) that were randomised or sampled. Average the technical replicates first, or use a model with the subject as a random effect.",
+  multi: "Running several comparisons and reporting the ones with p < 0.05 without correcting for how many were made. State the comparisons before you look, and use a correction suited to them.",
+  plan: "Choosing the test after seeing which one gives the smallest p-value. Fix the analysis plan before unblinding or looking at the group differences.",
+  ns: "Reading “not significant” as “no difference”. With small samples the study may be unable to detect a real effect: report the effect size with its confidence interval.",
+  norm: "Testing normality on the raw pooled data, or relying on a Shapiro–Wilk p-value alone. The assumption concerns the residuals (deviations within each group, or the paired differences); with few animals the test has almost no power and with very many it flags trivial departures. Look at a Q–Q plot too (Graph Studio: Plot → Q–Q normal plot).",
+  prelim: "Deciding between the equal-variance and unequal-variance versions with a preliminary variance test, then analysing the same data again. The two-step procedure distorts error rates; Welch's versions lose little when variances happen to be equal, so they are a safe default.",
+  paired: "Analysing paired or repeated data with an unpaired test (or the reverse). If the same animal or sample appears in both conditions the observations are not independent.",
+  time: "Running a separate test at every time point of a growth curve. That ignores that the same animals are measured repeatedly, multiplies the number of tests and is distorted by animals leaving the study; use a repeated-measures or mixed model, or a single pre-defined summary per animal.",
+  prop: "Applying t-tests or ANOVA to percentages or proportions near 0 % or 100 %, or to fold changes on the linear scale. Analyse counts with a count method, and analyse ratios and fold changes on the log scale.",
+  rank: "Describing a rank test as a comparison of medians. Mann–Whitney and Kruskal–Wallis compare whole distributions (“one group tends to give larger values”); they speak about medians only if the groups have the same shape and spread."
+};
+const NOT_HERE = "Not implemented in BioWorkbench: use a statistics package (for example R, SPSS, GraphPad Prism, Stata or JASP).";
+
+/* ---------- the recommendation library ---------- */
+const R = {
+  "t-student": { name: "Unpaired (Student's) t-test", family: "Two independent groups, continuous outcome", tools: [tool("tt")],
+    why: "Two separate groups of independent subjects are compared on a continuous outcome that is roughly normal with similar spread, which is exactly the situation this test was built for.",
+    assumptions: ["Observations are independent (one value per independent animal, culture or experiment).", "The outcome is roughly normally distributed within each group (matters most for small n).", "The two groups have similar variances (you said they do)."],
+    ifFail: ["Unequal variances or doubt about them: use Welch's t-test (also in Graph Studio).", "Clearly skewed data or outliers: log-transform (for positive, right-skewed values such as concentrations or tumour volumes) and retest, or use the Mann–Whitney U test.", "Same animal measured in both groups: this is a paired design: use the paired t-test."], mistakes: [M.pseudo, M.prelim, M.ns] },
+  "t-welch": { name: "Welch's t-test (unequal-variance t-test)", family: "Two independent groups, continuous outcome", tools: [tool("welch")],
+    why: "Two independent groups with a roughly normal continuous outcome, where equal spread cannot be assumed. Welch's version adjusts the degrees of freedom and loses little power if the variances turn out equal, so it is a safe default.",
+    assumptions: ["Observations are independent.", "The outcome is roughly normally distributed within each group.", "No equal-variance assumption."],
+    ifFail: ["Clearly skewed data or outliers: log-transform positive right-skewed data and retest, or use the Mann–Whitney U test.", "Very small groups (n of 3 or fewer) cannot reveal non-normality; justify the choice from prior knowledge of the measurement.", "Paired subjects: use the paired t-test instead."], mistakes: [M.pseudo, M.plan, M.ns] },
+  mannwhitney: { name: "Mann–Whitney U test (Wilcoxon rank-sum)", family: "Two independent groups, ordinal or non-normal outcome", tools: [tool("mw", "Graph Studio reports a tie-corrected normal approximation, not an exact p-value; treat the p-value as approximate for very small groups.")],
+    why: "Two independent groups are compared on an ordinal outcome or a continuous outcome that is clearly non-normal; the test uses ranks, so it does not need normality and is not thrown off by outliers.",
+    assumptions: ["Observations are independent.", "Values can be ordered (ordinal or continuous).", "To read it as a difference in medians the two groups must have similar distribution shapes and spread; otherwise it tests whether one group tends to give larger values."],
+    ifFail: ["Very small groups: with 3 per group the smallest attainable two-sided p-value is 0.10, with 4 per group about 0.029, so significance at 0.05 is impossible with 3 per group however large the effect.", "Right-skewed positive data: a log transform followed by a t-test is often more informative (it estimates a ratio) and more powerful.", "Paired data: use the Wilcoxon signed-rank test."], mistakes: [M.rank, M.pseudo, M.ns] },
+  "t-paired": { name: "Paired t-test", family: "Two related measurements, continuous outcome", tools: [tool("pt")],
+    why: "Each subject (or matched pair) is measured twice, so the analysis works on the within-pair differences, removing between-subject variation; the differences are roughly normal.",
+    assumptions: ["Pairs are independent of one another.", "The paired differences (not the raw values) are roughly normally distributed.", "Each pair is complete (rows with a missing value are dropped)."],
+    ifFail: ["Skewed or outlying differences: Wilcoxon signed-rank test, or log-transform before taking differences when changes are proportional (ratios).", "Three or more measurements per subject: repeated-measures ANOVA or a mixed model (not implemented here).", "Pairs formed after the fact to rescue a result: do not pair unless pairing was part of the design."], mistakes: [M.paired, M.pseudo, M.ns] },
+  wilcoxon: { name: "Wilcoxon signed-rank test (paired)", family: "Two related measurements, ordinal or non-normal differences", tools: [tool("wsr", "Normal approximation; zero differences are dropped.")],
+    why: "Each subject is measured twice and the within-pair differences are ordinal or clearly non-normal; the test ranks the sizes of the differences, so it does not need normality.",
+    assumptions: ["Pairs are independent.", "The differences can be ranked, and are roughly symmetric around their median under the null hypothesis.", "Zero differences are discarded."],
+    ifFail: ["Fewer than 6 pairs: the smallest attainable two-sided p-value (exact) is 0.0625 with 5 pairs, so p < 0.05 cannot be reached.", "Many ties or only a few distinct values: consider the sign test or an ordinal model.", "Strongly asymmetric differences: a sign test or a transformation."], mistakes: [M.paired, M.pseudo, M.ns] },
+  anova1: { name: "One-way ANOVA with a post-hoc test", family: "Three or more independent groups, continuous outcome", tools: [tool("anova", "Tukey HSD for all pairs. Graph Studio uses the studentized-range library (jStat, loaded from the internet); without it the p-values fall back to a conservative Bonferroni bound."), tool("anovad", "Compares every group with the FIRST group. This is a Šidák-adjusted pooled-variance comparison, which is slightly conservative compared with the exact Dunnett test."), tool("anovab", "Bonferroni-corrected pairwise t-tests (use for a small, pre-specified set of comparisons).")],
+    why: "Three or more independent groups are compared on a roughly normal outcome with similar spread. One ANOVA tests whether any group mean differs, which controls the error rate that repeated t-tests would inflate; a post-hoc test then says which groups differ.",
+    assumptions: ["Observations are independent.", "Residuals are roughly normal in every group.", "Variances are similar across groups (group sizes that are equal make this much less critical).", "Post-hoc tests are run only for comparisons you meant to make, with a multiplicity correction."],
+    ifFail: ["Unequal variances: Welch ANOVA (in Graph Studio); the matching Games–Howell post-hoc test is not implemented, so use pairwise Welch t-tests with a Bonferroni or Holm correction.", "Skewed data or outliers: log-transform and re-check, or use Kruskal–Wallis.", "Same subjects in every group: repeated-measures ANOVA or a mixed model (not implemented here).", "Several factors (for example treatment and genotype): two-way ANOVA."], mistakes: [M.multi, M.pseudo, "Running ANOVA and then an uncorrected t-test between every pair, or running t-tests without any ANOVA step and not correcting."] },
+  "anova-welch": { name: "Welch ANOVA", family: "Three or more independent groups, unequal variances", tools: [tool("welchA", "Graph Studio has no Games–Howell post-hoc test. After a significant Welch ANOVA, run pairwise Welch t-tests (Welch's t-test in Graph Studio) and multiply each p-value by the number of comparisons (Bonferroni), or use Games–Howell in another package.")],
+    why: "Three or more independent groups with roughly normal outcomes but unequal spread: Welch's ANOVA does not pool the variances, so it keeps the error rate under control where ordinary ANOVA does not.",
+    assumptions: ["Observations are independent.", "Residuals are roughly normal in every group.", "No equal-variance assumption; very small groups make the approximation less reliable."],
+    ifFail: ["Skewed data or outliers: log-transform, or Kruskal–Wallis.", "Post-hoc comparisons: Games–Howell is the usual match but is not implemented here (see the note on the tool).", "Repeated measures on the same subjects: mixed model."], mistakes: [M.multi, M.pseudo, M.prelim] },
+  kruskal: { name: "Kruskal–Wallis test with Dunn's post-hoc test", family: "Three or more independent groups, ordinal or non-normal outcome", tools: [tool("kw", "Dunn's pairwise tests with Bonferroni adjustment, built in.")],
+    why: "Three or more independent groups are compared on an ordinal outcome or a clearly non-normal continuous one; ranking the values removes the need for normality and limits the influence of outliers.",
+    assumptions: ["Observations are independent.", "Values can be ranked.", "To interpret it as a comparison of medians the groups need similar distribution shapes; with very different spreads the test can mislead."],
+    ifFail: ["Very small groups: the chi-square approximation is unreliable (exact tests exist in other packages).", "Log-transforming right-skewed positive data and using ANOVA often gives an interpretable ratio and more power.", "Same subjects in every group: Friedman test (not implemented here)."], mistakes: [M.rank, M.multi, M.pseudo] },
+  anova2: { name: "Two-way ANOVA", family: "Two independent factors, continuous outcome", tools: [tool("anova2", "Uses sequential (Type I) sums of squares. With unequal group sizes the factor tests then depend on the order of the factors, so prefer a balanced design or check the result in a package that offers Type II/III sums of squares. Interaction and the main effects are reported; post-hoc comparisons are not.")],
+    why: "Two categorical factors (for example treatment and genotype) cross each other, and both vary between independent subjects. A two-way ANOVA estimates each factor's effect and whether the effect of one depends on the other (interaction).",
+    assumptions: ["Observations are independent (no subject appears in more than one cell).", "Residuals are roughly normal with similar variance in every cell.", "Look at the interaction first: when it is present, main effects alone can mislead."],
+    ifFail: ["Skewed data: log-transform and re-check; a rank-based two-factor method is not implemented here.", "A factor is repeated within subjects (for example time): a mixed model is needed.", "Unbalanced cells: see the note on sums of squares."], mistakes: [M.pseudo, M.multi, "Interpreting a significant main effect without looking at the interaction, or running separate one-way tests and calling it an interaction."] },
+  "rm-anova": { name: "Repeated-measures ANOVA, or better, a linear mixed-effects model", family: "Three or more related measurements, continuous outcome", tools: [],
+    why: "The same subjects are measured under three or more conditions or times, so the measurements are correlated. A repeated-measures model uses each subject as its own control; a mixed model also copes with missing time points and unequal spacing, which is why it is usually preferred for animal growth data.",
+    assumptions: ["Subjects are independent of each other.", "Residuals are roughly normal.", "Repeated-measures ANOVA needs sphericity (check it and apply a Greenhouse–Geisser correction if violated) and complete data; a mixed model with a suitable covariance structure relaxes both."],
+    ifFail: ["Strongly skewed outcome: transform (often log) before modelling.", "Animals dropping out (humane endpoints): a mixed model is more appropriate than ANOVA, but dropout related to the outcome still biases the result; say how it was handled.", "A single summary per animal chosen in advance (for example area under the curve or day-to-endpoint) can be compared with a simple test."], mistakes: [M.time, M.pseudo, M.paired], noHere: NOT_HERE },
+  friedman: { name: "Friedman test (with a post-hoc test such as Conover or Nemenyi)", family: "Three or more related measurements, ordinal or non-normal outcome", tools: [],
+    why: "The same subjects are measured under three or more conditions and the outcome is ordinal or clearly non-normal; the test ranks the conditions within each subject, the repeated-measures analogue of Kruskal–Wallis.",
+    assumptions: ["Subjects are independent; each has a value in every condition (complete blocks).", "Values can be ranked within each subject."],
+    ifFail: ["Missing values: drop the subject or use a mixed model.", "Many ties or very few subjects: use an exact test or an ordinal mixed model."], mistakes: [M.multi, M.paired, M.pseudo], noHere: NOT_HERE },
+  mixed: { name: "Mixed-effects model (or two-way repeated-measures ANOVA)", family: "Two factors, at least one repeated within subjects", tools: [],
+    why: "One factor varies between subjects (for example treatment) and another within them (for example time or dose), so observations from the same subject are correlated; a mixed model with the subject as a random effect handles this correctly.",
+    assumptions: ["Subjects are independent.", "Residuals are roughly normal.", "The covariance structure of repeated measures is reasonable (sphericity for classical RM-ANOVA)."],
+    ifFail: ["Skewed outcome: transform, often log.", "Missing time points or dropouts: a mixed model tolerates missing values better than classical RM-ANOVA, but dropouts related to the outcome can bias results.", "A pre-defined single summary per animal compared between groups is a simpler, defensible alternative."], mistakes: [M.time, M.pseudo, M.multi], noHere: NOT_HERE },
+  "fisher-chi2": { name: "Fisher's exact test or chi-square test (2 × 2 table)", family: "Two independent groups, two categories", tools: [tool("chi", "Gives the chi-square test (without continuity correction), Fisher's exact p-value and the odds ratio. Enter the four counts as columns [a, c] and [b, d].")],
+    why: "Counts of two outcome categories (for example responder / non-responder) are compared between two independent groups. Fisher's exact test works for any sample size; the chi-square test is an approximation that needs adequate expected counts.",
+    assumptions: ["Each subject contributes to exactly one cell (independent observations).", "Chi-square: expected counts are not small. A commonly used rule of thumb is that every expected count should be at least 5; it is a convention, not a sharp limit. When in doubt use Fisher's exact test."],
+    ifFail: ["Small expected counts: use Fisher's exact test.", "Same subjects before and after: McNemar's test.", "More than 2 groups or categories: chi-square or Fisher–Freeman–Halton test on the larger table (not implemented here).", "Adjusting for other variables: logistic regression (not implemented here)."], mistakes: [M.pseudo, "Analysing percentages or proportions as if they were measurements, or analysing cells or wells as independent when they come from few animals.", M.ns] },
+  "chi2-rxc": { name: "Chi-square test of independence (r × c), or Fisher–Freeman–Halton exact test", family: "Counts in a table larger than 2 × 2", tools: [],
+    why: "Counts in more than two groups or more than two categories are compared. The chi-square test asks whether the category proportions differ between groups; the exact test is preferred when expected counts are small.",
+    assumptions: ["Each subject contributes to exactly one cell.", "Expected counts are not small (a rule of thumb is at least 5 in most cells; use the exact test otherwise).", "Ordered categories (for example grade 0–3) lose information in this test: a trend test is more powerful."],
+    ifFail: ["Small expected counts: merge sensible categories in advance, or use the exact test.", "Ordered groups or categories: Cochran–Armitage trend test or ordinal regression.", "Pairs or repeated observations on the same subjects: McNemar or Cochran's Q."], mistakes: [M.pseudo, M.multi, "Collapsing or merging categories after looking at the data to reach significance."], noHere: "Graph Studio's contingency test handles 2 × 2 tables only. " + NOT_HERE },
+  mcnemar: { name: "McNemar's test", family: "Two related binary measurements", tools: [],
+    why: "The same subjects (or matched pairs) are classified twice into two categories; only the pairs that changed category carry information, and McNemar's test compares the two kinds of change.",
+    assumptions: ["Pairs are independent of each other.", "The test uses only discordant pairs; if there are few, use the exact (binomial) version."],
+    ifFail: ["Few discordant pairs: exact McNemar test.", "Three or more measurements per subject: Cochran's Q test or a mixed logistic model."], mistakes: [M.paired, M.pseudo], noHere: NOT_HERE },
+  cochranq: { name: "Cochran's Q test, or a mixed-effects logistic model", family: "Three or more related binary measurements", tools: [],
+    why: "The same subjects are classified as yes/no under three or more conditions, so the outcomes are correlated within subject. Cochran's Q is the repeated-measures analogue of McNemar; a mixed logistic model is more flexible.",
+    assumptions: ["Subjects are independent; each has a result for every condition.", "Binary outcome only."],
+    ifFail: ["Missing conditions: a mixed logistic model.", "After a significant Q, compare pairs with McNemar tests and correct for multiplicity."], mistakes: [M.multi, M.paired, M.pseudo], noHere: NOT_HERE },
+  "binom-one": { name: "Exact binomial test (one proportion against a reference), or chi-square goodness of fit", family: "One group of counts against a known proportion", tools: [],
+    why: "Observed counts from one sample are compared with a proportion or distribution fixed in advance.", assumptions: ["Independent observations.", "The reference proportion was fixed before the data were seen."], ifFail: ["Several categories: chi-square goodness-of-fit (expected counts not small) or an exact multinomial test."], mistakes: [M.pseudo, M.plan], noHere: NOT_HERE },
+  "t-one": { name: "One-sample t-test", family: "One group against a known value, continuous outcome", tools: [tool("ost", "Graph Studio tests each column against 0. To test against another reference value m, create a formula column in the worksheet (header starting with “=”, for example =A-100 for m = 100) and test that column against 0.")],
+    why: "One sample of a roughly normal continuous measure is compared with a fixed reference value (for example 0 change, or 100 % of control) using the sample's own variability.",
+    assumptions: ["Independent observations (one per independent biological unit).", "Roughly normal data (more important for small n).", "The reference value was fixed in advance and is not itself estimated from the same experiment."],
+    ifFail: ["Skewed data or outliers: Wilcoxon signed-rank test against the reference value.", "Ratios or fold changes: take logarithms first and test the log values against 0.", "A control group measured in the same experiment: compare treatment with control directly (paired or unpaired test) rather than normalising to 100 %."], mistakes: [M.prop, M.pseudo, "Normalising each experiment to its control, so the control has no variance, and then testing against 100 %; this understates variability."] },
+  "wilcoxon-one": { name: "Wilcoxon signed-rank test against a reference value", family: "One group against a known value, non-normal outcome", tools: [tool("wsr", "Graph Studio compares two row-matched columns: put your values in column 1 and the reference value (repeated on every row) in column 2.")],
+    why: "One sample that is ordinal or clearly non-normal is compared with a fixed reference value; the test ranks the sizes of the differences from the reference.",
+    assumptions: ["Independent observations.", "Differences from the reference can be ranked and are roughly symmetric around their median under the null hypothesis."],
+    ifFail: ["Fewer than 6 observations: p < 0.05 (two-sided) cannot be reached.", "Many values equal to the reference: those are discarded; consider a sign test or exact test."], mistakes: [M.prop, M.pseudo, M.ns] },
+  pearson: { name: "Pearson correlation", family: "Two continuous variables, association", tools: [tool("pear")],
+    why: "You want the strength and direction of a straight-line relationship between two continuous variables measured on the same independent subjects, and the data look roughly bivariate normal.",
+    assumptions: ["Each pair comes from a different independent subject.", "The relationship is roughly linear, with no dominating outliers.", "For the p-value and confidence interval, both variables are roughly normal."],
+    ifFail: ["Curved but steadily rising or falling relationship, outliers or ordinal data: Spearman correlation.", "Right-skewed variables: log-transform first if the relationship is multiplicative.", "You want to predict one variable from the other: linear regression."], mistakes: ["Treating correlation as agreement between two methods (use a Bland–Altman style comparison; not implemented here), or as proof of causation.", "Pooling groups with different levels (Simpson's paradox) or repeated measurements from the same subject as independent pairs.", M.multi] },
+  spearman: { name: "Spearman rank correlation", family: "Two variables, monotonic association", tools: [tool("spear")],
+    why: "The variables are ordinal, clearly non-normal or contain outliers, or the relationship is steadily rising or falling but not a straight line; Spearman correlates the ranks, so it measures monotonic association.",
+    assumptions: ["Each pair comes from a different independent subject.", "The relationship is monotonic (always rising or always falling)."],
+    ifFail: ["Many ties in ordinal data: the p-value is approximate.", "A U-shaped or otherwise non-monotonic relationship is missed: plot the data."], mistakes: ["Treating correlation as agreement or causation.", "Treating repeated measurements from the same subject as independent pairs.", M.multi] },
+  linreg: { name: "Simple linear regression", family: "Predicting one continuous variable from another", tools: [tool("lin", "Reports slope, intercept with 95 % confidence intervals, R² and the p-value for the slope.")],
+    why: "You want an equation that predicts a continuous outcome from a continuous predictor (for example a calibration line), with the uncertainty of the slope and intercept.",
+    assumptions: ["Observations are independent.", "The relationship is linear over the range studied.", "Residuals are roughly normal with constant spread across the range (check a residual plot).", "The predictor is measured with little error compared with the outcome."],
+    ifFail: ["Curved relationship: a nonlinear fit (Graph Studio → Curve fit) or a transformation.", "Spread grows with the value: log-transform or use weighted regression (not implemented here).", "Repeated measures per subject: a mixed model."], mistakes: ["Extrapolating beyond the range of the data.", "Reading a high R² as proof that the model is right or the relationship causal.", M.pseudo] },
+  "km-logrank": { name: "Kaplan–Meier curves with the log-rank test", family: "Time to an event, with censoring", tools: [tool("km", "Reports events, expected events, median survival and the log-rank test; a hazard ratio for two groups is the observed/expected approximation, not a Cox estimate. The Animal Study Tracker builds this from tumour measurements and humane-endpoint limits.")],
+    why: "The outcome is the time until an event (death, humane endpoint, relapse) and some subjects have not had the event by the end of follow-up (censored). Kaplan–Meier handles censoring correctly, and the log-rank test compares groups over the whole follow-up.",
+    assumptions: ["Subjects are independent.", "Censoring is unrelated to prognosis (animals removed for reasons linked to how they were doing bias the curves).", "For the log-rank test to be most powerful and for a single hazard ratio to make sense, the hazards are roughly proportional (curves do not cross)."],
+    ifFail: ["Crossing curves: compare restricted mean survival time or landmark survival at a fixed time (not implemented here).", "Adjusting for covariates: Cox regression (not implemented here).", "Few events: medians and p-values are unstable; report the number of events."], mistakes: ["Treating animals that were euthanised for another reason as events, or ignoring censored animals.", "Comparing tumour volume at a time when animals have already left the study, instead of using the time-to-event.", M.multi] },
+  cox: { name: "Cox proportional-hazards regression", family: "Time to an event, adjusting for other variables", tools: [],
+    why: "You want the effect of a group or covariate on the time to an event while adjusting for other variables; the Cox model gives a hazard ratio with a confidence interval.",
+    assumptions: ["Independent subjects.", "Proportional hazards (check with log-minus-log plots or Schoenfeld residuals).", "Enough events per covariate (a common rough guide is around ten events per variable)."],
+    ifFail: ["Non-proportional hazards: time-varying effects or restricted mean survival time.", "Few events: keep the model small."], mistakes: [M.multi, "Too many covariates for the number of events."], noHere: "Kaplan–Meier with the log-rank test (no covariates) is available; Cox regression is not. " + NOT_HERE },
+  logistic: { name: "Logistic regression (or a two-group test of the predictor)", family: "Binary outcome and a continuous predictor", tools: [],
+    why: "The outcome is yes/no and the predictor is continuous, so a straight-line model is inappropriate; logistic regression models the log-odds of the outcome.",
+    assumptions: ["Independent observations.", "Log-odds change linearly with the predictor.", "Enough events and non-events for the number of predictors."],
+    ifFail: ["Perfect separation or very few events: exact or penalised logistic regression.", "Just comparing the predictor between the two outcome groups: t-test or Mann–Whitney on the predictor."], mistakes: [M.pseudo, "Dichotomising a continuous variable at an arbitrary cut-off, which discards information."], noHere: NOT_HERE },
+  general: { name: "Generalised or ordinal mixed-effects model", family: "Multi-factor design with a non-continuous outcome", tools: [],
+    why: "The outcome is not continuous and more than one factor is involved, which classical ANOVA does not cover; a generalised linear (mixed) model or an ordinal model fits the outcome type and the design.",
+    assumptions: ["Subjects are independent (repeated measures are handled by random effects).", "The model family matches the outcome (binary, count, ordinal)."], ifFail: ["Seek statistical advice for the design: this is beyond a simple chooser."], mistakes: [M.pseudo, M.multi], noHere: NOT_HERE }
+};
+CORE.R = R;
+
+/* ---------- questions ---------- */
+CORE.DEFAULTS = { goal: "compare", outcome: "continuous", groups: "2", design: "independent", factors: "1", within: "no", normal: "unsure", equalVar: "unsure", control: "no", aim: "association", covariates: "no", nPer: "" };
+CORE.visible = a => {
+  const v = new Set(["goal"]), g = a.goal;
+  if (g === "survival") { v.add("covariates"); v.add("nPer"); return v; }
+  v.add("outcome");
+  if (g === "compare") {
+    v.add("groups"); v.add("design"); if (a.outcome === "continuous" || a.outcome === "ordinal") v.add("factors");
+    if (a.factors === "2" && (a.outcome === "continuous" || a.outcome === "ordinal")) v.add("within");
+    if (a.outcome === "continuous") { v.add("normal"); if (a.design === "independent" && a.factors !== "2" && a.normal !== "no") v.add("equalVar"); }
+    if ((a.outcome === "continuous" || a.outcome === "ordinal") && a.groups === "3+" && a.design === "independent" && a.factors !== "2") v.add("control");
+    v.add("nPer");
+  }
+  if (g === "onesample") { if (a.outcome === "continuous") v.add("normal"); v.add("nPer"); }
+  if (g === "relate") { if (a.outcome === "continuous") { v.add("aim"); v.add("normal"); } }
+  return v;
+};
+CORE.OUTCOMES = { continuous: "Continuous measurement (concentration, volume, intensity, weight…)", ordinal: "Ordinal score or rank (grade 0–3, Likert, pathology score…)", binary: "Two categories (yes/no, responder/non-responder…)", categorical: "Three or more unordered categories" };
+
+/* advise(answers) → {recs:[{id, rec, branch?}], path:[…], notes:[…], warnings:[…], conditional:bool}. No numbers are computed from data. */
+CORE.advise = function (answers) {
+  const a = Object.assign({}, CORE.DEFAULTS, answers), path = [], notes = [], warnings = [], out = (ids, extra) => ({ recs: ids.map(id => ({ id, rec: R[id] })), path, notes: notes.concat(extra || []), warnings, conditional: false });
+  const n = a.nPer === "" || a.nPer == null ? NaN : +a.nPer;
+  if (Number.isFinite(n)) { if (n < 1) warnings.push("The sample size must be at least 1 per group."); else if (n === 1) warnings.push("With one observation per group no test can estimate variability: you need replicates of the independent unit."); else if (n <= 3) warnings.push("With about 3 independent samples per group, assumptions cannot be checked and rank-based tests cannot reach p < 0.05 (Mann–Whitney with 3 per group: smallest two-sided p is 0.10). Consider whether the experiment can detect the effect you expect, and replicate the independent experiment before drawing conclusions."); else if (n <= 6) warnings.push("With 4–6 independent samples per group the normality assumption is impossible to check from the data: rely on prior knowledge of the measurement and show the individual points."); }
+  if (a.goal === "survival") { path.push("Goal: time to an event"); if (a.covariates === "yes") { path.push("Adjusting for other variables: yes"); return out(["cox", "km-logrank"], ["Kaplan–Meier with the log-rank test (no adjustment) is available in BioWorkbench; use it to show the curves."]); } return out(["km-logrank"]); }
+  if (a.goal === "onesample") {
+    path.push("Goal: one group against a known value", "Outcome: " + a.outcome);
+    if (a.outcome === "binary" || a.outcome === "categorical") return out(["binom-one"]);
+    if (a.outcome === "ordinal") return out(["wilcoxon-one"]);
+    path.push("Normality: " + a.normal); if (a.normal === "yes") return out(["t-one"]); if (a.normal === "no") return out(["wilcoxon-one"]);
+    return cond(a, ["t-one"], ["wilcoxon-one"]);
+  }
+  if (a.goal === "relate") {
+    path.push("Goal: relationship between two variables", "Outcome: " + a.outcome);
+    if (a.outcome === "binary" || a.outcome === "categorical") return out(["logistic"], ["If the “predictor” is itself categorical, choose “compare groups” instead."]);
+    if (a.outcome === "ordinal") return out(["spearman"]);
+    path.push("Aim: " + a.aim); if (a.aim === "predict") return out(["linreg"]);
+    path.push("Normality: " + a.normal); if (a.normal === "yes") return out(["pearson"]); if (a.normal === "no") return out(["spearman"]);
+    return cond(a, ["pearson"], ["spearman"]);
+  }
+  /* compare groups */
+  const k3 = a.groups === "3+", rel = a.design === "related";
+  path.push("Goal: compare groups", "Groups or conditions: " + a.groups, "Subjects: " + (rel ? "the same subjects (or matched) in every group" : "different subjects in each group"), "Outcome: " + a.outcome);
+  if (a.outcome === "binary" || a.outcome === "categorical") {
+    if (rel) return out(a.outcome === "binary" ? [k3 ? "cochranq" : "mcnemar"] : ["general"], a.outcome === "categorical" ? ["Related observations with three or more categories need a model for correlated categorical data."] : []);
+    return out([!k3 && a.outcome === "binary" ? "fisher-chi2" : "chi2-rxc"]);
+  }
+  const two = a.factors === "2"; if (two) { path.push("Factors: 2" + (a.within === "yes" ? ", at least one repeated within subjects" : ", both between subjects")); }
+  if (a.outcome === "ordinal") {
+    if (two) return out(["general"]);
+    if (rel) return out([k3 ? "friedman" : "wilcoxon"]); if (!k3) return out(["mannwhitney"]); return out(["kruskal"]);
+  }
+  /* continuous */
+  if (two) { if (a.within === "yes") return out(["mixed"], a.normal === "no" ? ["Transform a skewed outcome (often log) rather than dropping to a rank method: rank-based multi-factor methods are not implemented."] : []);
+    if (a.normal === "no") return out(["anova2"], ["Your data are clearly non-normal: transform (often log) and check the residuals before using two-way ANOVA; a rank-based two-factor method is not implemented here."]); return out(["anova2"], a.normal === "unsure" ? ["Check the residuals for normality (Q–Q plot, not only a test) after fitting."] : []); }
+  path.push("Normality: " + a.normal);
+  const eqv = a.equalVar === "yes";
+  if (!rel && a.normal !== "no") path.push("Equal variances: " + (eqv ? "yes (known or checked)" : "no or unsure"));
+  const normalRec = () => rel ? (k3 ? ["rm-anova"] : ["t-paired"]) : (k3 ? [eqv ? "anova1" : "anova-welch"] : [eqv ? "t-student" : "t-welch"]);
+  const rankRec = () => rel ? (k3 ? ["friedman"] : ["wilcoxon"]) : (k3 ? ["kruskal"] : ["mannwhitney"]);
+  if (a.normal === "yes") return out(normalRec(), rel ? ["For a paired design the normality assumption applies to the differences between the paired values."] : []);
+  if (a.normal === "no") return out(rankRec(), ["A log transform often turns right-skewed positive data (concentrations, tumour volumes, fold changes) into something close to normal; if that works the parametric test is usually more informative."]);
+  return cond(a, normalRec(), rankRec());
+  function cond(a_, yes, no) { const r = out(yes.filter(x => !no.includes(x)).concat(no)); r.recs = yes.map(id => ({ id, rec: R[id], branch: "If the data (or differences/residuals) are approximately normal" })).concat(no.filter(id => !yes.includes(id)).map(id => ({ id, rec: R[id], branch: "If they are clearly not normal" }))); r.conditional = true;
+    r.notes.push("You are not sure about normality: inspect the data first (a Q–Q plot of the residuals or paired differences; the Shapiro–Wilk test as a supplement), then follow the matching branch. Small samples give the test very little power to detect non-normality, so also use what is known about the measurement."); return r; }
+};
+
+/* scenarios that load into the page (also used by the test harness) */
+CORE.EXAMPLES = [
+  { name: "Tumour volumes in 3 treatment groups (independent mice, skewed)", a: { goal: "compare", outcome: "continuous", groups: "3+", design: "independent", factors: "1", normal: "no", control: "no" }, expect: "kruskal" },
+  { name: "ELISA signal, treated vs control wells from 8 animals each (roughly normal, similar spread)", a: { goal: "compare", outcome: "continuous", groups: "2", design: "independent", normal: "yes", equalVar: "yes" }, expect: "t-student" },
+  { name: "Same animals before and after treatment (differences roughly normal)", a: { goal: "compare", outcome: "continuous", groups: "2", design: "related", normal: "yes" }, expect: "t-paired" },
+  { name: "Dose groups vs one vehicle control (normal, equal spread)", a: { goal: "compare", outcome: "continuous", groups: "3+", design: "independent", normal: "yes", equalVar: "yes", control: "yes" }, expect: "anova1" },
+  { name: "Responders vs non-responders in two groups (counts)", a: { goal: "compare", outcome: "binary", groups: "2", design: "independent" }, expect: "fisher-chi2" },
+  { name: "Time to humane endpoint in two groups", a: { goal: "survival", covariates: "no" }, expect: "km-logrank" },
+  { name: "Tumour volume over time, treatment × time, same mice (repeated)", a: { goal: "compare", outcome: "continuous", groups: "2", design: "independent", factors: "2", within: "yes", normal: "unsure" }, expect: "mixed" }
+];
+G.STATSADVISOR = { core: CORE };
+
+/* =====================================================  2. PAGE  ===================================================== */
+if (typeof document === "undefined" || !document.getElementById("advRoot")) return;
+const { el, $, $$ } = BW;
+let A = Object.assign({}, CORE.DEFAULTS);
+const Q = [
+  ["goal", "What do you want to do?", [["compare", "Compare groups or conditions"], ["onesample", "Compare one group with a known value"], ["relate", "Look at the relationship between two variables"], ["survival", "Compare time to an event (survival, humane endpoint)"]]],
+  ["outcome", "What kind of outcome did you measure?", Object.entries(CORE.OUTCOMES)],
+  ["groups", "How many groups or conditions are compared?", [["2", "Two"], ["3+", "Three or more"]]],
+  ["design", "Are the groups made of different subjects, or the same subjects?", [["independent", "Different subjects in each group (independent)"], ["related", "The same subjects (or matched pairs) in every group: paired / repeated measures"]]],
+  ["factors", "How many factors define the groups?", [["1", "One (for example treatment)"], ["2", "Two crossed factors (for example treatment × genotype, or treatment × time)"]]],
+  ["within", "Is one of the factors measured repeatedly on the same subjects (for example time)?", [["no", "No: both factors vary between subjects"], ["yes", "Yes: at least one factor is repeated within subjects"]]],
+  ["normal", "Is the outcome approximately normal (within each group; for paired data, the differences)?", [["yes", "Yes: checked, or known from the measurement"], ["no", "No: clearly skewed or with outliers"], ["unsure", "Not sure"]]],
+  ["equalVar", "Are the group variances similar?", [["yes", "Yes: known or checked"], ["no", "No"], ["unsure", "Not sure (a safe default will be chosen)"]]],
+  ["control", "Do you only need to compare each group with one control?", [["no", "No: all pairs, or an overall comparison"], ["yes", "Yes: each group versus a control"]]],
+  ["aim", "What do you want from the two variables?", [["association", "How strongly they are associated"], ["predict", "An equation that predicts one from the other"]]],
+  ["covariates", "Do you need to adjust for other variables?", [["no", "No"], ["yes", "Yes"]]]
+];
+const handoff = (test) => { BW.store.set("graph-open-test", test); if (window.parent && window.parent !== window) window.parent.postMessage({ bw: "go", to: "graph" }, "*"); else location.href = (/\/app-[^/]*$/.test(location.pathname) ? "app-graph.html" : "graph.html"); };
+const goTool = (to, fallback) => { if (window.parent && window.parent !== window) window.parent.postMessage({ bw: "go", to }, "*"); else location.href = fallback; };
+
+function renderQ() {
+  const host = $("#qs"); host.innerHTML = ""; const vis = CORE.visible(A);
+  for (const [key, label, opts] of Q) { if (!vis.has(key)) continue;
+    host.append(el("fieldset", { class: "q" }, [el("legend", { text: label })].concat(opts.map(([v, t]) => el("label", { class: "opt" }, [el("input", { type: "radio", name: "q_" + key, value: v, checked: A[key] === v || null, onchange: () => { A[key] = v; update(); } }), " " + t])))));
+    if (key === "equalVar" || key === "nPer") { } }
+  if (vis.has("nPer")) host.append(el("fieldset", { class: "q" }, [el("legend", { text: "Approximate number of independent subjects per group (optional)" }), el("input", { type: "number", min: 1, id: "nPer", value: A.nPer, style: { width: "100px" }, oninput: e => { A.nPer = e.target.value; renderR(); } }), el("div", { class: "hint", text: "Independent biological units (animals, separate cultures or experiments), not wells or technical replicates." })]));
+}
+function listBlock(title, items) { return el("div", { class: "blk" }, [el("h4", { text: title }), el("ul", {}, items.map(t => el("li", { text: t })))]); }
+function renderR() {
+  const host = $("#recs"); host.innerHTML = ""; const r = CORE.advise(A);
+  host.append(el("div", { class: "path hint", text: "Path: " + r.path.join(" → ") }));
+  r.warnings.forEach(w => host.append(el("div", { class: "flash warn", text: w })));
+  if (r.conditional) host.append(el("div", { class: "flash", text: "Your answer depends on normality, so two branches are shown. Decide from the data (and prior knowledge) before choosing; do not pick the branch with the smaller p-value." }));
+  r.recs.forEach((x, i) => { const c = x.rec, impl = c.tools.length > 0;
+    host.append(el("section", { class: "rec" + (i === 0 && !r.conditional ? " first" : "") }, [
+      x.branch ? el("div", { class: "branch", text: x.branch }) : null,
+      el("div", { class: "rh" }, [el("h3", { text: (r.conditional ? "" : i === 0 ? "Recommended: " : "Also see: ") + c.name }), el("span", { class: "flag " + (impl ? "ok" : "w1"), text: impl ? "Available in Graph Studio" : "Not implemented in BioWorkbench" })]),
+      el("div", { class: "hint", text: c.family }),
+      el("p", {}, [el("b", { text: "Why: " }), c.why]),
+      listBlock("Assumptions", c.assumptions), listBlock("If the assumptions fail", c.ifFail), listBlock("Common mistakes", c.mistakes),
+      impl ? el("div", { class: "blk run" }, [el("h4", { text: "Run it in BioWorkbench" })].concat(c.tools.map(t => el("div", { class: "toolrow" }, [el("button", { class: "btn act", text: "Open in Graph Studio: " + t.label, onclick: () => handoff(t.test) }), el("div", { class: "hint", text: "Data layout: " + t.layout + (t.note ? " " + t.note : "") })])))) : el("div", { class: "blk run" }, [el("h4", { text: "Not available here" }), el("div", { text: c.noHere || NOT_HERE })]),
+      c.family.indexOf("Time to an event") === 0 ? el("div", { class: "row", style: { marginTop: "6px" } }, [el("button", { class: "btn", text: "Open the Animal Study Tracker (time to endpoint)", onclick: () => goTool("invivostudy-survival", "invivo-study.html#survival") })]) : null]));
+  });
+  r.notes.forEach(n => host.append(el("div", { class: "hint", style: { margin: "6px 0" }, text: n })));
+}
+function summaryText() { const r = CORE.advise(A); return ["Statistics advisor summary (advice only; no p-values computed)", r.path.join(" > ")].concat(r.recs.map(x => (x.branch ? x.branch + ": " : "") + x.rec.name + ". Why: " + x.rec.why)).join("\n"); }
+function update() { renderQ(); renderR(); }
+$("#bCopy").onclick = () => BW.copyText(summaryText());
+$("#bReset").onclick = () => { A = Object.assign({}, CORE.DEFAULTS); $("#exSel").value = ""; update(); };
+const exSel = $("#exSel"); CORE.EXAMPLES.forEach((e, i) => exSel.append(el("option", { value: i, text: e.name })));
+const loadEx = i => { A = Object.assign({}, CORE.DEFAULTS, CORE.EXAMPLES[i].a); exSel.value = i; update(); BW.toast("Example loaded: " + CORE.EXAMPLES[i].name, 2800); };
+exSel.onchange = () => { if (exSel.value !== "") loadEx(+exSel.value); }; $("#bExample").onclick = () => loadEx(0);
+$$(".chk").forEach(b => b.onclick = () => handoff(b.dataset.test));
+BW.bindTabs(document);
+update();
+window.STATSADVISOR.page = { get answers() { return A; }, update, loadEx };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+
+</body></html>
